@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
+import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Colors } from '../theme/colors';
+import { FloatingTabBar } from '../components/FloatingTabBar';
+import { CreateTripSheet } from '../components/CreateTripSheet';
 
 // Screens Exported from Feature Modules
 import {
@@ -53,64 +55,42 @@ import {
   TripSubscriptionScreen,
 } from '../screens';
 
-import { Home, Compass, MapPin, User } from 'lucide-react-native';
-
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-function MainTabs() {
+function MainTabs({ navigation }: { navigation: any }) {
+  const [createSheetVisible, setCreateSheetVisible] = useState(false);
+
+  const renderTabBar = useCallback(
+    (props: BottomTabBarProps) => (
+      <FloatingTabBar
+        {...props}
+        onOpenCreate={() => setCreateSheetVisible(true)}
+      />
+    ),
+    []
+  );
+
   return (
-    <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: Colors.primary,
-        tabBarInactiveTintColor: Colors.textSecondary,
-        tabBarStyle: {
-          backgroundColor: Colors.card,
-          borderTopColor: Colors.border,
-          height: 68,
-          paddingBottom: 14,
-          paddingTop: 6,
-        },
-        tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '600',
-        },
-      }}
-    >
-      <Tab.Screen
-        name="HomeTab"
-        component={HomeScreen}
-        options={{
-          tabBarLabel: 'Trang chủ',
-          tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,
+    <>
+      <Tab.Navigator
+        tabBar={renderTabBar}
+        screenOptions={{
+          headerShown: false,
         }}
+      >
+        <Tab.Screen name="HomeTab" component={HomeScreen} />
+        <Tab.Screen name="ExploreTab" component={ExploreScreen} />
+        <Tab.Screen name="TripsTab" component={TripsScreen} />
+        <Tab.Screen name="ProfileTab" component={ProfileScreen} />
+      </Tab.Navigator>
+
+      <CreateTripSheet
+        visible={createSheetVisible}
+        onClose={() => setCreateSheetVisible(false)}
+        onNavigate={(screen) => navigation.navigate(screen)}
       />
-      <Tab.Screen
-        name="ExploreTab"
-        component={ExploreScreen}
-        options={{
-          tabBarLabel: 'Khám phá',
-          tabBarIcon: ({ color, size }) => <Compass size={size} color={color} />,
-        }}
-      />
-      <Tab.Screen
-        name="TripsTab"
-        component={TripsScreen}
-        options={{
-          tabBarLabel: 'Chuyến đi',
-          tabBarIcon: ({ color, size }) => <MapPin size={size} color={color} />,
-        }}
-      />
-      <Tab.Screen
-        name="ProfileTab"
-        component={ProfileScreen}
-        options={{
-          tabBarLabel: 'Tài khoản',
-          tabBarIcon: ({ color, size }) => <User size={size} color={color} />,
-        }}
-      />
-    </Tab.Navigator>
+    </>
   );
 }
 
