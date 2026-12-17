@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { LocalImages } from '../../assets/images';
 import { authService } from '../../services';
-import { ArrowLeft, Mail, ArrowRight, Sparkles, KeyRound } from 'lucide-react-native';
+import { ArrowLeft, Mail, ArrowRight, Sparkles } from 'lucide-react-native';
 
 interface Props {
   navigation: any;
@@ -23,7 +23,6 @@ interface Props {
 
 export const ForgotPasswordScreen: React.FC<Props> = ({ navigation }) => {
   const [emailOrPhone, setEmailOrPhone] = useState('');
-  const [isSent, setIsSent] = useState(false);
 
   const handleSendRecovery = async () => {
     if (!emailOrPhone.trim()) {
@@ -33,7 +32,6 @@ export const ForgotPasswordScreen: React.FC<Props> = ({ navigation }) => {
 
     try {
       await authService.requestPasswordReset(emailOrPhone.trim());
-      setIsSent(true);
       Alert.alert(
         'Đã gửi mã khôi phục! 📩',
         `Mã OTP xác thực đã được gửi tới ${emailOrPhone.trim()}. Vui lòng kiểm tra hộp thư hoặc tin nhắn SMS của bạn.`,
@@ -63,7 +61,7 @@ export const ForgotPasswordScreen: React.FC<Props> = ({ navigation }) => {
             onPress={() => navigation.goBack()}
             activeOpacity={0.8}
           >
-            <ArrowLeft size={22} color="#0A1680" />
+            <ArrowLeft size={22} color="#0F2C59" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Khôi phục mật khẩu</Text>
           <View style={{ width: 40 }} />
@@ -157,7 +155,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   scrollContent: {
     padding: 24,
@@ -200,7 +198,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: '900',
-    color: '#0A1680',
+    color: '#0F2C59',
     marginBottom: 8,
     textAlign: 'center',
   },
@@ -244,7 +242,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   submitBtn: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     borderRadius: 22,
     height: 52,
     flexDirection: 'row',
@@ -252,7 +250,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     marginTop: 6,
-    shadowColor: '#0A1680',
+    shadowColor: '#0F2C59',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 10,
@@ -270,7 +268,7 @@ const styles = StyleSheet.create({
   backToLoginText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
 });
 

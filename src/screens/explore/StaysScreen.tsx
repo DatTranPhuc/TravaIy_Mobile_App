@@ -10,11 +10,9 @@ import {
   SafeAreaView,
   StatusBar,
 } from 'react-native';
-import { Colors } from '../../theme/colors';
 import { STAYS } from '../../features/travel/fixtures';
 import { LocalImages } from '../../assets/images';
 import { resolveImageSource } from '../../theme/imageHelper';
-import { useTravel } from '../../features/travel/TravelContext';
 import {
   ArrowLeft,
   Search,
@@ -28,7 +26,6 @@ import {
 const CATEGORIES = ['Tất cả', 'Khách sạn', 'Homestay', 'Resort'];
 
 export const StaysScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
-  const { plan } = useTravel();
   const [selectedType, setSelectedType] = useState('Tất cả');
   const [search, setSearch] = useState('');
   const [savedIds, setSavedIds] = useState<string[]>(['may-bien']);
@@ -58,20 +55,20 @@ export const StaysScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
           onPress={() => navigation.goBack()}
           activeOpacity={0.8}
         >
-          <ArrowLeft size={22} color="#0A1680" />
+          <ArrowLeft size={22} color="#0F2C59" />
         </TouchableOpacity>
         <View style={styles.headerTitleWrap}>
           <Text style={styles.headerTitle}>Tìm chỗ ở</Text>
           <Text style={styles.headerSub}>Điểm nghỉ ngơi lý tưởng cho chuyến đi</Text>
         </View>
         <TouchableOpacity style={styles.filterBtn} activeOpacity={0.8}>
-          <SlidersHorizontal size={18} color="#0A1680" />
+          <SlidersHorizontal size={18} color="#0F2C59" />
         </TouchableOpacity>
       </View>
 
       {/* Search Input */}
       <View style={styles.searchBar}>
-        <Search size={18} color="#0A1680" />
+        <Search size={18} color="#0F2C59" />
         <TextInput
           placeholder="Tìm khách sạn, resort, homestay..."
           placeholderTextColor="#94A3B8"
@@ -220,7 +217,7 @@ export const StaysScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
                       </View>
                       <View style={styles.detailBtn}>
                         <Text style={styles.detailBtnText}>Xem chi tiết</Text>
-                        <ChevronRight size={15} color="#0A1680" />
+                        <ChevronRight size={15} color="#0F2C59" />
                       </View>
                     </View>
                   </View>
@@ -255,7 +252,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerTitleWrap: { alignItems: 'center' },
-  headerTitle: { fontSize: 18, fontWeight: '800', color: '#0A1680' },
+  headerTitle: { fontSize: 18, fontWeight: '800', color: '#0F2C59' },
   headerSub: { fontSize: 11, color: '#64748B', marginTop: 1 },
   filterBtn: {
     width: 38,
@@ -278,7 +275,7 @@ const styles = StyleSheet.create({
     height: 44,
     gap: 10,
   },
-  searchInput: { flex: 1, fontSize: 13, color: '#0A1680', fontWeight: '500' },
+  searchInput: { flex: 1, fontSize: 13, color: '#0F2C59', fontWeight: '500' },
   chipsRow: { paddingVertical: 10 },
   chipsList: { paddingHorizontal: 20, gap: 8 },
   chip: {
@@ -290,8 +287,8 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   selectedChip: {
-    backgroundColor: '#0A1680',
-    borderColor: '#0A1680',
+    backgroundColor: '#0F2C59',
+    borderColor: '#0F2C59',
   },
   chipText: { fontSize: 12, fontWeight: '600', color: '#64748B' },
   selectedChipText: { color: '#FFFFFF' },
@@ -320,10 +317,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   emptyImg: { width: 110, height: 110, marginBottom: 16 },
-  emptyTitle: { fontSize: 16, fontWeight: '800', color: '#0A1680', textAlign: 'center' },
+  emptyTitle: { fontSize: 16, fontWeight: '800', color: '#0F2C59', textAlign: 'center' },
   emptySub: { fontSize: 12, color: '#64748B', textAlign: 'center', marginTop: 6, lineHeight: 18 },
   resetBtn: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 20,
@@ -338,7 +335,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E8EEFB',
     elevation: 2,
-    shadowColor: '#0A1680',
+    shadowColor: '#0F2C59',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 8,
@@ -354,7 +351,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
-  typeBadgeText: { fontSize: 10, fontWeight: '700', color: '#0A1680' },
+  typeBadgeText: { fontSize: 10, fontWeight: '700', color: '#0F2C59' },
   favBtn: {
     position: 'absolute',
     right: 12,
@@ -380,7 +377,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
   },
-  amenityText: { fontSize: 10, color: '#0A1680', fontWeight: '600' },
+  amenityText: { fontSize: 10, color: '#0F2C59', fontWeight: '600' },
   priceRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -389,8 +386,8 @@ const styles = StyleSheet.create({
     borderTopColor: '#F1F5F9',
     paddingTop: 10,
   },
-  priceAmount: { fontSize: 16, fontWeight: '800', color: '#0A1680' },
+  priceAmount: { fontSize: 16, fontWeight: '800', color: '#0F2C59' },
   priceUnit: { fontSize: 10, color: '#64748B', fontWeight: '400' },
   detailBtn: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  detailBtnText: { fontSize: 12, fontWeight: '700', color: '#0A1680' },
+  detailBtnText: { fontSize: 12, fontWeight: '700', color: '#0F2C59' },
 });

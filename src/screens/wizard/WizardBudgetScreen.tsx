@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { Colors } from '../../theme/colors';
 import { useTravel } from '../../features/travel/TravelContext';
-import { ArrowLeft, Wallet, Check, Sparkles } from 'lucide-react-native';
+import { ArrowLeft, Check, Sparkles } from 'lucide-react-native';
 
 const BUDGET_TIERS = [
   {

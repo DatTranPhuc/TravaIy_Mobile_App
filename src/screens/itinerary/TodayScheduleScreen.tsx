@@ -13,7 +13,6 @@ import {
   MapPin,
   Clock,
   Sun,
-  AlertTriangle,
   CheckCircle,
   Navigation,
   ChevronRight,
@@ -52,7 +51,7 @@ export const TodayScheduleScreen: React.FC<Props> = ({ navigation }) => {
           activeOpacity={0.8}
         >
           <View style={styles.locIconWrap}>
-            <MapPin size={18} color="#0A1680" />
+            <MapPin size={18} color="#0F2C59" />
           </View>
           <View>
             <View style={styles.locRow}>
@@ -161,7 +160,7 @@ export const TodayScheduleScreen: React.FC<Props> = ({ navigation }) => {
                 onPress={handleCheckIn}
                 activeOpacity={0.85}
               >
-                <CheckCircle size={16} color={isCheckedIn ? '#059669' : '#0A1680'} />
+                <CheckCircle size={16} color={isCheckedIn ? '#059669' : '#0F2C59'} />
                 <Text style={[styles.checkInBtnText, isCheckedIn && styles.checkInBtnTextDone]}>
                   {isCheckedIn ? 'Đã check-in' : 'Đánh dấu đến nơi'}
                 </Text>
@@ -200,7 +199,7 @@ export const TodayScheduleScreen: React.FC<Props> = ({ navigation }) => {
         {/* Upcoming Stops Today */}
         <View style={styles.sectionHeader}>
           <View style={styles.sectionTitleRow}>
-            <Clock size={16} color="#0A1680" />
+            <Clock size={16} color="#0F2C59" />
             <Text style={styles.sectionTitle}>Điểm tiếp theo hôm nay</Text>
           </View>
           <View style={styles.tagPill}>
@@ -315,7 +314,7 @@ export const TodayScheduleScreen: React.FC<Props> = ({ navigation }) => {
             onPress={() => navigation.navigate('MapView')}
             activeOpacity={0.85}
           >
-            <Compass size={20} color="#0A1680" />
+            <Compass size={20} color="#0F2C59" />
             <Text style={styles.toolBtnText}>Bản đồ lộ trình</Text>
           </TouchableOpacity>
 
@@ -324,7 +323,7 @@ export const TodayScheduleScreen: React.FC<Props> = ({ navigation }) => {
             onPress={() => navigation.navigate('GroupSpace')}
             activeOpacity={0.85}
           >
-            <Users size={20} color="#0A1680" />
+            <Users size={20} color="#0F2C59" />
             <Text style={styles.toolBtnText}>Không gian nhóm</Text>
           </TouchableOpacity>
         </View>
@@ -381,7 +380,7 @@ export const TodayScheduleScreen: React.FC<Props> = ({ navigation }) => {
                 navigation.navigate('AdaptiveSchedule');
               }}
             >
-              <Text style={[styles.optionTitle, { color: '#0A1680' }]}>✨ 3. Để AI tối ưu lại lịch trình</Text>
+              <Text style={[styles.optionTitle, { color: '#0F2C59' }]}>✨ 3. Để AI tối ưu lại lịch trình</Text>
               <Text style={styles.optionSub}>Tự động tính toán lại thời gian và tuyến đường thông minh</Text>
             </TouchableOpacity>
           </View>
@@ -477,7 +476,7 @@ const styles = StyleSheet.create({
   locCity: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   locArrow: {
     fontSize: 14,
@@ -543,7 +542,7 @@ const styles = StyleSheet.create({
   weatherTemp: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   weatherDesc: {
     fontSize: 12,
@@ -610,7 +609,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   delayActionBtn: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 16,
@@ -709,13 +708,13 @@ const styles = StyleSheet.create({
   checkInBtnText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   checkInBtnTextDone: {
     color: '#059669',
   },
   directBtn: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -787,7 +786,7 @@ const styles = StyleSheet.create({
   tagPillText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   stopCard: {
     flexDirection: 'row',
@@ -816,7 +815,7 @@ const styles = StyleSheet.create({
   stopTime: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   catBadge: {
     backgroundColor: '#F1F5F9',
@@ -883,7 +882,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     marginTop: 4,
   },
   timelineDot: {
@@ -925,7 +924,7 @@ const styles = StyleSheet.create({
   toolBtnText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   modalBackdrop: {
     flex: 1,
@@ -947,7 +946,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   modalDesc: {
     fontSize: 12,
@@ -998,10 +997,10 @@ const styles = StyleSheet.create({
   forecastTemp: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   closeModalBtn: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     paddingVertical: 13,
     borderRadius: 16,
     alignItems: 'center',

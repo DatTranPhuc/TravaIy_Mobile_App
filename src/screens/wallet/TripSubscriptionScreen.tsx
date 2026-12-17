@@ -12,9 +12,6 @@ import {
   ChevronLeft,
   Check,
   Sparkles,
-  Zap,
-  Users,
-  ShieldCheck,
   Crown,
 } from 'lucide-react-native';
 import { LocalImages } from '../../assets/images';
@@ -73,7 +70,7 @@ export const TripSubscriptionScreen: React.FC<Props> = ({ navigation }) => {
           onPress={() => navigation.goBack()}
           activeOpacity={0.8}
         >
-          <ChevronLeft size={22} color="#0A1680" />
+          <ChevronLeft size={22} color="#0F2C59" />
         </TouchableOpacity>
 
         <View style={styles.headerTitleWrap}>
@@ -192,7 +189,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   headerSub: {
     fontSize: 11,
@@ -250,14 +247,14 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   tierCardSelected: {
-    borderColor: '#0A1680',
+    borderColor: '#0F2C59',
     backgroundColor: '#FAFCFF',
   },
   topRibbon: {
     position: 'absolute',
     top: 0,
     right: 0,
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderBottomLeftRadius: 12,
@@ -283,7 +280,7 @@ const styles = StyleSheet.create({
   tierPrice: {
     fontSize: 24,
     fontWeight: '900',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   tierPeriod: {
     fontSize: 11,
@@ -327,7 +324,7 @@ const styles = StyleSheet.create({
     borderTopColor: '#EEF2F6',
   },
   checkoutBtn: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     borderRadius: 18,
     paddingVertical: 14,
     flexDirection: 'row',

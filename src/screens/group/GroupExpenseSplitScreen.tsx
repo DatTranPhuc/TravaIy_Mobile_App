@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import {
   ChevronLeft,
-  DollarSign,
   ArrowRight,
   CheckCircle2,
   BellRing,
@@ -97,7 +96,7 @@ export const GroupExpenseSplitScreen: React.FC<Props> = ({ navigation }) => {
           onPress={() => navigation.goBack()}
           activeOpacity={0.8}
         >
-          <ChevronLeft size={22} color="#0A1680" />
+          <ChevronLeft size={22} color="#0F2C59" />
         </TouchableOpacity>
 
         <View style={styles.headerTitleWrap}>
@@ -110,7 +109,7 @@ export const GroupExpenseSplitScreen: React.FC<Props> = ({ navigation }) => {
           onPress={() => navigation.navigate('AddExpense')}
           activeOpacity={0.8}
         >
-          <Plus size={20} color="#0A1680" />
+          <Plus size={20} color="#0F2C59" />
         </TouchableOpacity>
       </View>
 
@@ -122,7 +121,7 @@ export const GroupExpenseSplitScreen: React.FC<Props> = ({ navigation }) => {
         {/* Balance Summary Card */}
         <View style={styles.balanceCard}>
           <View style={styles.balanceHeader}>
-            <Wallet size={18} color="#0A1680" />
+            <Wallet size={18} color="#0F2C59" />
             <Text style={styles.balanceHeaderTitle}>Số dư của bạn trong chuyến đi</Text>
           </View>
 
@@ -213,7 +212,7 @@ export const GroupExpenseSplitScreen: React.FC<Props> = ({ navigation }) => {
             {groupBills.map((bill) => (
               <View key={bill.id} style={styles.billCard}>
                 <View style={styles.billIconBg}>
-                  <Receipt size={18} color="#0A1680" />
+                  <Receipt size={18} color="#0F2C59" />
                 </View>
 
                 <View style={styles.billInfo}>
@@ -266,7 +265,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   headerSub: {
     fontSize: 11,
@@ -305,7 +304,7 @@ const styles = StyleSheet.create({
   balanceHeaderTitle: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   balanceMainText: {
     fontSize: 28,
@@ -376,7 +375,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -396,7 +395,7 @@ const styles = StyleSheet.create({
   creditorName: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   debtAmount: {
     fontSize: 14,
@@ -438,7 +437,7 @@ const styles = StyleSheet.create({
   settleBtnText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   settledBadge: {
     flexDirection: 'row',
@@ -494,7 +493,7 @@ const styles = StyleSheet.create({
   billTotal: {
     fontSize: 13,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   billPerPerson: {
     fontSize: 10,

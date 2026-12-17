@@ -5,7 +5,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   TextInput,
-  ScrollView,
   Image,
 } from 'react-native';
 import {
@@ -17,7 +16,6 @@ import {
   Navigation,
   LocateFixed,
   ChevronRight,
-  Compass,
 } from 'lucide-react-native';
 import { LocalImages } from '../../assets/images';
 import { TripWorkspaceHeader } from '../../components/TripWorkspaceHeader';
@@ -169,7 +167,7 @@ export const MapViewScreen: React.FC<Props> = ({ navigation, route }) => {
           onPress={() => setSelectedPlaceId('my-khe')}
           activeOpacity={0.8}
         >
-          <LocateFixed size={20} color="#0A1680" />
+          <LocateFixed size={20} color="#0F2C59" />
         </TouchableOpacity>
       </View>
 
@@ -196,7 +194,7 @@ export const MapViewScreen: React.FC<Props> = ({ navigation, route }) => {
             activeOpacity={0.85}
           >
             <Text style={styles.drawerDetailBtnText}>Xem chi tiết</Text>
-            <ChevronRight size={16} color="#0A1680" />
+            <ChevronRight size={16} color="#0F2C59" />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -283,7 +281,7 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
   },
   layerChipActive: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
   },
   layerText: {
     fontSize: 11,
@@ -332,7 +330,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: '#FFFFFF',
     borderWidth: 2.5,
-    borderColor: '#0A1680',
+    borderColor: '#0F2C59',
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 4,
@@ -341,13 +339,13 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
   },
   pinBubbleActive: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     borderColor: '#F1B94C',
   },
   pinNumber: {
     fontSize: 12,
     fontWeight: '900',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   pinNumberActive: {
     color: '#FFFFFF',
@@ -430,7 +428,7 @@ const styles = StyleSheet.create({
   placeDist: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   drawerActionRow: {
     flexDirection: 'row',
@@ -449,11 +447,11 @@ const styles = StyleSheet.create({
   drawerDetailBtnText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   drawerNavBtn: {
     flex: 1.5,
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

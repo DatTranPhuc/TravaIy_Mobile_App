@@ -16,7 +16,6 @@ import {
   MapPin,
   Clock,
   Sparkles,
-  Navigation,
   Plus,
   Compass,
 } from 'lucide-react-native';
@@ -24,12 +23,10 @@ import { LocalImages } from '../../assets/images';
 
 interface Props {
   navigation: any;
-  route: any;
 }
 
-export const PlaceDetailScreen: React.FC<Props> = ({ navigation, route }) => {
+export const PlaceDetailScreen: React.FC<Props> = ({ navigation }) => {
   const [isSaved, setIsSaved] = useState(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'reviews'>('overview');
 
   const place = {
     id: 'tiem-tu-lung',
@@ -88,7 +85,7 @@ export const PlaceDetailScreen: React.FC<Props> = ({ navigation, route }) => {
               onPress={() => navigation.goBack()}
               activeOpacity={0.8}
             >
-              <ChevronLeft size={22} color="#0A1680" />
+              <ChevronLeft size={22} color="#0F2C59" />
             </TouchableOpacity>
 
             <View style={styles.floatingRightBtns}>
@@ -99,7 +96,7 @@ export const PlaceDetailScreen: React.FC<Props> = ({ navigation, route }) => {
               >
                 <Heart
                   size={20}
-                  color={isSaved ? '#EF4444' : '#0A1680'}
+                  color={isSaved ? '#EF4444' : '#0F2C59'}
                   fill={isSaved ? '#EF4444' : 'none'}
                 />
               </TouchableOpacity>
@@ -109,7 +106,7 @@ export const PlaceDetailScreen: React.FC<Props> = ({ navigation, route }) => {
                 onPress={() => Alert.alert('Chia sẻ', 'Đã sao chép liên kết địa điểm!')}
                 activeOpacity={0.8}
               >
-                <Share2 size={18} color="#0A1680" />
+                <Share2 size={18} color="#0F2C59" />
               </TouchableOpacity>
             </View>
           </View>
@@ -134,7 +131,7 @@ export const PlaceDetailScreen: React.FC<Props> = ({ navigation, route }) => {
           {/* Quick info boxes */}
           <View style={styles.quickInfoBox}>
             <View style={styles.quickInfoItem}>
-              <MapPin size={16} color="#0A1680" />
+              <MapPin size={16} color="#0F2C59" />
               <View style={styles.quickInfoText}>
                 <Text style={styles.quickInfoMain}>{place.address}</Text>
                 <Text style={styles.quickInfoSub}>{place.distance}</Text>
@@ -192,7 +189,7 @@ export const PlaceDetailScreen: React.FC<Props> = ({ navigation, route }) => {
           onPress={() => navigation.navigate('MapView')}
           activeOpacity={0.85}
         >
-          <Compass size={18} color="#0A1680" />
+          <Compass size={18} color="#0F2C59" />
           <Text style={styles.directBtnText}>Chỉ đường</Text>
         </TouchableOpacity>
 
@@ -278,7 +275,7 @@ const styles = StyleSheet.create({
   catChipText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   ratingBadge: {
     flexDirection: 'row',
@@ -307,7 +304,7 @@ const styles = StyleSheet.create({
   priceText: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   quickInfoBox: {
     backgroundColor: '#FFFFFF',
@@ -427,11 +424,11 @@ const styles = StyleSheet.create({
   directBtnText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   addPlanBtn: {
     flex: 2,
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

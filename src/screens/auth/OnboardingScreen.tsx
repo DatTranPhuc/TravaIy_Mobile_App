@@ -10,14 +10,7 @@ import {
 import {
   ChevronLeft,
   ArrowRight,
-  Sparkles,
   Check,
-  Utensils,
-  Mountain,
-  Landmark,
-  Camera,
-  Coffee,
-  Heart,
 } from 'lucide-react-native';
 import { LocalImages } from '../../assets/images';
 import { Colors } from '../../theme/colors';
@@ -353,12 +346,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#E2E8F0',
   },
   stepDotActive: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
   },
   headerTitle: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   skipBtnText: {
     fontSize: 13,
@@ -381,7 +374,7 @@ const styles = StyleSheet.create({
   stepBadge: {
     fontSize: 10,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
     letterSpacing: 1.2,
   },
   stepTitle: {
@@ -412,7 +405,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   interestCardSelected: {
-    borderColor: '#0A1680',
+    borderColor: '#0F2C59',
     backgroundColor: '#EFF3FF',
   },
   interestIcon: {
@@ -424,7 +417,7 @@ const styles = StyleSheet.create({
     color: '#1E293B',
   },
   interestLabelSelected: {
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   checkedCircle: {
     position: 'absolute',
@@ -433,7 +426,7 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -452,7 +445,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   styleCardSelected: {
-    borderColor: '#0A1680',
+    borderColor: '#0F2C59',
     backgroundColor: '#EFF3FF',
   },
   styleContent: {
@@ -465,7 +458,7 @@ const styles = StyleSheet.create({
     color: '#1E293B',
   },
   styleNameSelected: {
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   styleDesc: {
     fontSize: 11,
@@ -481,13 +474,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   radioSelected: {
-    borderColor: '#0A1680',
+    borderColor: '#0F2C59',
   },
   radioDot: {
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
   },
   priorityCard: {
     flexDirection: 'row',
@@ -500,7 +493,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   priorityCardSelected: {
-    borderColor: '#0A1680',
+    borderColor: '#0F2C59',
     backgroundColor: '#EFF3FF',
   },
   priorityText: {
@@ -509,7 +502,7 @@ const styles = StyleSheet.create({
     color: '#1E293B',
   },
   priorityTextSelected: {
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   checkSquare: {
     width: 22,
@@ -521,8 +514,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checkSquareActive: {
-    backgroundColor: '#0A1680',
-    borderColor: '#0A1680',
+    backgroundColor: '#0F2C59',
+    borderColor: '#0F2C59',
   },
   timeCard: {
     flexDirection: 'row',
@@ -535,7 +528,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   timeCardSelected: {
-    borderColor: '#0A1680',
+    borderColor: '#0F2C59',
     backgroundColor: '#EFF3FF',
   },
   timeInfo: {
@@ -548,7 +541,7 @@ const styles = StyleSheet.create({
     color: '#1E293B',
   },
   timeTitleSelected: {
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   timeSub: {
     fontSize: 11,
@@ -567,7 +560,7 @@ const styles = StyleSheet.create({
   celebrationTitle: {
     fontSize: 24,
     fontWeight: '900',
-    color: '#0A1680',
+    color: '#0F2C59',
     textAlign: 'center',
   },
   celebrationSub: {
@@ -599,7 +592,7 @@ const styles = StyleSheet.create({
   dnaValue: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
     maxWidth: 200,
     textAlign: 'right',
   },
@@ -614,7 +607,7 @@ const styles = StyleSheet.create({
     borderTopColor: '#EEF2F6',
   },
   nextBtnCta: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     borderRadius: 18,
     paddingVertical: 14,
     flexDirection: 'row',

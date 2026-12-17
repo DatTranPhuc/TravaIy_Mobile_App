@@ -10,7 +10,6 @@ import {
   Alert,
 } from 'react-native';
 import {
-  ChevronLeft,
   ArrowUp,
   ArrowDown,
   Trash2,
@@ -18,7 +17,6 @@ import {
   Unlock,
   Plus,
   Sparkles,
-  Check,
   X,
   Clock,
 } from 'lucide-react-native';
@@ -38,7 +36,7 @@ interface EditableItem {
 
 export const ItineraryEditScreen: React.FC<Props> = ({ navigation, route }) => {
   const initialDay = route.params?.dayNumber || 1;
-  const [activeDay, setActiveDay] = useState(initialDay);
+  const [activeDay] = useState(initialDay);
 
   const [items, setItems] = useState<EditableItem[]>([
     { id: '1', name: 'Mì Quảng Bà Mua', time: '08:00', category: 'Ăn uống', locked: false },
@@ -172,7 +170,7 @@ export const ItineraryEditScreen: React.FC<Props> = ({ navigation, route }) => {
                   onPress={() => handleMoveUp(index)}
                   disabled={index === 0}
                 >
-                  <ArrowUp size={16} color={index === 0 ? '#CBD5E1' : '#0A1680'} />
+                  <ArrowUp size={16} color={index === 0 ? '#CBD5E1' : '#0F2C59'} />
                 </TouchableOpacity>
                 <Text style={styles.itemOrderNumber}>{index + 1}</Text>
                 <TouchableOpacity
@@ -180,14 +178,14 @@ export const ItineraryEditScreen: React.FC<Props> = ({ navigation, route }) => {
                   onPress={() => handleMoveDown(index)}
                   disabled={index === items.length - 1}
                 >
-                  <ArrowDown size={16} color={index === items.length - 1 ? '#CBD5E1' : '#0A1680'} />
+                  <ArrowDown size={16} color={index === items.length - 1 ? '#CBD5E1' : '#0F2C59'} />
                 </TouchableOpacity>
               </View>
 
               <View style={styles.itemInfoColumn}>
                 <View style={styles.itemTimeRow}>
                   <View style={styles.itemTimeTag}>
-                    <Clock size={12} color="#0A1680" />
+                    <Clock size={12} color="#0F2C59" />
                     <Text style={styles.itemTimeText}>{item.time}</Text>
                   </View>
                   <View style={styles.itemCatTag}>
@@ -205,7 +203,7 @@ export const ItineraryEditScreen: React.FC<Props> = ({ navigation, route }) => {
                   onPress={() => handleToggleLock(item.id)}
                 >
                   {item.locked ? (
-                    <Lock size={16} color="#0A1680" />
+                    <Lock size={16} color="#0F2C59" />
                   ) : (
                     <Unlock size={16} color="#94A3B8" />
                   )}
@@ -227,7 +225,7 @@ export const ItineraryEditScreen: React.FC<Props> = ({ navigation, route }) => {
           onPress={() => setShowAddModal(true)}
           activeOpacity={0.85}
         >
-          <Plus size={18} color="#0A1680" />
+          <Plus size={18} color="#0F2C59" />
           <Text style={styles.addBtnText}>Thêm điểm dừng mới</Text>
         </TouchableOpacity>
       </ScrollView>
@@ -335,10 +333,10 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   saveBtn: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     paddingHorizontal: 16,
     paddingVertical: 7,
     borderRadius: 16,
@@ -385,7 +383,7 @@ const styles = StyleSheet.create({
   aiBtnText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   scroll: {
     flex: 1,
@@ -427,7 +425,7 @@ const styles = StyleSheet.create({
   itemOrderNumber: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   itemInfoColumn: {
     flex: 1,
@@ -446,7 +444,7 @@ const styles = StyleSheet.create({
   itemTimeText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   itemCatTag: {
     backgroundColor: '#F1F5F9',
@@ -495,7 +493,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
-    borderColor: '#0A1680',
+    borderColor: '#0F2C59',
     borderStyle: 'dashed',
     borderRadius: 18,
     paddingVertical: 14,
@@ -504,7 +502,7 @@ const styles = StyleSheet.create({
   addBtnText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   modalBackdrop: {
     flex: 1,
@@ -526,7 +524,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   formGroup: {
     gap: 6,
@@ -558,7 +556,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F1F5F9',
   },
   categoryChipActive: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
   },
   categoryChipText: {
     fontSize: 11,
@@ -569,7 +567,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   submitBtn: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     borderRadius: 16,
     paddingVertical: 13,
     alignItems: 'center',

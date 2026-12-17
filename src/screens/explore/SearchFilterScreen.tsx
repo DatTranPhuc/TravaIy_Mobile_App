@@ -12,11 +12,8 @@ import {
   ChevronLeft,
   Search,
   X,
-  SlidersHorizontal,
   Star,
   MapPin,
-  Clock,
-  Check,
 } from 'lucide-react-native';
 import { LocalImages } from '../../assets/images';
 
@@ -28,11 +25,9 @@ export const SearchFilterScreen: React.FC<Props> = ({ navigation }) => {
   const [query, setQuery] = useState('');
   const [selectedCity, setSelectedCity] = useState('Đà Nẵng');
   const [selectedCat, setSelectedCat] = useState('Tất cả');
-  const [selectedRating, setSelectedRating] = useState('4.5+');
 
   const cities = ['Đà Nẵng', 'Đà Lạt', 'Phú Quốc', 'Hội An', 'Nha Trang'];
   const categories = ['Tất cả', 'Ăn uống', 'Cà phê', 'Tham quan', 'Check-in'];
-  const ratings = ['Tất cả', '4.0+', '4.5+', '4.8+'];
 
   const searchResults = [
     {
@@ -106,7 +101,7 @@ export const SearchFilterScreen: React.FC<Props> = ({ navigation }) => {
           onPress={() => navigation.goBack()}
           activeOpacity={0.8}
         >
-          <ChevronLeft size={22} color="#0A1680" />
+          <ChevronLeft size={22} color="#0F2C59" />
         </TouchableOpacity>
 
         <View style={styles.searchBar}>
@@ -281,8 +276,8 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   cityChipActive: {
-    backgroundColor: '#0A1680',
-    borderColor: '#0A1680',
+    backgroundColor: '#0F2C59',
+    borderColor: '#0F2C59',
   },
   cityText: {
     fontSize: 11,
@@ -301,8 +296,8 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   catChipActive: {
-    backgroundColor: '#0A1680',
-    borderColor: '#0A1680',
+    backgroundColor: '#0F2C59',
+    borderColor: '#0F2C59',
   },
   catText: {
     fontSize: 11,
@@ -385,6 +380,6 @@ const styles = StyleSheet.create({
   priceLabel: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
 });

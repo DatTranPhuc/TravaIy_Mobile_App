@@ -18,7 +18,6 @@ import {
   Star,
   MapPin,
   X,
-  Share2,
 } from 'lucide-react-native';
 import { LocalImages } from '../../assets/images';
 
@@ -120,7 +119,7 @@ export const WishlistScreen: React.FC<Props> = ({ navigation }) => {
           onPress={() => navigation.goBack()}
           activeOpacity={0.8}
         >
-          <ChevronLeft size={22} color="#0A1680" />
+          <ChevronLeft size={22} color="#0F2C59" />
         </TouchableOpacity>
 
         <View style={styles.headerTitleWrap}>
@@ -133,7 +132,7 @@ export const WishlistScreen: React.FC<Props> = ({ navigation }) => {
           onPress={() => setShowCreateModal(true)}
           activeOpacity={0.8}
         >
-          <Plus size={20} color="#0A1680" />
+          <Plus size={20} color="#0F2C59" />
         </TouchableOpacity>
       </View>
 
@@ -143,7 +142,7 @@ export const WishlistScreen: React.FC<Props> = ({ navigation }) => {
           style={[styles.tabBtn, activeTab === 'collections' && styles.tabBtnActive]}
           onPress={() => setActiveTab('collections')}
         >
-          <FolderHeart size={16} color={activeTab === 'collections' ? '#0A1680' : '#64748B'} />
+          <FolderHeart size={16} color={activeTab === 'collections' ? '#0F2C59' : '#64748B'} />
           <Text style={[styles.tabText, activeTab === 'collections' && styles.tabTextActive]}>
             Bộ sưu tập ({collections.length})
           </Text>
@@ -153,7 +152,7 @@ export const WishlistScreen: React.FC<Props> = ({ navigation }) => {
           style={[styles.tabBtn, activeTab === 'places' && styles.tabBtnActive]}
           onPress={() => setActiveTab('places')}
         >
-          <Heart size={16} color={activeTab === 'places' ? '#0A1680' : '#64748B'} fill={activeTab === 'places' ? '#0A1680' : 'none'} />
+          <Heart size={16} color={activeTab === 'places' ? '#0F2C59' : '#64748B'} fill={activeTab === 'places' ? '#0F2C59' : 'none'} />
           <Text style={[styles.tabText, activeTab === 'places' && styles.tabTextActive]}>
             Tất cả đã lưu ({savedPlaces.length})
           </Text>
@@ -301,7 +300,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   headerSub: {
     fontSize: 11,
@@ -339,7 +338,7 @@ const styles = StyleSheet.create({
   },
   tabBtnActive: {
     backgroundColor: '#EFF3FF',
-    borderColor: '#0A1680',
+    borderColor: '#0F2C59',
   },
   tabText: {
     fontSize: 11,
@@ -347,7 +346,7 @@ const styles = StyleSheet.create({
     color: '#64748B',
   },
   tabTextActive: {
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   scroll: {
     flex: 1,
@@ -492,7 +491,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   formGroup: {
     gap: 6,
@@ -513,7 +512,7 @@ const styles = StyleSheet.create({
     color: '#1E293B',
   },
   submitBtn: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     borderRadius: 16,
     paddingVertical: 13,
     alignItems: 'center',

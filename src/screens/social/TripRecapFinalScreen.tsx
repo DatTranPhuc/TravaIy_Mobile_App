@@ -10,7 +10,6 @@ import {
 import {
   ChevronLeft,
   Share2,
-  Download,
   Play,
   Pause,
   Music,
@@ -154,7 +153,7 @@ export const TripRecapFinalScreen: React.FC<Props> = ({ navigation }) => {
           onPress={() => navigation.navigate('JournalAlbum')}
           activeOpacity={0.85}
         >
-          <Check size={18} color="#0A1680" />
+          <Check size={18} color="#0F2C59" />
           <Text style={styles.finishBtnText}>Hoàn tất</Text>
         </TouchableOpacity>
       </View>
@@ -263,7 +262,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   dayBadge: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     alignSelf: 'flex-start',
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -315,7 +314,7 @@ const styles = StyleSheet.create({
   },
   shareBtn: {
     flex: 2,
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -341,6 +340,6 @@ const styles = StyleSheet.create({
   finishBtnText: {
     fontSize: 13,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
 });

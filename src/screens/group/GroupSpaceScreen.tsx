@@ -27,7 +27,7 @@ import {
 } from 'lucide-react-native';
 
 const MEMBERS = [
-  { id: '1', name: 'Bạn', role: 'Trưởng nhóm', color: '#0A1680', status: 'Đang hoạt động' },
+  { id: '1', name: 'Bạn', role: 'Trưởng nhóm', color: '#0F2C59', status: 'Đang hoạt động' },
   { id: '2', name: 'Minh Anh', role: 'Thành viên', color: '#7C3AED', status: 'Online 5p trước' },
   { id: '3', name: 'Linh Chi', role: 'Thành viên', color: '#0284C7', status: 'Đã xem lịch' },
   { id: '4', name: 'Quang Huy', role: 'Thành viên', color: '#D97706', status: 'Vừa tham gia' },

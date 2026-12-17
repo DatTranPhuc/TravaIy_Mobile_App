@@ -56,7 +56,7 @@ export const TripPreparationScreen: React.FC<Props> = ({ navigation }) => {
         <View style={styles.countdownCard}>
           <View style={styles.countdownLeft}>
             <View style={styles.countdownBadge}>
-              <Calendar size={14} color="#0A1680" />
+              <Calendar size={14} color="#0F2C59" />
               <Text style={styles.countdownBadgeText}>Đếm ngược</Text>
             </View>
             <Text style={styles.countdownTitle}>Còn 3 ngày nữa</Text>
@@ -76,7 +76,7 @@ export const TripPreparationScreen: React.FC<Props> = ({ navigation }) => {
           activeOpacity={0.85}
         >
           <View style={styles.packingIconBg}>
-            <Luggage size={22} color="#0A1680" />
+            <Luggage size={22} color="#0F2C59" />
           </View>
           <View style={styles.packingTextWrap}>
             <Text style={styles.packingTitle}>Danh sách đồ dùng mang theo</Text>
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   headerSub: {
     fontSize: 11,
@@ -237,12 +237,12 @@ const styles = StyleSheet.create({
   countdownBadgeText: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   countdownTitle: {
     fontSize: 22,
     fontWeight: '900',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   countdownSub: {
     fontSize: 11,

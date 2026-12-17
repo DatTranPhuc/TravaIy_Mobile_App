@@ -4,6 +4,11 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { FloatingTabBar } from '../components/FloatingTabBar';
 import { CreateTripSheet } from '../components/CreateTripSheet';
+import type {
+  MainTabParamList,
+  RootStackParamList,
+  RootStackScreenProps,
+} from './types';
 
 // Screens Exported from Feature Modules
 import {
@@ -58,10 +63,10 @@ import {
   TripSubscriptionScreen,
 } from '../screens';
 
-const Stack = createNativeStackNavigator();
-const Tab = createBottomTabNavigator();
+const Stack = createNativeStackNavigator<RootStackParamList>();
+const Tab = createBottomTabNavigator<MainTabParamList>();
 
-function MainTabs({ navigation }: { navigation: any }) {
+function MainTabs({ navigation }: RootStackScreenProps<'MainTabs'>) {
   const [createSheetVisible, setCreateSheetVisible] = useState(false);
 
   const renderTabBar = useCallback(

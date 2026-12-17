@@ -10,12 +10,10 @@ import {
   Alert,
 } from 'react-native';
 import {
-  ChevronLeft,
   Music,
   Smile,
   Sparkles,
   Check,
-  CheckCircle2,
 } from 'lucide-react-native';
 import { LocalImages } from '../../assets/images';
 
@@ -127,7 +125,7 @@ export const CreateRecapScreen: React.FC<Props> = ({ navigation }) => {
         <View style={styles.sectionWrap}>
           <View style={styles.sectionHeader}>
             <View style={styles.musicTitleRow}>
-              <Music size={16} color="#0A1680" />
+              <Music size={16} color="#0F2C59" />
               <Text style={styles.sectionTitle}>2. Nhạc nền câu chuyện</Text>
             </View>
           </View>
@@ -234,7 +232,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   nextBtn: {
     paddingVertical: 6,
@@ -243,7 +241,7 @@ const styles = StyleSheet.create({
   nextBtnText: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   scroll: {
     flex: 1,
@@ -285,7 +283,7 @@ const styles = StyleSheet.create({
   },
   photoCardSelected: {
     borderWidth: 2.5,
-    borderColor: '#0A1680',
+    borderColor: '#0F2C59',
   },
   photoImg: {
     width: '100%',
@@ -303,7 +301,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   selectBadgeActive: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
   },
   photoLabel: {
     position: 'absolute',
@@ -337,8 +335,8 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   musicChipActive: {
-    backgroundColor: '#0A1680',
-    borderColor: '#0A1680',
+    backgroundColor: '#0F2C59',
+    borderColor: '#0F2C59',
   },
   musicText: {
     fontSize: 11,
@@ -385,7 +383,7 @@ const styles = StyleSheet.create({
     borderTopColor: '#EEF2F6',
   },
   generateBtn: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     borderRadius: 18,
     paddingVertical: 14,
     flexDirection: 'row',

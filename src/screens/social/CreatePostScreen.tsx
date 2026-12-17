@@ -10,7 +10,6 @@ import {
   Alert,
 } from 'react-native';
 import {
-  ChevronLeft,
   ImagePlus,
   MapPin,
   Sparkles,
@@ -28,8 +27,8 @@ export const CreatePostScreen: React.FC<Props> = ({ navigation }) => {
   const [content, setContent] = useState(
     'Một ngày đáng nhớ tại Phú Quốc! Biển xanh ngắt, cát trắng mịn và đồ ăn siêu tươi ngon 🌴☀️'
   );
-  const [locationName, setLocationName] = useState('Phú Quốc, Kiên Giang');
-  const [tags, setTags] = useState(['#PhuQuoc', '#BienDep', '#AmThuc', '#TravAIy']);
+  const [locationName] = useState('Phú Quốc, Kiên Giang');
+  const [tags] = useState(['#PhuQuoc', '#BienDep', '#AmThuc', '#TravAIy']);
   const [selectedPhoto, setSelectedPhoto] = useState<any>(LocalImages.beach);
 
   const handlePublish = () => {
@@ -131,7 +130,7 @@ export const CreatePostScreen: React.FC<Props> = ({ navigation }) => {
           onPress={() => Alert.alert('Địa điểm', 'Đang chọn vị trí...')}
           activeOpacity={0.8}
         >
-          <MapPin size={18} color="#0A1680" />
+          <MapPin size={18} color="#0F2C59" />
           <Text style={styles.toolText}>{locationName}</Text>
         </TouchableOpacity>
 
@@ -157,7 +156,7 @@ export const CreatePostScreen: React.FC<Props> = ({ navigation }) => {
             onPress={() => setSelectedPhoto(LocalImages.beach)}
             activeOpacity={0.85}
           >
-            <ImagePlus size={20} color="#0A1680" />
+            <ImagePlus size={20} color="#0F2C59" />
             <Text style={styles.addPhotoText}>Thêm ảnh vào bài viết</Text>
           </TouchableOpacity>
         )}
@@ -194,10 +193,10 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   publishBtn: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     paddingHorizontal: 18,
     paddingVertical: 7,
     borderRadius: 16,
@@ -224,7 +223,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -269,7 +268,7 @@ const styles = StyleSheet.create({
   aiHelperBtnText: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   textInput: {
     minHeight: 120,
@@ -311,7 +310,7 @@ const styles = StyleSheet.create({
   toolText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   tagsContainer: {
     gap: 8,
@@ -340,7 +339,7 @@ const styles = StyleSheet.create({
   tagText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   addPhotoBtn: {
     flexDirection: 'row',
@@ -349,7 +348,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
-    borderColor: '#0A1680',
+    borderColor: '#0F2C59',
     borderStyle: 'dashed',
     borderRadius: 18,
     paddingVertical: 16,
@@ -357,6 +356,6 @@ const styles = StyleSheet.create({
   addPhotoText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
 });

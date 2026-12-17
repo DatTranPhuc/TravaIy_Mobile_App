@@ -17,27 +17,29 @@ import {
   ChevronRight,
   Clock,
   CreditCard,
-  Heart,
   Map,
-  MessageCircle,
   Search,
-  Share2,
   Users,
 } from 'lucide-react-native';
 import { LocalImages } from '../../assets/images';
 import { AppBackground } from '../../components/AppBackground';
+import { CommunityPreviewCard } from '../../components/home/CommunityPreviewCard';
 import { NotificationsSheet } from '../../components/NotificationsSheet';
 import { MOCK_DESTINATIONS, MOCK_NOTIFICATIONS } from '../../data/mockData';
 import { useTravel } from '../../features/travel/TravelContext';
+import type { MainTabScreenProps } from '../../navigation/types';
 import { Colors } from '../../theme/colors';
 import { resolveImageSource } from '../../theme/imageHelper';
 import type { NotificationItem } from '../../types/travel';
 
-interface HomeScreenProps {
-  navigation: any;
-}
+const DEST_STRIP_ITEMS = [
+  { id: 'danang', name: 'Đà Nẵng', image: LocalImages.bridge, sub: 'Thành phố biển' },
+  { id: 'hoian', name: 'Hội An', image: LocalImages.town, sub: 'Phố cổ rực rỡ' },
+  { id: 'dalat', name: 'Đà Lạt', image: LocalImages.dalatCabin, sub: 'Thành phố ngàn hoa' },
+  { id: 'phuquoc', name: 'Phú Quốc', image: LocalImages.beach, sub: 'Thiên đường biển' },
+];
 
-export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
+export const HomeScreen: React.FC<MainTabScreenProps<'HomeTab'>> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const { plan, setWizardData } = useTravel();
   const [likedPost, setLikedPost] = useState(false);
@@ -153,7 +155,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
           </View>
         </View>
 
-        {/* 2 Primary Quick Pills directly below Hero (matching web prototype) */}
+        {/* 2 Primary Quick Pills */}
         <View style={styles.primaryQuickRow}>
           <TouchableOpacity
             style={styles.primaryQuickPill}
@@ -180,7 +182,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
           </TouchableOpacity>
         </View>
 
-        {/* Adaptive AI Alert Card (matching web prototype) */}
+        {/* Adaptive AI Alert Card */}
         <View style={styles.sectionWrap}>
           <View style={styles.sectionTitleRow}>
             <Text style={styles.sectionHeaderTitle}>AI THÍCH ỨNG</Text>
@@ -238,7 +240,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
           </View>
         )}
 
-        {/* Secondary Shortcuts (Wallet & Group) */}
+        {/* Secondary Shortcuts */}
         <View style={styles.secondaryQuickRow}>
           <TouchableOpacity
             style={styles.secondaryQuickBtn}
@@ -282,12 +284,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.destStrip}
           >
-            {[
-              { id: 'danang', name: 'Đà Nẵng', image: LocalImages.bridge, sub: 'Thành phố biển' },
-              { id: 'hoian', name: 'Hội An', image: LocalImages.town, sub: 'Phố cổ rực rỡ' },
-              { id: 'dalat', name: 'Đà Lạt', image: LocalImages.dalatCabin, sub: 'Thành phố ngàn hoa' },
-              { id: 'phuquoc', name: 'Phú Quốc', image: LocalImages.beach, sub: 'Thiên đường biển' },
-            ].map((d) => (
+            {DEST_STRIP_ITEMS.map((d) => (
               <TouchableOpacity
                 key={d.id}
                 style={styles.destStripCard}
@@ -307,70 +304,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
           </ScrollView>
         </View>
 
-        {/* Community Post Preview */}
-        <View style={styles.sectionWrap}>
-          <View style={styles.sectionTitleRow}>
-            <View style={styles.commTitleGroup}>
-              <Users size={19} color={Colors.primary} />
-              <Text style={styles.sectionTitle}>Cộng đồng TravAIy</Text>
-            </View>
-            <TouchableOpacity onPress={() => navigation.navigate('CommunityFeed')}>
-              <Text style={styles.seeAllText}>Xem thêm ›</Text>
-            </TouchableOpacity>
-          </View>
-
-          <TouchableOpacity
-            style={styles.communityCard}
-            onPress={() => navigation.navigate('CommunityFeed')}
-            activeOpacity={0.9}
-          >
-            <View style={styles.commAuthorRow}>
-              <View style={styles.commAvatar}>
-                <Text style={styles.commAvatarText}>LC</Text>
-              </View>
-              <View style={styles.commAuthorInfo}>
-                <Text style={styles.commAuthorName}>Linh Chi</Text>
-                <Text style={styles.commTime}>2 giờ trước · Bãi Sao, Phú Quốc</Text>
-              </View>
-              <ArrowUpRight size={18} color={Colors.secondary} />
-            </View>
-
-            <View style={styles.commPostBodyRow}>
-              <Text style={styles.commPostText}>
-                Hoàng hôn ở Bãi Sao thật sự đẹp ngoài mong đợi! Nước biển trong xanh, cát trắng mịn.
-              </Text>
-              <Image source={LocalImages.beach} style={styles.commPostThumb} resizeMode="cover" />
-            </View>
-
-            <View style={styles.commActionsRow}>
-              <TouchableOpacity
-                style={styles.commActionBtn}
-                onPress={() => setLikedPost(!likedPost)}
-              >
-                <Heart
-                  size={18}
-                  color={likedPost ? Colors.danger : Colors.textSecondary}
-                  fill={likedPost ? Colors.danger : 'transparent'}
-                />
-                <Text style={styles.commActionText}>{likedPost ? 244 : 243}</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.commActionBtn}
-                onPress={() => navigation.navigate('CommunityFeed')}
-              >
-                <MessageCircle size={18} color={Colors.textSecondary} />
-                <Text style={styles.commActionText}>32</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity style={styles.commActionBtn}>
-                <Share2 size={18} color={Colors.textSecondary} />
-              </TouchableOpacity>
-
-              <Text style={styles.sampleBadge}>Bài mẫu</Text>
-            </View>
-          </TouchableOpacity>
-        </View>
+        <CommunityPreviewCard
+          liked={likedPost}
+          onToggleLike={() => setLikedPost((prev) => !prev)}
+          onOpenFeed={() => navigation.navigate('CommunityFeed')}
+        />
       </ScrollView>
 
       <NotificationsSheet
@@ -395,19 +333,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: Colors.borderSoft,
   },
-  headerLeft: {
-    flex: 1,
-  },
-  logoFull: {
-    height: 34,
-    width: 132,
-    marginLeft: -4,
-  },
-  headerTagline: {
-    fontSize: 11.5,
-    color: Colors.textSecondary,
-    marginTop: 2,
-  },
+  headerLeft: { flex: 1 },
+  logoFull: { height: 34, width: 132, marginLeft: -4 },
+  headerTagline: { fontSize: 11.5, color: Colors.textSecondary, marginTop: 2 },
   bellButton: {
     width: 42,
     height: 42,
@@ -480,10 +408,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  cinematicOverlay: {
-    padding: 20,
-    zIndex: 2,
-  },
+  cinematicOverlay: { padding: 20, zIndex: 2 },
   heroCaptionWrap: {
     position: 'absolute',
     top: 16,
@@ -537,15 +462,8 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 3,
   },
-  heroBtnText: {
-    color: Colors.primary,
-    fontSize: 13.5,
-    fontWeight: '800',
-  },
-  primaryQuickRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
+  heroBtnText: { color: Colors.primary, fontSize: 13.5, fontWeight: '800' },
+  primaryQuickRow: { flexDirection: 'row', gap: 10 },
   primaryQuickPill: {
     flex: 1,
     flexDirection: 'row',
@@ -577,9 +495,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: Colors.primary,
   },
-  sectionWrap: {
-    gap: 10,
-  },
+  sectionWrap: { gap: 10 },
   sectionHeaderTitle: {
     fontSize: 11.5,
     fontWeight: '800',
@@ -611,20 +527,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  adaptiveTextWrap: {
-    flex: 1,
-  },
+  adaptiveTextWrap: { flex: 1 },
   adaptiveTitle: {
     fontSize: 15,
     fontWeight: '800',
     color: Colors.primary,
     marginBottom: 2,
   },
-  adaptiveSub: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-    lineHeight: 17,
-  },
+  adaptiveSub: { fontSize: 12, color: Colors.textSecondary, lineHeight: 17 },
   activeTripCard: {
     backgroundColor: Colors.card,
     borderRadius: 20,
@@ -640,14 +550,8 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 2,
   },
-  activeTripImg: {
-    width: 66,
-    height: 70,
-    borderRadius: 14,
-  },
-  activeTripInfo: {
-    flex: 1,
-  },
+  activeTripImg: { width: 66, height: 70, borderRadius: 14 },
+  activeTripInfo: { flex: 1 },
   activeTripEyebrow: {
     fontSize: 10,
     fontWeight: '800',
@@ -660,10 +564,7 @@ const styles = StyleSheet.create({
     color: Colors.primary,
     marginVertical: 2,
   },
-  activeTripStay: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-  },
+  activeTripStay: { fontSize: 12, color: Colors.textSecondary },
   cardArrowBadge: {
     width: 34,
     height: 34,
@@ -672,10 +573,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  secondaryQuickRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
+  secondaryQuickRow: { flexDirection: 'row', gap: 10 },
   secondaryQuickBtn: {
     flex: 1,
     flexDirection: 'row',
@@ -717,14 +615,8 @@ const styles = StyleSheet.create({
     color: Colors.primary,
     marginTop: 2,
   },
-  seeAllText: {
-    fontSize: 12.5,
-    fontWeight: '700',
-    color: Colors.primary,
-  },
-  destStrip: {
-    gap: 12,
-  },
+  seeAllText: { fontSize: 12.5, fontWeight: '700', color: Colors.primary },
+  destStrip: { gap: 12 },
   destStripCard: {
     width: 142,
     height: 182,
@@ -752,101 +644,10 @@ const styles = StyleSheet.create({
     height: 92,
     backgroundColor: 'rgba(7, 21, 51, 0.72)',
   },
-  destStripName: {
-    color: Colors.white,
-    fontSize: 15,
-    fontWeight: '800',
-  },
+  destStripName: { color: Colors.white, fontSize: 15, fontWeight: '800' },
   destStripSub: {
     color: 'rgba(255, 255, 255, 0.85)',
     fontSize: 11,
     marginTop: 2,
-  },
-  commTitleGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  communityCard: {
-    backgroundColor: Colors.card,
-    borderRadius: 20,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: Colors.borderSoft,
-    gap: 12,
-  },
-  commAuthorRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  commAvatar: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: Colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  commAvatarText: {
-    color: Colors.white,
-    fontSize: 13,
-    fontWeight: '800',
-  },
-  commAuthorInfo: {
-    flex: 1,
-  },
-  commAuthorName: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: Colors.text,
-  },
-  commTime: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-  },
-  commPostBodyRow: {
-    flexDirection: 'row',
-    gap: 12,
-    alignItems: 'center',
-    marginVertical: 2,
-  },
-  commPostText: {
-    flex: 1,
-    fontSize: 13,
-    color: '#334155',
-    lineHeight: 19,
-  },
-  commPostThumb: {
-    width: 88,
-    height: 96,
-    borderRadius: 14,
-  },
-  commActionsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
-    borderTopWidth: 1,
-    borderTopColor: Colors.borderSoft,
-    paddingTop: 10,
-  },
-  commActionBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  commActionText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: Colors.textSecondary,
-  },
-  sampleBadge: {
-    marginLeft: 'auto',
-    fontSize: 11,
-    color: Colors.textSecondary,
-    backgroundColor: Colors.surfaceMuted,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
   },
 });

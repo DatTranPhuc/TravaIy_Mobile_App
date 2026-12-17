@@ -9,10 +9,6 @@ import {
 } from 'react-native';
 import {
   ChevronLeft,
-  Users,
-  Compass,
-  MapPin,
-  Navigation,
   MessageSquare,
   Phone,
   Radio,
@@ -23,12 +19,12 @@ interface Props {
 }
 
 export const GroupLocationScreen: React.FC<Props> = ({ navigation }) => {
-  const [members, setMembers] = useState([
+  const [members] = useState([
     {
       id: 'm1',
       name: 'Minh Anh',
       initials: 'MA',
-      color: '#0A1680',
+      color: '#0F2C59',
       status: 'Tại Bãi biển Mỹ Khê',
       distance: '450m',
       updated: 'Vừa xong',
@@ -75,7 +71,7 @@ export const GroupLocationScreen: React.FC<Props> = ({ navigation }) => {
           onPress={() => navigation.goBack()}
           activeOpacity={0.8}
         >
-          <ChevronLeft size={22} color="#0A1680" />
+          <ChevronLeft size={22} color="#0F2C59" />
         </TouchableOpacity>
 
         <View style={styles.headerTitleWrap}>
@@ -100,7 +96,7 @@ export const GroupLocationScreen: React.FC<Props> = ({ navigation }) => {
         </View>
 
         {/* Other Members on Radar */}
-        <View style={[styles.radarBlip, { top: '32%', left: '68%', backgroundColor: '#0A1680' }]}>
+        <View style={[styles.radarBlip, { top: '32%', left: '68%', backgroundColor: '#0F2C59' }]}>
           <Text style={styles.radarBlipText}>MA</Text>
         </View>
         <View style={[styles.radarBlip, { top: '65%', left: '28%', backgroundColor: '#2563EB' }]}>
@@ -151,7 +147,7 @@ export const GroupLocationScreen: React.FC<Props> = ({ navigation }) => {
                   style={styles.iconBtn}
                   onPress={() => navigation.navigate('GroupChat')}
                 >
-                  <MessageSquare size={16} color="#0A1680" />
+                  <MessageSquare size={16} color="#0F2C59" />
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.iconBtn}
@@ -198,7 +194,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   headerSub: {
     fontSize: 11,
@@ -355,7 +351,7 @@ const styles = StyleSheet.create({
   memberDist: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   memberStatus: {
     fontSize: 11,

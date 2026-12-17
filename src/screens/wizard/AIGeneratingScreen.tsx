@@ -8,7 +8,6 @@ import {
   SafeAreaView,
   StatusBar,
 } from 'react-native';
-import { Colors } from '../../theme/colors';
 import { useTravel } from '../../features/travel/TravelContext';
 import { tripService } from '../../services';
 import { LocalImages } from '../../assets/images';
@@ -128,7 +127,7 @@ export const AIGeneratingScreen: React.FC<AIGeneratingScreenProps> = ({ navigati
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
   },
   header: {
     flexDirection: 'row',

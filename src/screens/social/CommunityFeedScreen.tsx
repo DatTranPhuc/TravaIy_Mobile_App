@@ -17,7 +17,6 @@ import {
   Share2,
   Bookmark,
   MapPin,
-  Sparkles,
 } from 'lucide-react-native';
 import { LocalImages } from '../../assets/images';
 
@@ -35,7 +34,7 @@ export const CommunityFeedScreen: React.FC<Props> = ({ navigation }) => {
       id: 'p-1',
       author: 'Linh Chi',
       initials: 'LC',
-      avatarBg: '#0A1680',
+      avatarBg: '#0F2C59',
       time: '2 giờ trước',
       location: 'Bãi Sao, Phú Quốc',
       text: 'Hoàng hôn ở Bãi Sao thật sự đẹp ngoài mong đợi! Nước biển trong xanh, cát trắng mịn như kem và không quá đông đúc vào buổi chiều tà. Highly recommend các bạn nên thuê sup chèo ra xa một chút ngắm mặt trời lặn nhé! 🌴🌅',
@@ -93,7 +92,7 @@ export const CommunityFeedScreen: React.FC<Props> = ({ navigation }) => {
           onPress={() => navigation.goBack()}
           activeOpacity={0.8}
         >
-          <ChevronLeft size={22} color="#0A1680" />
+          <ChevronLeft size={22} color="#0F2C59" />
         </TouchableOpacity>
 
         <View style={styles.searchBar}>
@@ -163,8 +162,8 @@ export const CommunityFeedScreen: React.FC<Props> = ({ navigation }) => {
                 >
                   <Bookmark
                     size={18}
-                    color={isSaved ? '#0A1680' : '#94A3B8'}
-                    fill={isSaved ? '#0A1680' : 'none'}
+                    color={isSaved ? '#0F2C59' : '#94A3B8'}
+                    fill={isSaved ? '#0F2C59' : 'none'}
                   />
                 </TouchableOpacity>
               </View>
@@ -271,7 +270,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -289,7 +288,7 @@ const styles = StyleSheet.create({
     borderBottomColor: 'transparent',
   },
   tabItemActive: {
-    borderBottomColor: '#0A1680',
+    borderBottomColor: '#0F2C59',
   },
   tabText: {
     fontSize: 13,
@@ -297,7 +296,7 @@ const styles = StyleSheet.create({
     color: '#64748B',
   },
   tabTextActive: {
-    color: '#0A1680',
+    color: '#0F2C59',
     fontWeight: '800',
   },
   scroll: {
@@ -387,7 +386,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 20,
     bottom: 24,
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,

@@ -22,8 +22,6 @@ import {
   Ticket,
   Building,
   Users,
-  ChevronRight,
-  TrendingUp,
 } from 'lucide-react-native';
 
 export const TripExpensesScreen: React.FC<{ navigation: any }> = ({ navigation }) => {

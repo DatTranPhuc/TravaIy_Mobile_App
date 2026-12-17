@@ -18,12 +18,15 @@ import {
 } from 'lucide-react-native';
 import { LocalImages } from '../assets/images';
 import { useTravel } from '../features/travel/TravelContext';
+import type { RootStackParamList } from '../navigation/types';
 import { Colors } from '../theme/colors';
+
+type CreateTarget = keyof Pick<RootStackParamList, 'WizardDestination' | 'Stays'>;
 
 interface CreateTripSheetProps {
   visible: boolean;
   onClose: () => void;
-  onNavigate: (screen: string) => void;
+  onNavigate: (screen: CreateTarget) => void;
 }
 
 /**

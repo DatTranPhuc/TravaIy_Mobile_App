@@ -16,7 +16,6 @@ import {
   Plus,
   Trash2,
   Luggage,
-  Sparkles,
   X,
 } from 'lucide-react-native';
 
@@ -102,7 +101,7 @@ export const PackingListScreen: React.FC<Props> = ({ navigation }) => {
           onPress={() => navigation.goBack()}
           activeOpacity={0.8}
         >
-          <ChevronLeft size={22} color="#0A1680" />
+          <ChevronLeft size={22} color="#0F2C59" />
         </TouchableOpacity>
 
         <View style={styles.headerTitleWrap}>
@@ -115,7 +114,7 @@ export const PackingListScreen: React.FC<Props> = ({ navigation }) => {
           onPress={() => setShowAddModal(true)}
           activeOpacity={0.8}
         >
-          <Plus size={20} color="#0A1680" />
+          <Plus size={20} color="#0F2C59" />
         </TouchableOpacity>
       </View>
 
@@ -153,7 +152,7 @@ export const PackingListScreen: React.FC<Props> = ({ navigation }) => {
         <View style={styles.progressCard}>
           <View style={styles.progressHeader}>
             <View style={styles.progressTitleRow}>
-              <Luggage size={18} color="#0A1680" />
+              <Luggage size={18} color="#0F2C59" />
               <Text style={styles.progressTitle}>Tiến độ chuẩn bị vali</Text>
             </View>
             <Text style={styles.progressPercent}>{progressPercent}%</Text>
@@ -213,7 +212,7 @@ export const PackingListScreen: React.FC<Props> = ({ navigation }) => {
           onPress={() => setShowAddModal(true)}
           activeOpacity={0.85}
         >
-          <Plus size={18} color="#0A1680" />
+          <Plus size={18} color="#0F2C59" />
           <Text style={styles.bottomAddBtnText}>Thêm món đồ cần mang</Text>
         </TouchableOpacity>
       </ScrollView>
@@ -313,7 +312,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   headerSub: {
     fontSize: 11,
@@ -347,8 +346,8 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   catChipActive: {
-    backgroundColor: '#0A1680',
-    borderColor: '#0A1680',
+    backgroundColor: '#0F2C59',
+    borderColor: '#0F2C59',
   },
   catChipText: {
     fontSize: 12,
@@ -451,7 +450,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
-    borderColor: '#0A1680',
+    borderColor: '#0F2C59',
     borderStyle: 'dashed',
     borderRadius: 18,
     paddingVertical: 14,
@@ -459,7 +458,7 @@ const styles = StyleSheet.create({
   bottomAddBtnText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   modalBackdrop: {
     flex: 1,
@@ -481,7 +480,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   formGroup: {
     gap: 6,
@@ -513,7 +512,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F1F5F9',
   },
   modalCatChipActive: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
   },
   modalCatChipText: {
     fontSize: 11,
@@ -524,7 +523,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   submitBtn: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     borderRadius: 16,
     paddingVertical: 13,
     alignItems: 'center',

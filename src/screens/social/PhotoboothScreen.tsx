@@ -9,12 +9,9 @@ import {
 } from 'react-native';
 import {
   ChevronLeft,
-  Camera,
   FlipHorizontal2,
   ImagePlus,
   Sparkles,
-  Check,
-  Share2,
   FolderPlus,
 } from 'lucide-react-native';
 import { LocalImages } from '../../assets/images';
@@ -110,7 +107,7 @@ export const PhotoboothScreen: React.FC<Props> = ({ navigation }) => {
               <Text style={styles.captionDate}>16/10/2026</Text>
             </View>
             <View style={styles.brandStamp}>
-              <Sparkles size={11} color="#0A1680" />
+              <Sparkles size={11} color="#0F2C59" />
               <Text style={styles.brandStampText}>TravAIy Polaroid Moment</Text>
             </View>
           </View>
@@ -221,7 +218,7 @@ const styles = StyleSheet.create({
     color: '#CBD5E1',
   },
   frameTextActive: {
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   viewfinderContainer: {
     flex: 1,
@@ -294,7 +291,7 @@ const styles = StyleSheet.create({
   brandStampText: {
     fontSize: 9,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
     letterSpacing: 0.8,
   },
   controlsBottom: {

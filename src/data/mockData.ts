@@ -1,5 +1,5 @@
 import { EXPLORE_PLACE_MOCKS } from './explorePlaceMocks';
-import { Collection, Destination, NotificationItem, PackingItem, Place, TripPlan, TripWizardData, UserPreferences } from '../types/travel';
+import { Destination, NotificationItem, Place, TripPlan, TripWizardData, UserPreferences } from '../types/travel';
 
 export const INITIAL_PREFERENCES: UserPreferences = {
   interests: ['Ăn uống & cà phê', 'Chụp ảnh & check-in', 'Thiên nhiên & khám phá'],

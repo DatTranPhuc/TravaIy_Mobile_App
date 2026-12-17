@@ -14,9 +14,6 @@ import {
   Clock,
   Sparkles,
   ArrowRight,
-  CheckCircle2,
-  AlertCircle,
-  Compass,
 } from 'lucide-react-native';
 import { LocalImages } from '../../assets/images';
 
@@ -46,7 +43,7 @@ export const AdaptiveScheduleScreen: React.FC<Props> = ({ navigation }) => {
           onPress={() => navigation.goBack()}
           activeOpacity={0.8}
         >
-          <ChevronLeft size={22} color="#0A1680" />
+          <ChevronLeft size={22} color="#0F2C59" />
         </TouchableOpacity>
 
         <View style={styles.headerTitleWrap}>
@@ -64,7 +61,7 @@ export const AdaptiveScheduleScreen: React.FC<Props> = ({ navigation }) => {
           onPress={() => setActiveTab('weather')}
           activeOpacity={0.85}
         >
-          <CloudRain size={16} color={activeTab === 'weather' ? '#0A1680' : '#64748B'} />
+          <CloudRain size={16} color={activeTab === 'weather' ? '#0F2C59' : '#64748B'} />
           <Text style={[styles.tabText, activeTab === 'weather' && styles.tabTextActive]}>
             Thời tiết thay đổi (Mưa)
           </Text>
@@ -75,7 +72,7 @@ export const AdaptiveScheduleScreen: React.FC<Props> = ({ navigation }) => {
           onPress={() => setActiveTab('delay')}
           activeOpacity={0.85}
         >
-          <Clock size={16} color={activeTab === 'delay' ? '#0A1680' : '#64748B'} />
+          <Clock size={16} color={activeTab === 'delay' ? '#0F2C59' : '#64748B'} />
           <Text style={[styles.tabText, activeTab === 'delay' && styles.tabTextActive]}>
             Trễ giờ (60 phút)
           </Text>
@@ -138,7 +135,7 @@ export const AdaptiveScheduleScreen: React.FC<Props> = ({ navigation }) => {
               <View style={styles.planChangeBox}>
                 <View style={styles.changeRow}>
                   <Text style={styles.changeOld}>Chiều nay: Bà Nà Hills (Mưa 🌧️)</Text>
-                  <ArrowRight size={14} color="#0A1680" />
+                  <ArrowRight size={14} color="#0F2C59" />
                   <Text style={styles.changeNew}>Phố cổ Hội An (Mát mẻ ☁️)</Text>
                 </View>
               </View>
@@ -266,7 +263,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   headerSub: {
     fontSize: 11,
@@ -296,7 +293,7 @@ const styles = StyleSheet.create({
   },
   tabBtnActive: {
     backgroundColor: '#EFF3FF',
-    borderColor: '#0A1680',
+    borderColor: '#0F2C59',
   },
   tabText: {
     fontSize: 11,
@@ -304,7 +301,7 @@ const styles = StyleSheet.create({
     color: '#64748B',
   },
   tabTextActive: {
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   scroll: {
     flex: 1,
@@ -364,7 +361,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   optionCardSelected: {
-    borderColor: '#0A1680',
+    borderColor: '#0F2C59',
     backgroundColor: '#FAFCFF',
   },
   optionHeader: {
@@ -377,7 +374,7 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 10,
     borderWidth: 2,
-    borderColor: '#0A1680',
+    borderColor: '#0F2C59',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -385,7 +382,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
   },
   optionTag: {
     backgroundColor: '#FEF3C7',
@@ -425,7 +422,7 @@ const styles = StyleSheet.create({
   },
   changeNew: {
     fontSize: 11,
-    color: '#0A1680',
+    color: '#0F2C59',
     fontWeight: '700',
   },
   footer: {
@@ -435,7 +432,7 @@ const styles = StyleSheet.create({
     borderTopColor: '#EEF2F6',
   },
   applyBtn: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     borderRadius: 18,
     paddingVertical: 14,
     flexDirection: 'row',

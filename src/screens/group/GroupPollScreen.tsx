@@ -11,10 +11,8 @@ import {
 import {
   ChevronLeft,
   Vote,
-  Plus,
   Clock,
   CheckCircle2,
-  Users,
 } from 'lucide-react-native';
 import { LocalImages } from '../../assets/images';
 
@@ -74,7 +72,7 @@ export const GroupPollScreen: React.FC<Props> = ({ navigation }) => {
           onPress={() => navigation.goBack()}
           activeOpacity={0.8}
         >
-          <ChevronLeft size={22} color="#0A1680" />
+          <ChevronLeft size={22} color="#0F2C59" />
         </TouchableOpacity>
 
         <View style={styles.headerTitleWrap}>
@@ -94,7 +92,7 @@ export const GroupPollScreen: React.FC<Props> = ({ navigation }) => {
         <View style={styles.questionCard}>
           <View style={styles.questionBadgeRow}>
             <View style={styles.badge}>
-              <Vote size={12} color="#0A1680" />
+              <Vote size={12} color="#0F2C59" />
               <Text style={styles.badgeText}>Đang diễn ra</Text>
             </View>
             <View style={styles.timerBadge}>
@@ -208,7 +206,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   headerSub: {
     fontSize: 11,
@@ -248,7 +246,7 @@ const styles = StyleSheet.create({
   badgeText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
   timerBadge: {
     flexDirection: 'row',
@@ -267,7 +265,7 @@ const styles = StyleSheet.create({
   questionTitle: {
     fontSize: 18,
     fontWeight: '900',
-    color: '#0A1680',
+    color: '#0F2C59',
     lineHeight: 24,
   },
   questionDesc: {
@@ -288,7 +286,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   optCardSelected: {
-    borderColor: '#0A1680',
+    borderColor: '#0F2C59',
     backgroundColor: '#FAFCFF',
   },
   optImg: {
@@ -321,13 +319,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   radioActive: {
-    borderColor: '#0A1680',
+    borderColor: '#0F2C59',
   },
   radioInner: {
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
   },
   optTagline: {
     fontSize: 11,
@@ -348,13 +346,13 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     borderRadius: 3,
   },
   percentText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#0A1680',
+    color: '#0F2C59',
     width: 32,
     textAlign: 'right',
   },
@@ -372,7 +370,7 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
@@ -394,7 +392,7 @@ const styles = StyleSheet.create({
     borderTopColor: '#EEF2F6',
   },
   voteBtn: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     borderRadius: 18,
     paddingVertical: 14,
     flexDirection: 'row',

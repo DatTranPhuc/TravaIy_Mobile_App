@@ -13,7 +13,6 @@ import {
   Platform,
   Alert,
 } from 'react-native';
-import { Colors } from '../../theme/colors';
 import { LocalImages } from '../../assets/images';
 import { useTravel } from '../../features/travel/TravelContext';
 import { authService } from '../../services';
@@ -119,7 +118,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
             onPress={() => navigation.goBack()}
             activeOpacity={0.8}
           >
-            <ArrowLeft size={22} color="#0A1680" />
+            <ArrowLeft size={22} color="#0F2C59" />
           </TouchableOpacity>
           <Image source={LocalImages.logoFull} style={styles.logo} resizeMode="contain" />
           <View style={{ width: 40 }} />
@@ -366,7 +365,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 26,
     fontWeight: '900',
-    color: '#0A1680',
+    color: '#0F2C59',
     marginBottom: 6,
   },
   subTitle: {
@@ -434,8 +433,8 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   checkboxActive: {
-    backgroundColor: '#0A1680',
-    borderColor: '#0A1680',
+    backgroundColor: '#0F2C59',
+    borderColor: '#0F2C59',
   },
   termsText: {
     flex: 1,
@@ -444,12 +443,12 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
   termsLink: {
-    color: '#0A1680',
+    color: '#0F2C59',
     fontWeight: '700',
     textDecorationLine: 'underline',
   },
   submitBtn: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
     borderRadius: 22,
     height: 52,
     flexDirection: 'row',
@@ -457,7 +456,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     marginTop: 6,
-    shadowColor: '#0A1680',
+    shadowColor: '#0F2C59',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 10,
@@ -521,7 +520,7 @@ const styles = StyleSheet.create({
   loginLink: {
     fontSize: 13,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
   },
 });
 
