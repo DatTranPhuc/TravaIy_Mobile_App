@@ -12,9 +12,11 @@ import {
   Alert,
 } from 'react-native';
 import { Colors } from '../../theme/colors';
+import { useTravel } from '../../features/travel/TravelContext';
+import type { TravelDoc } from '../../services';
 import { ArrowLeft, Plane, Building, CreditCard, ShieldCheck } from 'lucide-react-native';
 
-const DOC_TYPES = [
+const DOC_TYPES: { id: TravelDoc['type']; label: string; icon: any }[] = [
   { id: 'ticket', label: 'Vé máy bay', icon: Plane },
   { id: 'hotel', label: 'Khách sạn', icon: Building },
   { id: 'id', label: 'CCCD / Hộ chiếu', icon: CreditCard },
@@ -22,14 +24,15 @@ const DOC_TYPES = [
 ];
 
 export const AddTravelDocumentScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
-  const [selectedType, setSelectedType] = useState('ticket');
+  const { addWalletDoc } = useTravel();
+  const [selectedType, setSelectedType] = useState<TravelDoc['type']>('ticket');
   const [title, setTitle] = useState('');
   const [provider, setProvider] = useState('');
   const [code, setCode] = useState('');
   const [time, setTime] = useState('');
   const [isShared, setIsShared] = useState(true);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!title.trim()) {
       Alert.alert('Chưa nhập tên', 'Vui lòng nhập tên giấy tờ.');
       return;
@@ -38,6 +41,15 @@ export const AddTravelDocumentScreen: React.FC<{ navigation: any }> = ({ navigat
       Alert.alert('Chưa nhập mã', 'Vui lòng nhập mã xác nhận hoặc số hiệu giấy tờ.');
       return;
     }
+
+    await addWalletDoc({
+      type: selectedType,
+      title: title.trim(),
+      provider: provider.trim() || 'Đã xác thực bởi TravAIy',
+      code: code.trim(),
+      time: time.trim() || 'Cập nhật hôm nay',
+      isShared,
+    });
 
     Alert.alert('Thành công', 'Giấy tờ đã được lưu an toàn vào ví du lịch của bạn!', [
       { text: 'OK', onPress: () => navigation.goBack() },

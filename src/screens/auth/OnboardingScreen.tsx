@@ -20,6 +20,7 @@ import {
   Heart,
 } from 'lucide-react-native';
 import { LocalImages } from '../../assets/images';
+import { Colors } from '../../theme/colors';
 
 interface Props {
   navigation: any;
@@ -107,7 +108,7 @@ export const OnboardingScreen: React.FC<Props> = ({ navigation }) => {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={handleBack} activeOpacity={0.8}>
-          <ChevronLeft size={22} color="#0A1680" />
+          <ChevronLeft size={22} color={Colors.primary} />
         </TouchableOpacity>
 
         {step <= 4 ? (

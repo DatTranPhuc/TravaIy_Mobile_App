@@ -1,180 +1,152 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
+  Alert,
   Image,
   Modal,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import {
-  ChevronLeft,
-  Pencil,
-  Clock,
-  MapPin,
-  Utensils,
-  Coffee,
-  Camera,
+  ArrowRight,
   BedDouble,
-  Navigation,
-  Plus,
   Check,
+  ChevronRight,
+  Clock,
+  CloudRain,
+  Coffee,
+  Navigation,
+  Pencil,
+  Plus,
+  Sparkles,
   X,
 } from 'lucide-react-native';
 import { LocalImages } from '../../assets/images';
+import { AppBackground } from '../../components/AppBackground';
+import { TripWorkspaceHeader } from '../../components/TripWorkspaceHeader';
+import { STAYS } from '../../features/travel/fixtures';
+import { useTravel } from '../../features/travel/TravelContext';
+import type { LocatedItem } from '../../features/travel/model';
+import { Colors } from '../../theme/colors';
+import { resolveImageSource } from '../../theme/imageHelper';
 
 interface Props {
   navigation: any;
+  route?: any;
 }
 
-interface ActivityItem {
-  id: string;
-  time: string;
-  name: string;
-  category: string;
-  duration: string;
-  locked?: boolean;
-  cost?: string;
-  note?: string;
-  image: any;
+type ScenarioId = 'delay' | 'rain' | 'rest';
+
+function shiftTimeString(time: string, deltaMinutes: number): string {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(time.trim());
+  if (!match) return time;
+  const total = Number(match[1]) * 60 + Number(match[2]) + deltaMinutes;
+  const wrapped = Math.max(0, Math.min(23 * 60 + 55, total));
+  const hh = String(Math.floor(wrapped / 60)).padStart(2, '0');
+  const mm = String(wrapped % 60).padStart(2, '0');
+  return `${hh}:${mm}`;
 }
 
-export const DayItineraryScreen: React.FC<Props> = ({ navigation }) => {
-  const [activeDay, setActiveDay] = useState(1);
+export const DayItineraryScreen: React.FC<Props> = ({ navigation, route }) => {
+  const { plan, setPlan } = useTravel();
+  const initialDay = route?.params?.dayNumber || 1;
+  const [activeDay, setActiveDay] = useState(initialDay);
   const [completedItems, setCompletedItems] = useState<Record<string, boolean>>({});
-  const [selectedItem, setSelectedItem] = useState<ActivityItem | null>(null);
+  const [selectedItem, setSelectedItem] = useState<LocatedItem | null>(null);
+  const [activeScenario, setActiveScenario] = useState<ScenarioId | null>(null);
 
-  const days = [
-    { dayNumber: 1, dateText: '16/10', title: 'Khám phá bán đảo Sơn Trà & Biển Mỹ Khê', cost: '850.000đ' },
-    { dayNumber: 2, dateText: '17/10', title: 'Chinh phục Bà Nà Hills & Cầu Vàng', cost: '1.250.000đ' },
-    { dayNumber: 3, dateText: '18/10', title: 'Phố cổ Hội An & Thả đèn hoa đăng', cost: '650.000đ' },
-  ];
+  const currentDayData =
+    plan.daysSchedule.find((d) => d.dayNumber === activeDay) || plan.daysSchedule[0];
+  const currentActivities = useMemo(
+    () => currentDayData?.items || [],
+    [currentDayData]
+  );
+  const selectedStay = STAYS.find((s) => s.id === plan.stayId) || STAYS[0];
 
-  const activities: Record<number, ActivityItem[]> = {
-    1: [
-      {
-        id: 'act-1',
-        time: '08:00',
-        name: 'Mì Quảng Bà Mua',
-        category: 'Ăn uống',
-        duration: '45 phút',
-        cost: '55.000đ',
-        note: 'Đặc sản mì quảng tôm thịt đậm đà, nước dùng ngọt thanh',
-        image: LocalImages.food,
-      },
-      {
-        id: 'act-2',
-        time: '09:30',
-        name: 'Bán đảo Sơn Trà & Chùa Linh Ứng',
-        category: 'Tham quan',
-        duration: '2 giờ',
-        locked: true,
-        cost: 'Miễn phí',
-        note: 'Tượng Phật Bà Quan Âm cao nhất Việt Nam, nhìn trọn vịnh Đà Nẵng',
-        image: LocalImages.bridge,
-      },
-      {
-        id: 'act-3',
-        time: '12:30',
-        name: 'Cơm gà A Hải',
-        category: 'Ăn uống',
-        duration: '1 giờ',
-        cost: '70.000đ',
-        note: 'Cơm gà xối mỡ giòn rụm nổi tiếng Đà Nẵng',
-        image: LocalImages.food,
-      },
-      {
-        id: 'act-4',
-        time: '15:30',
-        name: 'Bãi biển Mỹ Khê',
-        category: 'Nghỉ ngơi',
-        duration: '2.5 giờ',
-        cost: 'Miễn phí',
-        note: 'Tắm biển, lướt ván và ngắm hoàng hôn lãng mạn',
-        image: LocalImages.beach,
-      },
-      {
-        id: 'act-5',
-        time: '19:00',
-        name: 'Hải sản Năm Đảnh & Cầu Rồng',
-        category: 'Ăn uống',
-        duration: '2 giờ',
-        cost: '250.000đ',
-        note: 'Thưởng thức hải sản tươi sống và xem Cầu Rồng phun lửa lúc 21h',
-        image: LocalImages.food,
-      },
-    ],
-    2: [
-      {
-        id: 'act-2-1',
-        time: '08:00',
-        name: 'Cáp treo Bà Nà Hills',
-        category: 'Tham quan',
-        duration: '45 phút',
-        cost: '850.000đ',
-        note: 'Tuyến cáp treo đạt nhiều kỷ lục thế giới',
-        image: LocalImages.bridge,
-      },
-      {
-        id: 'act-2-2',
-        time: '09:30',
-        name: 'Cầu Vàng (Golden Bridge)',
-        category: 'Check-in',
-        duration: '1.5 giờ',
-        locked: true,
-        cost: 'Đã bao gồm',
-        note: 'Biểu tượng kiến trúc thế giới vắt qua mây ngàn',
-        image: LocalImages.bridge,
-      },
-      {
-        id: 'act-2-3',
-        time: '12:00',
-        name: 'Buffet Làng Pháp',
-        category: 'Ăn uống',
-        duration: '1.5 giờ',
-        cost: 'Đã bao gồm',
-        note: 'Thưởng thức ẩm thực Á - Âu tại đỉnh Bà Nà',
-        image: LocalImages.food,
-      },
-    ],
-    3: [
-      {
-        id: 'act-3-1',
-        time: '09:00',
-        name: 'Khởi hành đi Phố Cổ Hội An',
-        category: 'Di chuyển',
-        duration: '1 giờ',
-        cost: '100.000đ',
-        note: 'Di chuyển bằng xe taxi dọc đường ven biển',
-        image: LocalImages.town,
-      },
-      {
-        id: 'act-3-2',
-        time: '10:30',
-        name: 'Tiệm cà phê Faifo view mái ngói',
-        category: 'Cà phê',
-        duration: '1.5 giờ',
-        cost: '60.000đ',
-        note: 'Ngắm nhìn toàn cảnh phố cổ từ sân thượng',
-        image: LocalImages.town,
-      },
-      {
-        id: 'act-3-3',
-        time: '18:00',
-        name: 'Thuyền hoa đăng sông Hoài',
-        category: 'Trải nghiệm',
-        duration: '1 giờ',
-        locked: true,
-        cost: '100.000đ',
-        note: 'Thả hoa đăng ước nguyện và ngắm phố lồng đèn rực rỡ',
-        image: LocalImages.town,
-      },
-    ],
+  const scenarioPreview = useMemo(() => {
+    if (!activeScenario || !currentDayData) return null;
+
+    if (activeScenario === 'delay') {
+      const updatedItems = currentActivities.map((item) =>
+        item.locked ? item : { ...item, time: shiftTimeString(item.time, 60) }
+      );
+      return {
+        title: 'Khởi hành trễ 60 phút',
+        summary: 'Lumi dời khung giờ các hoạt động chưa khóa thêm +60 phút để không bị gấp.',
+        beforeLabel: `${currentActivities[0]?.time || '08:00'} · ${currentActivities[0]?.placeName || 'Hoạt động đầu ngày'}`,
+        afterLabel: `${updatedItems[0]?.time || '09:00'} · ${updatedItems[0]?.placeName || 'Hoạt động đầu ngày'}`,
+        updatedItems,
+      };
+    }
+
+    if (activeScenario === 'rain') {
+      const targetIndex = Math.max(
+        0,
+        currentActivities.findIndex((i) => !i.locked && i.category !== 'Ăn uống')
+      );
+      const original = currentActivities[targetIndex];
+      const replacement: LocatedItem = {
+        ...(original || {
+          id: `rain-${Date.now()}`,
+          time: '15:00',
+          cost: '65.000đ',
+          duration: '1.5 giờ',
+        }),
+        placeName: 'Bảo tàng & Cà phê Phố Cổ trong nhà',
+        category: 'Trong nhà · Tránh mưa',
+        note: 'Đề xuất bởi Lumi khi chiều có mưa: không gian ấm cúng, gần trung tâm.',
+        image: LocalImages.dalatCabin as any,
+      };
+      const updatedItems = currentActivities.map((it, idx) =>
+        idx === targetIndex ? replacement : it
+      );
+      return {
+        title: 'Chiều nay có mưa',
+        summary: 'Đổi điểm ngoài trời sang không gian trong nhà có mái che và đồ uống ấm.',
+        beforeLabel: original ? `${original.time} · ${original.placeName}` : 'Hoạt động ngoài trời',
+        afterLabel: `${replacement.time} · ${replacement.placeName}`,
+        updatedItems,
+      };
+    }
+
+    const restIndex = currentActivities.length > 2 ? currentActivities.length - 2 : 0;
+    const removed = currentActivities[restIndex];
+    const restItem: LocatedItem = {
+      id: `rest-${activeDay}-${Date.now()}`,
+      time: removed?.time || '14:30',
+      placeName: `Nghỉ ngơi thư giãn tại ${selectedStay.name}`,
+      category: 'Nghỉ ngơi',
+      note: 'Giảm nhịp độ theo nhu cầu nhóm, nạp lại năng lượng trước buổi tối.',
+      cost: 'Miễn phí',
+      duration: '1.5 giờ',
+      image: selectedStay.image,
+    };
+    const updatedItems = currentActivities.map((it, idx) =>
+      idx === restIndex ? restItem : it
+    );
+    return {
+      title: 'Nhóm muốn nghỉ ngơi',
+      summary: 'Giảm bớt 1 điểm di chuyển để cả nhóm có thời gian nghỉ tại chỗ ở.',
+      beforeLabel: removed ? `${removed.time} · ${removed.placeName}` : 'Hoạt động buổi chiều',
+      afterLabel: `${restItem.time} · ${restItem.placeName}`,
+      updatedItems,
+    };
+  }, [activeScenario, activeDay, currentActivities, currentDayData, selectedStay]);
+
+  const handleApplyScenario = () => {
+    if (!scenarioPreview || !currentDayData) return;
+    const nextSchedule = plan.daysSchedule.map((day) =>
+      day.dayNumber === currentDayData.dayNumber
+        ? { ...day, items: scenarioPreview.updatedItems }
+        : day
+    );
+    setPlan({ ...plan, daysSchedule: nextSchedule });
+    setActiveScenario(null);
+    Alert.alert('Đã cập nhật lịch trình! ✨', scenarioPreview.summary);
   };
-
-  const currentDayData = days.find((d) => d.dayNumber === activeDay) || days[0];
-  const currentActivities = activities[activeDay] || [];
 
   const toggleComplete = (id: string) => {
     setCompletedItems((prev) => ({
@@ -184,30 +156,23 @@ export const DayItineraryScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   return (
-    <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backBtn}
-          onPress={() => navigation.goBack()}
-          activeOpacity={0.8}
-        >
-          <ChevronLeft size={22} color="#0A1680" />
-        </TouchableOpacity>
+    <AppBackground>
+      <StatusBar barStyle="dark-content" />
 
-        <View style={styles.headerTitleWrap}>
-          <Text style={styles.headerTitle}>Lịch trình từng ngày</Text>
-          <Text style={styles.headerSub}>Đà Nẵng · 3 ngày</Text>
-        </View>
-
-        <TouchableOpacity
-          style={styles.editBtn}
-          onPress={() => navigation.navigate('ItineraryEdit', { dayNumber: activeDay })}
-          activeOpacity={0.8}
-        >
-          <Pencil size={18} color="#0A1680" />
-        </TouchableOpacity>
-      </View>
+      <TripWorkspaceHeader
+        navigation={navigation}
+        activeTab="itinerary"
+        rightAction={
+          <TouchableOpacity
+            style={styles.editHeaderBtn}
+            onPress={() => navigation.navigate('ItineraryEdit', { dayNumber: activeDay })}
+            activeOpacity={0.8}
+            accessibilityLabel="Chỉnh sửa lịch trình"
+          >
+            <Pencil size={17} color={Colors.primary} />
+          </TouchableOpacity>
+        }
+      />
 
       {/* Days Rail */}
       <View style={styles.daysRailContainer}>
@@ -216,13 +181,16 @@ export const DayItineraryScreen: React.FC<Props> = ({ navigation }) => {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.daysRail}
         >
-          {days.map((d) => {
+          {plan.daysSchedule.map((d) => {
             const isActive = d.dayNumber === activeDay;
             return (
               <TouchableOpacity
                 key={d.dayNumber}
                 style={[styles.dayTab, isActive && styles.dayTabActive]}
-                onPress={() => setActiveDay(d.dayNumber)}
+                onPress={() => {
+                  setActiveDay(d.dayNumber);
+                  setActiveScenario(null);
+                }}
                 activeOpacity={0.85}
               >
                 <View style={[styles.dayTabDot, isActive && styles.dayTabDotActive]} />
@@ -244,30 +212,162 @@ export const DayItineraryScreen: React.FC<Props> = ({ navigation }) => {
         showsVerticalScrollIndicator={false}
       >
         {/* Day Title Summary */}
-        <View style={styles.daySummaryCard}>
-          <View>
-            <Text style={styles.dayNumberLabel}>NGÀY {currentDayData.dayNumber}</Text>
-            <Text style={styles.dayTitleText}>{currentDayData.title}</Text>
+        {currentDayData && (
+          <View style={styles.daySummaryCard}>
+            <View style={styles.daySummaryInfo}>
+              <Text style={styles.dayNumberLabel}>NGÀY {currentDayData.dayNumber}</Text>
+              <Text style={styles.dayTitleText}>{currentDayData.title}</Text>
+            </View>
+            <View style={styles.costBadge}>
+              <Text style={styles.costBadgeText}>Dự chi {currentDayData.dayCost}</Text>
+            </View>
           </View>
-          <View style={styles.costBadge}>
-            <Text style={styles.costBadgeText}>Dự chi {currentDayData.cost}</Text>
+        )}
+
+        {/* Adaptive AI Inline Disruption Bar (matching web prototype) */}
+        <View style={styles.adaptiveSection}>
+          <View style={styles.adaptiveHeader}>
+            <Sparkles size={14} color={Colors.secondary} />
+            <Text style={styles.adaptiveEyebrow}>AI THÍCH ỨNG TẠI CHỖ</Text>
           </View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.scenarioChipsRow}
+          >
+            <TouchableOpacity
+              style={[
+                styles.scenarioChip,
+                activeScenario === 'delay' && styles.scenarioChipActive,
+              ]}
+              onPress={() =>
+                setActiveScenario(activeScenario === 'delay' ? null : 'delay')
+              }
+              activeOpacity={0.85}
+            >
+              <Clock
+                size={14}
+                color={activeScenario === 'delay' ? Colors.white : Colors.secondary}
+              />
+              <Text
+                style={[
+                  styles.scenarioChipText,
+                  activeScenario === 'delay' && styles.scenarioChipTextActive,
+                ]}
+              >
+                Khởi hành trễ 60 phút
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.scenarioChip,
+                activeScenario === 'rain' && styles.scenarioChipActive,
+              ]}
+              onPress={() =>
+                setActiveScenario(activeScenario === 'rain' ? null : 'rain')
+              }
+              activeOpacity={0.85}
+            >
+              <CloudRain
+                size={14}
+                color={activeScenario === 'rain' ? Colors.white : Colors.accent}
+              />
+              <Text
+                style={[
+                  styles.scenarioChipText,
+                  activeScenario === 'rain' && styles.scenarioChipTextActive,
+                ]}
+              >
+                Chiều nay có mưa
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.scenarioChip,
+                activeScenario === 'rest' && styles.scenarioChipActive,
+              ]}
+              onPress={() =>
+                setActiveScenario(activeScenario === 'rest' ? null : 'rest')
+              }
+              activeOpacity={0.85}
+            >
+              <Coffee
+                size={14}
+                color={activeScenario === 'rest' ? Colors.white : Colors.success}
+              />
+              <Text
+                style={[
+                  styles.scenarioChipText,
+                  activeScenario === 'rest' && styles.scenarioChipTextActive,
+                ]}
+              >
+                Nhóm muốn nghỉ ngơi
+              </Text>
+            </TouchableOpacity>
+          </ScrollView>
+
+          {/* Inline Diff Preview Card */}
+          {scenarioPreview && (
+            <View style={styles.diffCard}>
+              <Text style={styles.diffTitle}>
+                Đề xuất Lumi: {scenarioPreview.title}
+              </Text>
+              <Text style={styles.diffSummary}>{scenarioPreview.summary}</Text>
+
+              <View style={styles.diffBox}>
+                <View style={styles.diffBefore}>
+                  <Text style={styles.diffTagOld}>TRƯỚC</Text>
+                  <Text style={styles.diffTextOld} numberOfLines={1}>
+                    {scenarioPreview.beforeLabel}
+                  </Text>
+                </View>
+                <ArrowRight size={14} color={Colors.secondary} />
+                <View style={styles.diffAfter}>
+                  <Text style={styles.diffTagNew}>MỚI</Text>
+                  <Text style={styles.diffTextNew} numberOfLines={1}>
+                    {scenarioPreview.afterLabel}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.diffActions}>
+                <TouchableOpacity
+                  style={styles.diffKeepBtn}
+                  onPress={() => setActiveScenario(null)}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.diffKeepText}>Giữ lịch hiện tại</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.diffApplyBtn}
+                  onPress={handleApplyScenario}
+                  activeOpacity={0.88}
+                >
+                  <Text style={styles.diffApplyText}>Áp dụng đề xuất</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          )}
         </View>
 
         {/* Accommodation Anchor */}
         <TouchableOpacity
           style={styles.stayAnchor}
-          onPress={() => navigation.navigate('StayDetail', { stayId: 'may-bien' })}
+          onPress={() => navigation.navigate('StayDetail', { stayId: selectedStay.id })}
           activeOpacity={0.85}
         >
           <View style={styles.stayAnchorIconBg}>
-            <BedDouble size={18} color="#0A1680" />
+            <BedDouble size={18} color={Colors.primary} />
           </View>
           <View style={styles.stayAnchorTextWrap}>
             <Text style={styles.stayAnchorLabel}>Chỗ nghỉ xuất phát</Text>
-            <Text style={styles.stayAnchorName}>Mây Biển Retreat · Bãi biển Mỹ Khê</Text>
+            <Text style={styles.stayAnchorName}>
+              {selectedStay.name} · {selectedStay.area}
+            </Text>
           </View>
-          <ChevronLeft size={16} color="#94A3B8" style={{ transform: [{ rotate: '180deg' }] }} />
+          <ChevronRight size={17} color={Colors.secondary} />
         </TouchableOpacity>
 
         {/* Timeline Activities */}
@@ -287,11 +387,15 @@ export const DayItineraryScreen: React.FC<Props> = ({ navigation }) => {
                     onPress={() => setSelectedItem(act)}
                     activeOpacity={0.85}
                   >
-                    <Image source={act.image} style={styles.activityImg} resizeMode="cover" />
+                    <Image
+                      source={resolveImageSource(act.image)}
+                      style={styles.activityImg}
+                      resizeMode="cover"
+                    />
                     <View style={styles.activityBody}>
                       <View style={styles.activityTopRow}>
                         <View style={styles.timeTag}>
-                          <Clock size={12} color="#0A1680" />
+                          <Clock size={12} color={Colors.primary} />
                           <Text style={styles.timeTagText}>{act.time}</Text>
                         </View>
                         {act.locked && (
@@ -302,22 +406,21 @@ export const DayItineraryScreen: React.FC<Props> = ({ navigation }) => {
                       </View>
 
                       <Text style={styles.activityName} numberOfLines={1}>
-                        {act.name}
+                        {act.placeName}
                       </Text>
                       <Text style={styles.activityMeta}>
-                        {act.category} · {act.duration}
+                        {act.category} · {act.duration} · {act.cost}
                       </Text>
                     </View>
                   </TouchableOpacity>
 
-                  {/* Completion Checkbox */}
                   <TouchableOpacity
                     style={styles.checkDoneRow}
                     onPress={() => toggleComplete(act.id)}
                     activeOpacity={0.8}
                   >
                     <View style={[styles.checkbox, isDone && styles.checkboxActive]}>
-                      {isDone && <Check size={12} color="#FFFFFF" />}
+                      {isDone && <Check size={12} color={Colors.white} />}
                     </View>
                     <Text style={[styles.checkDoneText, isDone && styles.checkDoneTextActive]}>
                       {isDone ? 'Đã hoàn thành' : 'Đánh dấu hoàn thành'}
@@ -335,8 +438,8 @@ export const DayItineraryScreen: React.FC<Props> = ({ navigation }) => {
           onPress={() => navigation.navigate('ItineraryEdit', { dayNumber: activeDay })}
           activeOpacity={0.85}
         >
-          <Plus size={18} color="#0A1680" />
-          <Text style={styles.addActBtnText}>Thêm hoặc chỉnh sửa hoạt động</Text>
+          <Plus size={18} color={Colors.primary} />
+          <Text style={styles.addActBtnText}>Thêm hoặc chỉnh sửa thứ tự hoạt động</Text>
         </TouchableOpacity>
       </ScrollView>
 
@@ -352,25 +455,27 @@ export const DayItineraryScreen: React.FC<Props> = ({ navigation }) => {
             {selectedItem && (
               <>
                 <View style={styles.modalHeader}>
-                  <Text style={styles.modalTitle}>{selectedItem.name}</Text>
+                  <Text style={styles.modalTitle}>{selectedItem.placeName}</Text>
                   <TouchableOpacity onPress={() => setSelectedItem(null)}>
-                    <X size={20} color="#64748B" />
+                    <X size={20} color={Colors.textSecondary} />
                   </TouchableOpacity>
                 </View>
 
                 <Image
-                  source={selectedItem.image}
+                  source={resolveImageSource(selectedItem.image)}
                   style={styles.modalImg}
                   resizeMode="cover"
                 />
 
                 <View style={styles.modalDetailsRow}>
                   <View style={styles.modalBadge}>
-                    <Clock size={14} color="#0A1680" />
-                    <Text style={styles.modalBadgeText}>{selectedItem.time}</Text>
+                    <Clock size={13} color={Colors.primary} />
+                    <Text style={styles.modalBadgeText}>
+                      {selectedItem.time} · {selectedItem.duration}
+                    </Text>
                   </View>
                   <View style={styles.modalBadge}>
-                    <Text style={styles.modalBadgeText}>Chi phí: {selectedItem.cost}</Text>
+                    <Text style={styles.modalBadgeText}>{selectedItem.cost || 'Miễn phí'}</Text>
                   </View>
                 </View>
 
@@ -378,25 +483,25 @@ export const DayItineraryScreen: React.FC<Props> = ({ navigation }) => {
 
                 <View style={styles.modalActionButtons}>
                   <TouchableOpacity
-                    style={styles.modalNavBtn}
-                    onPress={() => {
-                      setSelectedItem(null);
-                      navigation.navigate('Photobooth');
-                    }}
-                  >
-                    <Camera size={16} color="#FFFFFF" />
-                    <Text style={styles.modalNavBtnText}>Chụp ảnh check-in</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
                     style={styles.modalDirectBtn}
                     onPress={() => {
                       setSelectedItem(null);
-                      navigation.navigate('MapView');
+                      navigation.replace('MapView', { fromWorkspace: true });
                     }}
                   >
-                    <Navigation size={16} color="#0A1680" />
-                    <Text style={styles.modalDirectBtnText}>Chỉ đường</Text>
+                    <Navigation size={16} color={Colors.primary} />
+                    <Text style={styles.modalDirectBtnText}>Xem bản đồ</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.modalNavBtn}
+                    onPress={() => {
+                      toggleComplete(selectedItem.id);
+                      setSelectedItem(null);
+                    }}
+                  >
+                    <Check size={16} color={Colors.white} />
+                    <Text style={styles.modalNavBtnText}>Hoàn thành</Text>
                   </TouchableOpacity>
                 </View>
               </>
@@ -404,164 +509,252 @@ export const DayItineraryScreen: React.FC<Props> = ({ navigation }) => {
           </View>
         </View>
       </Modal>
-    </View>
+    </AppBackground>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FCFDFF',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 12,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F6',
-  },
-  backBtn: {
+  editHeaderBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#F8FAFC',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerTitleWrap: {
-    alignItems: 'center',
-  },
-  headerTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#0A1680',
-  },
-  headerSub: {
-    fontSize: 11,
-    color: '#64748B',
-    marginTop: 2,
-  },
-  editBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#EFF3FF',
+    backgroundColor: Colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
   daysRailContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.card,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F6',
+    borderBottomColor: Colors.borderSoft,
   },
   daysRail: {
     paddingHorizontal: 16,
-    gap: 10,
+    gap: 8,
   },
   dayTab: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: '#F8FAFC',
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: 6,
+    backgroundColor: Colors.surfaceMuted,
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   dayTabActive: {
-    backgroundColor: '#0A1680',
-    borderColor: '#0A1680',
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
   },
   dayTabDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#94A3B8',
-    marginBottom: 4,
+    backgroundColor: Colors.textSecondary,
   },
   dayTabDotActive: {
-    backgroundColor: '#F1B94C',
+    backgroundColor: '#FBBF24',
   },
   dayTabText: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '700',
-    color: '#475569',
+    color: Colors.text,
   },
   dayTabTextActive: {
-    color: '#FFFFFF',
+    color: Colors.white,
   },
   dayTabDate: {
-    fontSize: 10,
-    color: '#94A3B8',
-    marginTop: 2,
+    fontSize: 11,
+    color: Colors.textSecondary,
   },
   dayTabDateActive: {
-    color: '#E0E7FF',
+    color: Colors.secondaryLight,
   },
   scroll: {
     flex: 1,
   },
   scrollContent: {
-    padding: 20,
-    gap: 16,
+    padding: 16,
+    gap: 14,
     paddingBottom: 40,
   },
   daySummaryCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    backgroundColor: Colors.card,
+    borderRadius: 18,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: Colors.borderSoft,
+    gap: 10,
+  },
+  daySummaryInfo: {
+    flex: 1,
   },
   dayNumberLabel: {
-    fontSize: 10,
+    fontSize: 10.5,
     fontWeight: '800',
-    color: '#0A1680',
-    letterSpacing: 1.2,
-    marginBottom: 4,
+    color: Colors.secondary,
+    letterSpacing: 0.7,
   },
   dayTitleText: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#1E293B',
-    maxWidth: 220,
-    lineHeight: 20,
+    color: Colors.primary,
+    marginTop: 2,
   },
   costBadge: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: Colors.primaryLight,
     paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingVertical: 6,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#FDE68A',
   },
   costBadgeText: {
+    fontSize: 11.5,
+    fontWeight: '800',
+    color: Colors.primary,
+  },
+  adaptiveSection: {
+    gap: 10,
+  },
+  adaptiveHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  adaptiveEyebrow: {
     fontSize: 11,
+    fontWeight: '800',
+    color: Colors.primary,
+    letterSpacing: 0.6,
+  },
+  scenarioChipsRow: {
+    gap: 8,
+  },
+  scenarioChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: Colors.card,
+    borderRadius: 999,
+    paddingHorizontal: 13,
+    paddingVertical: 9,
+    borderWidth: 1,
+    borderColor: Colors.borderSoft,
+  },
+  scenarioChipActive: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
+  },
+  scenarioChipText: {
+    fontSize: 12.5,
     fontWeight: '700',
-    color: '#B45309',
+    color: Colors.text,
+  },
+  scenarioChipTextActive: {
+    color: Colors.white,
+  },
+  diffCard: {
+    backgroundColor: Colors.card,
+    borderRadius: 20,
+    padding: 14,
+    borderWidth: 1.5,
+    borderColor: Colors.amberBorder,
+    gap: 10,
+  },
+  diffTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: Colors.primary,
+  },
+  diffSummary: {
+    fontSize: 12,
+    color: Colors.textSecondary,
+    lineHeight: 17,
+  },
+  diffBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: Colors.surfaceMuted,
+    padding: 10,
+    borderRadius: 14,
+  },
+  diffBefore: {
+    flex: 1,
+    gap: 2,
+  },
+  diffAfter: {
+    flex: 1,
+    gap: 2,
+  },
+  diffTagOld: {
+    fontSize: 9.5,
+    fontWeight: '800',
+    color: Colors.textSecondary,
+  },
+  diffTextOld: {
+    fontSize: 11.5,
+    color: Colors.textSecondary,
+    textDecorationLine: 'line-through',
+  },
+  diffTagNew: {
+    fontSize: 9.5,
+    fontWeight: '800',
+    color: Colors.success,
+  },
+  diffTextNew: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: Colors.primary,
+  },
+  diffActions: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  diffKeepBtn: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 14,
+    alignItems: 'center',
+    backgroundColor: Colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  diffKeepText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: Colors.textSecondary,
+  },
+  diffApplyBtn: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 14,
+    alignItems: 'center',
+    backgroundColor: Colors.success,
+  },
+  diffApplyText: {
+    fontSize: 12.5,
+    fontWeight: '800',
+    color: Colors.white,
   },
   stayAnchor: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EFF6FF',
-    borderRadius: 18,
-    padding: 14,
     gap: 12,
+    backgroundColor: Colors.card,
+    borderRadius: 18,
+    padding: 13,
     borderWidth: 1,
-    borderColor: '#DBEAFE',
+    borderColor: Colors.borderSoft,
   },
   stayAnchorIconBg: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#FFFFFF',
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: Colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -569,15 +762,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   stayAnchorLabel: {
-    fontSize: 10,
-    color: '#64748B',
-    fontWeight: '600',
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: Colors.textSecondary,
   },
   stayAnchorName: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#0A1680',
-    marginTop: 2,
+    fontSize: 13.5,
+    fontWeight: '800',
+    color: Colors.primary,
+    marginTop: 1,
   },
   timelineList: {
     gap: 14,
@@ -585,26 +778,26 @@ const styles = StyleSheet.create({
   },
   timelineItemWrap: {
     flexDirection: 'row',
-    gap: 14,
+    gap: 12,
   },
   timelineTrack: {
     alignItems: 'center',
-    width: 20,
+    width: 18,
   },
   timelineNode: {
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: '#0A1680',
+    backgroundColor: Colors.primary,
     marginTop: 18,
   },
   timelineNodeDone: {
-    backgroundColor: '#10B981',
+    backgroundColor: Colors.success,
   },
   timelineLine: {
     flex: 1,
     width: 2,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.border,
     marginVertical: 4,
   },
   timelineCardWrap: {
@@ -613,20 +806,20 @@ const styles = StyleSheet.create({
   },
   activityCard: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.card,
     borderRadius: 18,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.borderSoft,
     gap: 12,
   },
   activityCardDone: {
-    opacity: 0.7,
-    backgroundColor: '#F8FAFC',
+    opacity: 0.72,
+    backgroundColor: Colors.surfaceMuted,
   },
   activityImg: {
-    width: 70,
-    height: 70,
+    width: 68,
+    height: 68,
     borderRadius: 14,
   },
   activityBody: {
@@ -647,28 +840,28 @@ const styles = StyleSheet.create({
   timeTagText: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#0A1680',
+    color: Colors.primary,
   },
   lockedBadge: {
-    backgroundColor: '#F1F5F9',
-    paddingHorizontal: 6,
+    backgroundColor: Colors.amberSoft,
+    paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 6,
   },
   lockedBadgeText: {
-    fontSize: 9,
+    fontSize: 9.5,
     fontWeight: '700',
-    color: '#64748B',
+    color: '#B45309',
   },
   activityName: {
     fontSize: 14,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '800',
+    color: Colors.text,
     marginBottom: 2,
   },
   activityMeta: {
-    fontSize: 11,
-    color: '#64748B',
+    fontSize: 11.5,
+    color: Colors.textSecondary,
   },
   checkDoneRow: {
     flexDirection: 'row',
@@ -686,16 +879,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checkboxActive: {
-    backgroundColor: '#10B981',
-    borderColor: '#10B981',
+    backgroundColor: Colors.success,
+    borderColor: Colors.success,
   },
   checkDoneText: {
-    fontSize: 11,
-    color: '#64748B',
+    fontSize: 11.5,
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   checkDoneTextActive: {
-    color: '#10B981',
+    color: Colors.success,
     fontWeight: '700',
   },
   addActBtn: {
@@ -703,26 +896,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.card,
     borderWidth: 1.5,
-    borderColor: '#0A1680',
+    borderColor: Colors.primary,
     borderStyle: 'dashed',
     borderRadius: 18,
     paddingVertical: 14,
-    marginTop: 8,
+    marginTop: 6,
   },
   addActBtnText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#0A1680',
+    color: Colors.primary,
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: 'rgba(7, 21, 51, 0.5)',
     justifyContent: 'flex-end',
   },
   modalCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.card,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 20,
@@ -734,9 +927,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   modalTitle: {
-    fontSize: 18,
+    fontSize: 17.5,
     fontWeight: '800',
-    color: '#0A1680',
+    color: Colors.primary,
+    flex: 1,
   },
   modalImg: {
     width: '100%',
@@ -751,7 +945,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#EFF3FF',
+    backgroundColor: Colors.primaryLight,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 10,
@@ -759,21 +953,21 @@ const styles = StyleSheet.create({
   modalBadgeText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#0A1680',
+    color: Colors.primary,
   },
   modalNote: {
-    fontSize: 12,
+    fontSize: 12.5,
     color: '#475569',
     lineHeight: 18,
   },
   modalActionButtons: {
     flexDirection: 'row',
     gap: 10,
-    marginTop: 6,
+    marginTop: 4,
   },
   modalNavBtn: {
     flex: 1,
-    backgroundColor: '#0A1680',
+    backgroundColor: Colors.primary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -784,11 +978,11 @@ const styles = StyleSheet.create({
   modalNavBtnText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: Colors.white,
   },
   modalDirectBtn: {
     flex: 1,
-    backgroundColor: '#EFF3FF',
+    backgroundColor: Colors.primaryLight,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -799,6 +993,6 @@ const styles = StyleSheet.create({
   modalDirectBtnText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#0A1680',
+    color: Colors.primary,
   },
 });

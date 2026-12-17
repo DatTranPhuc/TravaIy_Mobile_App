@@ -16,6 +16,7 @@ import {
 import { Colors } from '../../theme/colors';
 import { LocalImages } from '../../assets/images';
 import { useTravel } from '../../features/travel/TravelContext';
+import { authService } from '../../services';
 import {
   ArrowLeft,
   Mail,
@@ -37,7 +38,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (!email.trim()) {
       Alert.alert('Chưa nhập thông tin', 'Vui lòng nhập Email hoặc Số điện thoại của bạn.');
       return;
@@ -48,13 +49,12 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
     }
 
     setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      const displayName = email.includes('@') ? email.split('@')[0] : 'Hoàng Nam';
-      setUserName(displayName);
+    try {
+      const session = await authService.login(email, password);
+      setUserName(session.user.name);
       Alert.alert(
         'Đăng nhập thành công! 🎉',
-        `Chào mừng ${displayName} quay trở lại với TravAIy!`,
+        `Chào mừng ${session.user.name} quay trở lại với TravAIy!`,
         [
           {
             text: 'Bắt đầu khám phá ✨',
@@ -62,22 +62,30 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
           },
         ]
       );
-    }, 600);
+    } catch {
+      Alert.alert('Lỗi đăng nhập', 'Không thể đăng nhập lúc này. Vui lòng thử lại.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleSocialLogin = (provider: 'Google' | 'Apple') => {
-    const name = provider === 'Google' ? 'Minh Anh' : 'Quốc Bảo';
-    setUserName(name);
-    Alert.alert(
-      'Đăng nhập thành công! 🎉',
-      `Chào mừng ${name} đã kết nối tài khoản ${provider}!`,
-      [
-        {
-          text: 'Vào trang chủ ✨',
-          onPress: () => navigation.replace('MainTabs'),
-        },
-      ]
-    );
+  const handleSocialLogin = async (provider: 'Google' | 'Apple') => {
+    try {
+      const session = await authService.socialLogin(provider);
+      setUserName(session.user.name);
+      Alert.alert(
+        'Đăng nhập thành công! 🎉',
+        `Chào mừng ${session.user.name} đã kết nối tài khoản ${provider}!`,
+        [
+          {
+            text: 'Vào trang chủ ✨',
+            onPress: () => navigation.replace('MainTabs'),
+          },
+        ]
+      );
+    } catch {
+      Alert.alert('Lỗi kết nối', `Không thể kết nối tài khoản ${provider}.`);
+    }
   };
 
   return (

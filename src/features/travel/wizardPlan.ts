@@ -1,4 +1,3 @@
-import { MOCK_PLACES } from '../../data/mockData';
 import type { TripWizardData } from '../../types/travel';
 import { INITIAL_PLAN, images } from './fixtures';
 import { dayCount, isoDate, type ActivePlan } from './model';
@@ -9,7 +8,12 @@ export function buildWizardPlan(data: TripWizardData): ActivePlan {
   const count = Math.max(1, Math.min(30, dayCount(start, end) || 1));
 
   const draft: ActivePlan = {
-    planningMode: 'ai',
+    planningMode: data.planningMode || 'ai',
+    placeSelection: data.mustVisitPlaces,
+    placesChosen: (data.mustVisitPlaces?.length || 0) > 0,
+    stayId: data.stayId,
+    hotelBudgetPerNight: data.hotelBudgetPerNight,
+    stayRoomCount: data.stayRoomCount,
     companionType: data.companionType,
     companionCount: data.companionCount,
     departureTime: data.departureTime,

@@ -8,17 +8,17 @@ import {
   Image,
 } from 'react-native';
 import {
-  ChevronLeft,
   Calendar,
   CheckCircle2,
   Circle,
   Luggage,
   CloudSun,
-  ShieldCheck,
   ChevronRight,
   Sparkles,
 } from 'lucide-react-native';
 import { LocalImages } from '../../assets/images';
+import { AppBackground } from '../../components/AppBackground';
+import { TripWorkspaceHeader } from '../../components/TripWorkspaceHeader';
 
 interface Props {
   navigation: any;
@@ -44,24 +44,8 @@ export const TripPreparationScreen: React.FC<Props> = ({ navigation }) => {
   const progressPercent = Math.round((doneCount / checklist.length) * 100);
 
   return (
-    <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backBtn}
-          onPress={() => navigation.goBack()}
-          activeOpacity={0.8}
-        >
-          <ChevronLeft size={22} color="#0A1680" />
-        </TouchableOpacity>
-
-        <View style={styles.headerTitleWrap}>
-          <Text style={styles.headerTitle}>Chuẩn bị chuyến đi</Text>
-          <Text style={styles.headerSub}>Đà Nẵng · 16/10/2026</Text>
-        </View>
-
-        <View style={{ width: 38 }} />
-      </View>
+    <AppBackground>
+      <TripWorkspaceHeader navigation={navigation} activeTab="preparation" />
 
       <ScrollView
         style={styles.scroll}
@@ -176,7 +160,7 @@ export const TripPreparationScreen: React.FC<Props> = ({ navigation }) => {
           </Text>
         </View>
       </ScrollView>
-    </View>
+    </AppBackground>
   );
 };
 

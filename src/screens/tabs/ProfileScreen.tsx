@@ -1,54 +1,73 @@
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  SafeAreaView,
-  StatusBar,
-  TouchableOpacity,
-  ScrollView,
   Image,
+  Modal,
+  Pressable,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
   Switch,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import { Colors } from '../../theme/colors';
-import { useTravel } from '../../features/travel/TravelContext';
-import { LocalImages } from '../../assets/images';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  User,
-  Compass,
-  Check,
-  MapPin,
-  ChevronRight,
-  Globe,
-  Bookmark,
   Bell,
+  Bookmark,
+  ChevronRight,
+  Compass,
+  Globe,
+  Languages,
   LogOut,
+  Pencil,
   Sparkles,
 } from 'lucide-react-native';
+import { LocalImages } from '../../assets/images';
+import { AppBackground } from '../../components/AppBackground';
+import { useTravel } from '../../features/travel/TravelContext';
+import { authService } from '../../services';
+import { Colors } from '../../theme/colors';
 
 export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
-  const { userName, preferences, plan, trips } = useTravel();
+  const insets = useSafeAreaInsets();
+  const { userName, setUserName, preferences, plan, trips } = useTravel();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const [dnaExpanded, setDnaExpanded] = useState(false);
+  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [nameDraft, setNameDraft] = useState(userName);
+
+  const handleSaveName = () => {
+    if (nameDraft.trim()) {
+      setUserName(nameDraft.trim());
+    }
+    setEditModalVisible(false);
+  };
+
+  const handleLogout = async () => {
+    await authService.logout();
+    navigation.replace('Welcome');
+  };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <AppBackground>
       <StatusBar barStyle="dark-content" />
 
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Hồ sơ cá nhân</Text>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 10) + 6 }]}>
+        <Text style={styles.headerTitle}>Tài khoản</Text>
       </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* User Card */}
+        {/* User Profile Hero */}
         <View style={styles.userCard}>
           <View style={styles.avatarWrapper}>
             <View style={styles.avatarCircle}>
               <Text style={styles.avatarLetter}>
-                {userName ? userName.charAt(0).toUpperCase() : 'N'}
+                {userName ? userName.charAt(0).toUpperCase() : 'H'}
               </Text>
             </View>
             <View style={styles.starBadge}>
@@ -56,12 +75,22 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
             </View>
           </View>
 
-          <Text style={styles.userName}>{userName || 'Hoàng Nam'}</Text>
+          <TouchableOpacity
+            style={styles.nameEditRow}
+            onPress={() => {
+              setNameDraft(userName);
+              setEditModalVisible(true);
+            }}
+            activeOpacity={0.75}
+          >
+            <Text style={styles.userName}>{userName || 'Hoàng Nam'}</Text>
+            <Pencil size={14} color={Colors.secondary} />
+          </TouchableOpacity>
           <Text style={styles.userBadge}>
             Thành viên khám phá cao cấp • Gen Z Explorer
           </Text>
 
-          {/* Stats 4 Columns */}
+          {/* 4-Column Stats */}
           <View style={styles.statsRow}>
             <TouchableOpacity
               style={styles.statCol}
@@ -76,7 +105,6 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
             <TouchableOpacity
               style={styles.statCol}
               onPress={() => navigation.navigate('Wishlist')}
-              activeOpacity={0.7}
             >
               <Text style={styles.statNumber}>32</Text>
               <Text style={styles.statLabel}>Đã lưu</Text>
@@ -87,7 +115,6 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
             <TouchableOpacity
               style={styles.statCol}
               onPress={() => navigation.navigate('Wishlist')}
-              activeOpacity={0.7}
             >
               <Text style={styles.statNumber}>4</Text>
               <Text style={styles.statLabel}>Bộ sưu tập</Text>
@@ -106,7 +133,7 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
         <View style={styles.dnaCard}>
           <View style={styles.dnaHeader}>
             <View style={styles.dnaTitleRow}>
-              <Compass size={18} color="#0A1680" />
+              <Compass size={18} color={Colors.primary} />
               <Text style={styles.dnaTitle}>DNA Du lịch cá nhân</Text>
             </View>
             <TouchableOpacity onPress={() => navigation.navigate('Onboarding')}>
@@ -117,27 +144,42 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
           <View style={styles.dnaPillsRow}>
             <View style={styles.dnaMainPill}>
               <Text style={styles.dnaMainPillText}>
-                {preferences.travelStyle || 'Thong thả & Thư giãn'}
+                {preferences.travelStyle || 'Cân bằng'}
               </Text>
             </View>
             <Text style={styles.dnaTimeText}>
-              {preferences.timeOfDay.join(' · ') || 'Buổi sáng · Buổi tối'}
+              {preferences.timeOfDay.join(' · ') || 'Buổi sáng · Buổi chiều'}
             </Text>
           </View>
 
           <View style={styles.dnaTagsRow}>
-            {(preferences.interests.length > 0
-              ? preferences.interests
-              : ['Cà phê & Ẩm thực', 'Biển đảo', 'Chụp ảnh']
-            ).map((interest: string) => (
+            {preferences.interests.map((interest) => (
               <View key={interest} style={styles.dnaTag}>
                 <Text style={styles.dnaTagText}>{interest}</Text>
               </View>
             ))}
           </View>
+
+          {dnaExpanded && (
+            <View style={styles.dnaExpandedBox}>
+              <Text style={styles.dnaExpandedLabel}>Ưu tiên hàng đầu:</Text>
+              <Text style={styles.dnaExpandedText}>
+                {preferences.priorities.join(' · ')}
+              </Text>
+            </View>
+          )}
+
+          <TouchableOpacity
+            onPress={() => setDnaExpanded((prev) => !prev)}
+            activeOpacity={0.75}
+          >
+            <Text style={styles.dnaToggleText}>
+              {dnaExpanded ? 'Thu gọn DNA du lịch' : 'Xem thêm DNA du lịch ›'}
+            </Text>
+          </TouchableOpacity>
         </View>
 
-        {/* Past Trips / Chuyến mẫu */}
+        {/* Past Trips */}
         <View style={styles.sectionWrap}>
           <View style={styles.sectionTitleRow}>
             <Text style={styles.sectionTitle}>Những chuyến đã đi</Text>
@@ -147,7 +189,11 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
           </View>
 
           <View style={styles.pastTripsGrid}>
-            <View style={styles.pastTripCard}>
+            <TouchableOpacity
+              style={styles.pastTripCard}
+              onPress={() => navigation.navigate('JournalAlbum')}
+              activeOpacity={0.86}
+            >
               <Image source={LocalImages.dalatCabin} style={styles.pastTripImg} />
               <View style={styles.pastTripTag}>
                 <Text style={styles.pastTripTagText}>Chuyến mẫu</Text>
@@ -155,87 +201,87 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
               <View style={styles.pastTripInfo}>
                 <Text style={styles.pastTripName}>Đà Lạt</Text>
                 <Text style={styles.pastTripLength}>3 ngày 2 đêm</Text>
-                <TouchableOpacity
-                  onPress={() => navigation.navigate('JournalAlbum')}
-                  style={styles.pastTripAction}
-                >
-                  <Text style={styles.pastTripActionText}>Xem kỷ niệm ›</Text>
-                </TouchableOpacity>
+                <Text style={styles.pastTripActionText}>Xem kỷ niệm ›</Text>
               </View>
-            </View>
+            </TouchableOpacity>
 
-            <View style={styles.pastTripCard}>
-              <Image source={LocalImages.resort} style={styles.pastTripImg} />
+            <TouchableOpacity
+              style={styles.pastTripCard}
+              onPress={() => navigation.navigate('JournalAlbum')}
+              activeOpacity={0.86}
+            >
+              <Image source={LocalImages.beach} style={styles.pastTripImg} />
               <View style={styles.pastTripTag}>
                 <Text style={styles.pastTripTagText}>Chuyến mẫu</Text>
               </View>
               <View style={styles.pastTripInfo}>
                 <Text style={styles.pastTripName}>Phú Quốc</Text>
                 <Text style={styles.pastTripLength}>4 ngày 3 đêm</Text>
-                <TouchableOpacity
-                  onPress={() => navigation.navigate('JournalAlbum')}
-                  style={styles.pastTripAction}
-                >
-                  <Text style={styles.pastTripActionText}>Xem kỷ niệm ›</Text>
-                </TouchableOpacity>
+                <Text style={styles.pastTripActionText}>Xem kỷ niệm ›</Text>
               </View>
-            </View>
+            </TouchableOpacity>
           </View>
         </View>
 
-        {/* Subscription Plan Card */}
+        {/* AI Quota & Plan Card */}
         <TouchableOpacity
           style={styles.planCard}
           onPress={() => navigation.navigate('TripSubscription')}
           activeOpacity={0.85}
         >
           <View style={styles.planIconWrapper}>
-            <Sparkles size={20} color="#0A1680" />
+            <Sparkles size={20} color={Colors.secondary} />
           </View>
           <View style={styles.planTextWrapper}>
-            <Text style={styles.planTitle}>Gói chuyến đi TravAIy Plus</Text>
+            <View style={styles.planHeaderRow}>
+              <Text style={styles.planTitle}>Gói chuyến đi</Text>
+              <Text style={styles.quotaText}>0/3 lượt AI đã dùng</Text>
+            </View>
+            <View style={styles.quotaTrack}>
+              <View style={styles.quotaFill} />
+            </View>
             <Text style={styles.planSub}>
-              {plan ? plan.destination : 'Việt Nam'} · Không giới hạn lượt tạo AI
+              {plan ? plan.destination : 'Việt Nam'} · Nâng cấp để mở khóa AI không giới hạn
             </Text>
           </View>
-          <ChevronRight size={18} color="#94A3B8" />
+          <ChevronRight size={18} color={Colors.secondary} />
         </TouchableOpacity>
 
-        {/* Settings Menu List */}
+        {/* Settings Menu */}
         <View style={styles.menuCard}>
           <TouchableOpacity
             style={styles.menuRow}
             onPress={() => navigation.navigate('CommunityFeed')}
-            activeOpacity={0.7}
+            activeOpacity={0.75}
           >
-            <View style={[styles.menuIconCircle, { backgroundColor: '#EFF3FF' }]}>
-              <Globe size={18} color="#0A1680" />
+            <View style={[styles.menuIconCircle, { backgroundColor: Colors.primaryLight }]}>
+              <Globe size={18} color={Colors.primary} />
             </View>
             <View style={styles.menuTextWrap}>
               <Text style={styles.menuTitle}>Cộng đồng TravAIy</Text>
               <Text style={styles.menuSub}>Bảng tin chia sẻ lịch trình & kinh nghiệm</Text>
             </View>
-            <ChevronRight size={16} color="#94A3B8" />
+            <ChevronRight size={16} color={Colors.textSecondary} />
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.menuRow}
             onPress={() => navigation.navigate('Wishlist')}
-            activeOpacity={0.7}
+            activeOpacity={0.75}
           >
-            <View style={[styles.menuIconCircle, { backgroundColor: '#FFFBEB' }]}>
-              <Bookmark size={18} color="#D97706" />
+            <View style={[styles.menuIconCircle, { backgroundColor: Colors.amberSoft }]}>
+              <Bookmark size={18} color={Colors.secondary} />
             </View>
             <View style={styles.menuTextWrap}>
               <Text style={styles.menuTitle}>Mục đã lưu & Bộ sưu tập</Text>
               <Text style={styles.menuSub}>Bài viết, quán ăn và địa điểm check-in</Text>
             </View>
-            <ChevronRight size={16} color="#94A3B8" />
+            <ChevronRight size={16} color={Colors.textSecondary} />
           </TouchableOpacity>
 
           <View style={styles.menuRow}>
-            <View style={[styles.menuIconCircle, { backgroundColor: '#F0FDF4' }]}>
-              <Bell size={18} color="#16A34A" />
+            <View style={[styles.menuIconCircle, { backgroundColor: Colors.mintSoft }]}>
+              <Bell size={18} color={Colors.success} />
             </View>
             <View style={styles.menuTextWrap}>
               <Text style={styles.menuTitle}>Thông báo chuyến đi</Text>
@@ -244,54 +290,101 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
             <Switch
               value={notificationsEnabled}
               onValueChange={setNotificationsEnabled}
-              trackColor={{ false: '#E2E8F0', true: '#0A1680' }}
-              thumbColor="#FFFFFF"
+              trackColor={{ false: Colors.borderSoft, true: Colors.primary }}
+              thumbColor={Colors.white}
             />
           </View>
 
-          <TouchableOpacity
-            style={[styles.menuRow, { borderBottomWidth: 0 }]}
-            onPress={() => navigation.replace('Welcome')}
-            activeOpacity={0.7}
-          >
-            <View style={[styles.menuIconCircle, { backgroundColor: '#FFF1F2' }]}>
-              <LogOut size={18} color="#E11D48" />
+          <View style={styles.menuRow}>
+            <View style={[styles.menuIconCircle, { backgroundColor: Colors.indigoSoft }]}>
+              <Languages size={18} color={Colors.primary} />
             </View>
             <View style={styles.menuTextWrap}>
-              <Text style={[styles.menuTitle, { color: '#E11D48' }]}>Đăng xuất</Text>
-              <Text style={styles.menuSub}>Quay lại màn hình đăng nhập</Text>
+              <Text style={styles.menuTitle}>Ngôn ngữ</Text>
+              <Text style={styles.menuSub}>Tiếng Việt</Text>
             </View>
-            <ChevronRight size={16} color="#94A3B8" />
+          </View>
+
+          <TouchableOpacity
+            style={[styles.menuRow, styles.menuRowLast]}
+            onPress={handleLogout}
+            activeOpacity={0.75}
+          >
+            <View style={[styles.menuIconCircle, { backgroundColor: Colors.roseSoft }]}>
+              <LogOut size={18} color={Colors.danger} />
+            </View>
+            <View style={styles.menuTextWrap}>
+              <Text style={[styles.menuTitle, { color: Colors.danger }]}>Đăng xuất</Text>
+              <Text style={styles.menuSub}>Quay lại màn hình chào mừng</Text>
+            </View>
+            <ChevronRight size={16} color={Colors.textSecondary} />
           </TouchableOpacity>
         </View>
       </ScrollView>
-    </SafeAreaView>
+
+      {/* Edit Name Modal */}
+      <Modal
+        visible={editModalVisible}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setEditModalVisible(false)}
+      >
+        <Pressable style={styles.modalBackdrop} onPress={() => setEditModalVisible(false)}>
+          <Pressable style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
+            <Text style={styles.modalTitle}>Đổi tên hiển thị</Text>
+            <TextInput
+              style={styles.modalInput}
+              value={nameDraft}
+              onChangeText={setNameDraft}
+              placeholder="Nhập tên của bạn"
+              placeholderTextColor={Colors.textSecondary}
+            />
+            <View style={styles.modalBtns}>
+              <TouchableOpacity
+                style={styles.modalCancelBtn}
+                onPress={() => setEditModalVisible(false)}
+              >
+                <Text style={styles.modalCancelText}>Hủy</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.modalSaveBtn} onPress={handleSaveName}>
+                <Text style={styles.modalSaveText}>Lưu</Text>
+              </TouchableOpacity>
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </AppBackground>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
   header: {
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 18,
+    paddingBottom: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.borderSoft,
   },
   headerTitle: {
     fontSize: 22,
     fontWeight: '800',
-    color: '#0A1680',
+    color: Colors.primary,
     letterSpacing: -0.5,
   },
-  scrollContent: { paddingBottom: 110 },
+  scrollContent: {
+    padding: 18,
+    gap: 14,
+    paddingBottom: 120,
+  },
   userCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.card,
+    borderRadius: 22,
     paddingVertical: 20,
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     alignItems: 'center',
-    borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   avatarWrapper: {
     position: 'relative',
@@ -301,272 +394,375 @@ const styles = StyleSheet.create({
     width: 76,
     height: 76,
     borderRadius: 38,
-    backgroundColor: '#0A1680',
+    backgroundColor: Colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    elevation: 3,
-    shadowColor: '#0A1680',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
   },
   avatarLetter: {
-    fontSize: 28,
+    fontSize: 30,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: Colors.white,
   },
   starBadge: {
     position: 'absolute',
-    bottom: -2,
-    right: -2,
+    bottom: 0,
+    right: 0,
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: '#F1B94C',
+    backgroundColor: Colors.secondary,
+    borderWidth: 2,
+    borderColor: Colors.white,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
   },
   starText: {
+    color: Colors.white,
     fontSize: 12,
     fontWeight: '800',
-    color: '#0A1680',
+  },
+  nameEditRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   userName: {
-    fontSize: 19,
+    fontSize: 20,
     fontWeight: '800',
-    color: '#0F172A',
+    color: Colors.primary,
   },
   userBadge: {
-    fontSize: 11,
-    color: '#64748B',
-    marginTop: 2,
+    fontSize: 12,
+    color: Colors.textSecondary,
+    marginTop: 3,
+    marginBottom: 16,
   },
   statsRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
     width: '100%',
-    marginTop: 18,
-    paddingTop: 16,
+    paddingTop: 14,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: Colors.borderSoft,
   },
   statCol: {
-    alignItems: 'center',
     flex: 1,
+    alignItems: 'center',
   },
   statNumber: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: '800',
-    color: '#0A1680',
+    color: Colors.primary,
   },
   statLabel: {
-    fontSize: 10,
-    color: '#94A3B8',
+    fontSize: 11,
+    color: Colors.textSecondary,
     marginTop: 2,
   },
   statDivider: {
     width: 1,
-    height: 24,
-    backgroundColor: '#E2E8F0',
+    height: 26,
+    backgroundColor: Colors.borderSoft,
   },
   dnaCard: {
-    backgroundColor: '#FFFFFF',
-    marginHorizontal: 20,
-    marginTop: 16,
+    backgroundColor: Colors.card,
     borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E8EEFB',
-    elevation: 1,
-    shadowColor: '#0A1680',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 5,
+    borderColor: Colors.border,
+    gap: 10,
   },
   dnaHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingBottom: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-    marginBottom: 10,
   },
   dnaTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 7,
   },
   dnaTitle: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '800',
-    color: '#0F172A',
+    color: Colors.primary,
   },
   dnaEditBtn: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '700',
-    color: '#0A1680',
+    color: Colors.secondary,
   },
   dnaPillsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    marginBottom: 10,
+    flexWrap: 'wrap',
   },
   dnaMainPill: {
-    backgroundColor: '#0A1680',
-    paddingHorizontal: 10,
+    backgroundColor: Colors.primary,
+    paddingHorizontal: 12,
     paddingVertical: 5,
-    borderRadius: 14,
+    borderRadius: 999,
   },
   dnaMainPillText: {
-    fontSize: 11,
+    color: Colors.white,
+    fontSize: 12,
     fontWeight: '700',
-    color: '#FFFFFF',
   },
   dnaTimeText: {
-    fontSize: 11,
-    color: '#64748B',
+    fontSize: 12,
+    color: Colors.textSecondary,
+    fontWeight: '600',
   },
   dnaTagsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: 7,
   },
   dnaTag: {
-    backgroundColor: '#EFF3FF',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 10,
+    backgroundColor: Colors.primaryLight,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
   },
   dnaTagText: {
-    fontSize: 11,
-    color: '#0A1680',
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: Colors.primary,
+  },
+  dnaExpandedBox: {
+    backgroundColor: Colors.surfaceMuted,
+    borderRadius: 12,
+    padding: 10,
+    gap: 2,
+  },
+  dnaExpandedLabel: {
+    fontSize: 10.5,
+    fontWeight: '800',
+    color: Colors.textSecondary,
+  },
+  dnaExpandedText: {
+    fontSize: 12,
     fontWeight: '600',
+    color: Colors.primary,
+  },
+  dnaToggleText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: Colors.primary,
   },
   sectionWrap: {
-    marginTop: 18,
-    paddingHorizontal: 20,
+    gap: 10,
   },
   sectionTitleRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
   },
   sectionTitle: {
-    fontSize: 15,
+    fontSize: 16.5,
     fontWeight: '800',
-    color: '#0F172A',
+    color: Colors.primary,
   },
   sectionLink: {
-    fontSize: 11,
+    fontSize: 12.5,
     fontWeight: '700',
-    color: '#0A1680',
+    color: Colors.primary,
   },
   pastTripsGrid: {
     flexDirection: 'row',
-    gap: 12,
+    gap: 10,
   },
   pastTripCard: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.card,
     borderRadius: 18,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#E8EEFB',
+    borderColor: Colors.border,
+    position: 'relative',
   },
   pastTripImg: {
     width: '100%',
-    height: 95,
-    resizeMode: 'cover',
+    height: 98,
   },
   pastTripTag: {
     position: 'absolute',
-    top: 6,
-    left: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 8,
+    top: 8,
+    left: 8,
+    backgroundColor: 'rgba(15, 44, 89, 0.78)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
   },
   pastTripTagText: {
-    fontSize: 9,
-    color: '#475569',
-    fontWeight: '600',
+    color: Colors.white,
+    fontSize: 10,
+    fontWeight: '700',
   },
   pastTripInfo: {
     padding: 10,
+    gap: 2,
   },
   pastTripName: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '800',
-    color: '#0F172A',
+    color: Colors.primary,
   },
   pastTripLength: {
-    fontSize: 10,
-    color: '#64748B',
-    marginTop: 2,
-  },
-  pastTripAction: {
-    marginTop: 6,
+    fontSize: 11.5,
+    color: Colors.textSecondary,
   },
   pastTripActionText: {
-    fontSize: 10,
+    fontSize: 11.5,
     fontWeight: '700',
-    color: '#0A1680',
+    color: Colors.secondary,
+    marginTop: 4,
   },
   planCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFDF2',
-    borderWidth: 1,
-    borderColor: '#F1B94C',
+    gap: 12,
+    backgroundColor: Colors.card,
     borderRadius: 20,
     padding: 14,
-    marginHorizontal: 20,
-    marginTop: 18,
-    gap: 12,
+    borderWidth: 1,
+    borderColor: Colors.amberBorder,
   },
   planIconWrapper: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#FBEDB0',
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    backgroundColor: Colors.amberSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  planTextWrapper: { flex: 1 },
-  planTitle: { fontSize: 13, fontWeight: '800', color: '#0A1680' },
-  planSub: { fontSize: 10, color: '#64748B', marginTop: 2 },
-  menuCard: {
-    backgroundColor: '#FFFFFF',
-    marginHorizontal: 20,
-    marginTop: 18,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: '#E8EEFB',
+  planTextWrapper: {
+    flex: 1,
+    gap: 4,
+  },
+  planHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  planTitle: {
+    fontSize: 14.5,
+    fontWeight: '800',
+    color: Colors.primary,
+  },
+  quotaText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: Colors.warning,
+  },
+  quotaTrack: {
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: Colors.surfaceMuted,
     overflow: 'hidden',
+  },
+  quotaFill: {
+    width: '12%',
+    height: '100%',
+    backgroundColor: Colors.secondary,
+  },
+  planSub: {
+    fontSize: 11.5,
+    color: Colors.textSecondary,
+  },
+  menuCard: {
+    backgroundColor: Colors.card,
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   menuRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
     gap: 12,
+    paddingVertical: 13,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.borderSoft,
+  },
+  menuRowLast: {
+    borderBottomWidth: 0,
   },
   menuIconCircle: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  menuTextWrap: { flex: 1 },
-  menuTitle: { fontSize: 13, fontWeight: '700', color: '#0F172A' },
-  menuSub: { fontSize: 10, color: '#94A3B8', marginTop: 1 },
+  menuTextWrap: {
+    flex: 1,
+  },
+  menuTitle: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: Colors.text,
+  },
+  menuSub: {
+    fontSize: 11.5,
+    color: Colors.textSecondary,
+    marginTop: 1,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(8, 27, 56, 0.5)',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+  },
+  modalCard: {
+    backgroundColor: Colors.card,
+    borderRadius: 22,
+    padding: 20,
+    gap: 14,
+  },
+  modalTitle: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: Colors.primary,
+  },
+  modalInput: {
+    backgroundColor: Colors.surfaceMuted,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    fontSize: 15,
+    color: Colors.primary,
+    fontWeight: '700',
+  },
+  modalBtns: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  modalCancelBtn: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 999,
+    alignItems: 'center',
+    backgroundColor: Colors.surfaceMuted,
+  },
+  modalCancelText: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: Colors.textSecondary,
+  },
+  modalSaveBtn: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 999,
+    alignItems: 'center',
+    backgroundColor: Colors.primary,
+  },
+  modalSaveText: {
+    fontSize: 13.5,
+    fontWeight: '800',
+    color: Colors.white,
+  },
 });

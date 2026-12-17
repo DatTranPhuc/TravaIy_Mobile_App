@@ -14,6 +14,7 @@ import {
   Alert,
 } from 'react-native';
 import { LocalImages } from '../../assets/images';
+import { authService } from '../../services';
 import { ArrowLeft, Mail, ArrowRight, Sparkles, KeyRound } from 'lucide-react-native';
 
 interface Props {
@@ -24,23 +25,28 @@ export const ForgotPasswordScreen: React.FC<Props> = ({ navigation }) => {
   const [emailOrPhone, setEmailOrPhone] = useState('');
   const [isSent, setIsSent] = useState(false);
 
-  const handleSendRecovery = () => {
+  const handleSendRecovery = async () => {
     if (!emailOrPhone.trim()) {
       Alert.alert('Chưa nhập thông tin', 'Vui lòng nhập Email hoặc Số điện thoại để nhận mã khôi phục.');
       return;
     }
 
-    setIsSent(true);
-    Alert.alert(
-      'Đã gửi mã khôi phục! 📩',
-      `Mã OTP xác thực đã được gửi tới ${emailOrPhone.trim()}. Vui lòng kiểm tra hộp thư hoặc tin nhắn SMS của bạn.`,
-      [
-        {
-          text: 'Quay lại Đăng nhập ✨',
-          onPress: () => navigation.navigate('Login'),
-        },
-      ]
-    );
+    try {
+      await authService.requestPasswordReset(emailOrPhone.trim());
+      setIsSent(true);
+      Alert.alert(
+        'Đã gửi mã khôi phục! 📩',
+        `Mã OTP xác thực đã được gửi tới ${emailOrPhone.trim()}. Vui lòng kiểm tra hộp thư hoặc tin nhắn SMS của bạn.`,
+        [
+          {
+            text: 'Quay lại Đăng nhập ✨',
+            onPress: () => navigation.navigate('Login'),
+          },
+        ]
+      );
+    } catch {
+      Alert.alert('Lỗi', 'Không thể gửi mã khôi phục lúc này.');
+    }
   };
 
   return (
@@ -71,7 +77,7 @@ export const ForgotPasswordScreen: React.FC<Props> = ({ navigation }) => {
           {/* Hero Mascot Icon */}
           <View style={styles.iconCircle}>
             <Image
-              source={LocalImages.lumiWave}
+              source={LocalImages.mascotThinking}
               style={styles.mascotImg}
               resizeMode="contain"
             />

@@ -16,6 +16,7 @@ import {
 import { Colors } from '../../theme/colors';
 import { LocalImages } from '../../assets/images';
 import { useTravel } from '../../features/travel/TravelContext';
+import { authService } from '../../services';
 import {
   ArrowLeft,
   User,
@@ -42,7 +43,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
   const [agreeTerms, setAgreeTerms] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
     if (!fullName.trim()) {
       Alert.alert('Chưa nhập họ tên', 'Vui lòng nhập họ và tên của bạn.');
       return;
@@ -65,12 +66,12 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
     }
 
     setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      setUserName(fullName.trim());
+    try {
+      const session = await authService.register(fullName, email, password);
+      setUserName(session.user.name);
       Alert.alert(
         'Đăng ký thành công! 🎉',
-        `Chào mừng ${fullName.trim()} đã gia nhập đại gia đình du lịch TravAIy!`,
+        `Chào mừng ${session.user.name} đã gia nhập đại gia đình du lịch TravAIy!`,
         [
           {
             text: 'Bắt đầu chuyến đi ✨',
@@ -78,22 +79,30 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
           },
         ]
       );
-    }, 600);
+    } catch {
+      Alert.alert('Lỗi đăng ký', 'Không thể tạo tài khoản lúc này. Vui lòng thử lại.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleSocialRegister = (provider: 'Google' | 'Apple') => {
-    const name = provider === 'Google' ? 'Khách du lịch Google' : 'Khách du lịch Apple';
-    setUserName(name);
-    Alert.alert(
-      'Đăng ký thành công! 🎉',
-      `Tài khoản ${provider} của bạn đã được liên kết thành công!`,
-      [
-        {
-          text: 'Vào trang chủ ✨',
-          onPress: () => navigation.replace('MainTabs'),
-        },
-      ]
-    );
+  const handleSocialRegister = async (provider: 'Google' | 'Apple') => {
+    try {
+      const session = await authService.socialLogin(provider);
+      setUserName(session.user.name);
+      Alert.alert(
+        'Đăng ký thành công! 🎉',
+        `Tài khoản ${provider} của bạn đã được liên kết thành công!`,
+        [
+          {
+            text: 'Vào trang chủ ✨',
+            onPress: () => navigation.replace('MainTabs'),
+          },
+        ]
+      );
+    } catch {
+      Alert.alert('Lỗi kết nối', `Không thể liên kết tài khoản ${provider}.`);
+    }
   };
 
   return (

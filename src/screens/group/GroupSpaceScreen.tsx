@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  SafeAreaView,
   StatusBar,
   Alert,
   Image,
@@ -13,8 +12,9 @@ import {
 import { Colors } from '../../theme/colors';
 import { useTravel } from '../../features/travel/TravelContext';
 import { LocalImages } from '../../assets/images';
+import { AppBackground } from '../../components/AppBackground';
+import { TripWorkspaceHeader } from '../../components/TripWorkspaceHeader';
 import {
-  ArrowLeft,
   Users,
   MessageCircle,
   Copy,
@@ -42,19 +42,18 @@ export const GroupSpaceScreen: React.FC<{ navigation: any }> = ({ navigation }) 
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <AppBackground>
       <StatusBar barStyle="dark-content" />
 
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <ArrowLeft size={22} color={Colors.text} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Không gian nhóm</Text>
-        <TouchableOpacity style={styles.backBtn} onPress={handleCopyCode}>
-          <UserPlus size={20} color={Colors.primary} />
-        </TouchableOpacity>
-      </View>
+      <TripWorkspaceHeader
+        navigation={navigation}
+        activeTab="group"
+        rightAction={
+          <TouchableOpacity style={styles.backBtn} onPress={handleCopyCode}>
+            <UserPlus size={20} color={Colors.primary} />
+          </TouchableOpacity>
+        }
+      />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* Mascot Tip */}
@@ -186,7 +185,7 @@ export const GroupSpaceScreen: React.FC<{ navigation: any }> = ({ navigation }) 
           ))}
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </AppBackground>
   );
 };
 

@@ -13,10 +13,13 @@ export * from './tabs/ProfileScreen';
 
 // Wizard & AI Planning
 export * from './wizard/WizardDestinationScreen';
+export * from './wizard/WizardPlacesScreen';
 export * from './wizard/WizardDatesScreen';
 export * from './wizard/WizardCompanionsScreen';
 export * from './wizard/WizardBudgetScreen';
+export * from './wizard/WizardStayScreen';
 export * from './wizard/WizardPreferencesScreen';
+export * from './wizard/WizardSummaryScreen';
 export * from './wizard/AIGeneratingScreen';
 export * from './wizard/AIItineraryProposalScreen';
 export * from './wizard/TripOverviewScreen';

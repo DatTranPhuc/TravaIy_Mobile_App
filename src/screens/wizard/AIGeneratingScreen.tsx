@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { Colors } from '../../theme/colors';
 import { useTravel } from '../../features/travel/TravelContext';
-import { buildWizardPlan } from '../../features/travel/wizardPlan';
+import { tripService } from '../../services';
 import { LocalImages } from '../../assets/images';
 import { CheckCircle2 } from 'lucide-react-native';
 
@@ -30,16 +30,23 @@ export const AIGeneratingScreen: React.FC<AIGeneratingScreenProps> = ({ navigati
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
 
   useEffect(() => {
+    let active = true;
     const timer1 = setTimeout(() => setCurrentStepIndex(1), 1200);
     const timer2 = setTimeout(() => setCurrentStepIndex(2), 2400);
     const timer3 = setTimeout(() => setCurrentStepIndex(3), 3600);
-    const timer4 = setTimeout(() => {
-      const newPlan = buildWizardPlan(wizardData);
-      setPlan(newPlan);
-      navigation.replace('AIItineraryProposal');
+    const timer4 = setTimeout(async () => {
+      try {
+        const newPlan = await tripService.generateTripPlan(wizardData);
+        if (!active) return;
+        setPlan(newPlan);
+        navigation.replace('AIItineraryProposal');
+      } catch {
+        // Fallback handled gracefully by staying on screen or letting user retry
+      }
     }, 4600);
 
     return () => {
+      active = false;
       clearTimeout(timer1);
       clearTimeout(timer2);
       clearTimeout(timer3);
@@ -72,7 +79,7 @@ export const AIGeneratingScreen: React.FC<AIGeneratingScreenProps> = ({ navigati
           />
           <View style={styles.mascotCircle}>
             <Image
-              source={currentStepIndex >= 2 ? LocalImages.mascotCool : LocalImages.mascotMap}
+              source={currentStepIndex >= 2 ? LocalImages.mascotLaptopHappy : LocalImages.mascotLaptop}
               style={styles.mascotImg}
               resizeMode="contain"
             />

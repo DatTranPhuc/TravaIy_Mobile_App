@@ -17,10 +17,13 @@ import {
   TripsScreen,
   ProfileScreen,
   WizardDestinationScreen,
+  WizardPlacesScreen,
   WizardDatesScreen,
   WizardCompanionsScreen,
   WizardBudgetScreen,
+  WizardStayScreen,
   WizardPreferencesScreen,
+  WizardSummaryScreen,
   AIGeneratingScreen,
   AIItineraryProposalScreen,
   TripOverviewScreen,
@@ -113,10 +116,13 @@ export function RootNavigator() {
 
       {/* Trip Wizard Flow */}
       <Stack.Screen name="WizardDestination" component={WizardDestinationScreen} />
+      <Stack.Screen name="WizardPlaces" component={WizardPlacesScreen} />
       <Stack.Screen name="WizardDates" component={WizardDatesScreen} />
       <Stack.Screen name="WizardCompanions" component={WizardCompanionsScreen} />
       <Stack.Screen name="WizardBudget" component={WizardBudgetScreen} />
+      <Stack.Screen name="WizardStay" component={WizardStayScreen} />
       <Stack.Screen name="WizardPreferences" component={WizardPreferencesScreen} />
+      <Stack.Screen name="WizardSummary" component={WizardSummaryScreen} />
       <Stack.Screen name="AIGenerating" component={AIGeneratingScreen} />
       <Stack.Screen name="AIItineraryProposal" component={AIItineraryProposalScreen} />
       <Stack.Screen name="TripOverview" component={TripOverviewScreen} />

@@ -6,15 +6,14 @@ import {
   ScrollView,
   TouchableOpacity,
   Image,
-  SafeAreaView,
   StatusBar,
   Alert,
 } from 'react-native';
-import { Colors } from '../../theme/colors';
-import { useTravel } from '../../features/travel/TravelContext';
 import { LocalImages } from '../../assets/images';
+import { AppBackground } from '../../components/AppBackground';
+import { TripWorkspaceHeader } from '../../components/TripWorkspaceHeader';
 import { resolveImageSource } from '../../theme/imageHelper';
-import { ArrowLeft, Camera, Heart, MapPin, Plus, Share2, Sparkles } from 'lucide-react-native';
+import { Camera, Heart, MapPin, Sparkles } from 'lucide-react-native';
 
 interface PhotoItem {
   id: string;
@@ -77,8 +76,7 @@ const PHOTOS: PhotoItem[] = [
 ];
 
 export const JournalAlbumScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
-  const { plan } = useTravel();
-  const [photoList, setPhotoList] = useState(PHOTOS);
+  const [photoList] = useState(PHOTOS);
   const [likedMap, setLikedMap] = useState<Record<string, boolean>>({});
 
   const toggleLike = (id: string) => {
@@ -94,36 +92,28 @@ export const JournalAlbumScreen: React.FC<{ navigation: any }> = ({ navigation }
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <AppBackground>
       <StatusBar barStyle="dark-content" />
 
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backBtn}
-          onPress={() => navigation.goBack()}
-          activeOpacity={0.8}
-        >
-          <ArrowLeft size={22} color="#0A1680" />
-        </TouchableOpacity>
-        <View style={styles.headerTitleWrap}>
-          <Text style={styles.headerTitle}>Album kỷ niệm</Text>
-          <Text style={styles.headerSub}>Kho ảnh chuyến đi {plan ? plan.destination : 'Việt Nam'}</Text>
-        </View>
-        <TouchableOpacity
-          style={styles.cameraBtn}
-          onPress={handleTakePhoto}
-          activeOpacity={0.8}
-        >
-          <Camera size={18} color="#FFFFFF" />
-        </TouchableOpacity>
-      </View>
+      <TripWorkspaceHeader
+        navigation={navigation}
+        activeTab="memories"
+        rightAction={
+          <TouchableOpacity
+            style={styles.cameraBtn}
+            onPress={handleTakePhoto}
+            activeOpacity={0.8}
+          >
+            <Camera size={18} color="#FFFFFF" />
+          </TouchableOpacity>
+        }
+      />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* Bé Sao Lumi Mascot Memory Spotlight */}
         <View style={styles.mascotBanner}>
           <Image
-            source={LocalImages.mascotCool}
+            source={LocalImages.mascotCamera}
             style={styles.mascotImg}
             resizeMode="contain"
           />
@@ -198,7 +188,7 @@ export const JournalAlbumScreen: React.FC<{ navigation: any }> = ({ navigation }
           })}
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </AppBackground>
   );
 };
 

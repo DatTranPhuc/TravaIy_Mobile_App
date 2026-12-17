@@ -168,10 +168,18 @@ const styles = StyleSheet.create({
     backgroundColor: '#071938',
   },
   bgImage: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   gradientScrim: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     backgroundColor: 'rgba(7, 25, 56, 0.45)',
   },
   progressSegments: {
@@ -232,7 +240,11 @@ const styles = StyleSheet.create({
     color: '#EFF6FF',
   },
   tapZones: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     flexDirection: 'row',
     zIndex: 10,
   },

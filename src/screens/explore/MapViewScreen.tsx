@@ -20,12 +20,15 @@ import {
   Compass,
 } from 'lucide-react-native';
 import { LocalImages } from '../../assets/images';
+import { TripWorkspaceHeader } from '../../components/TripWorkspaceHeader';
 
 interface Props {
   navigation: any;
+  route?: any;
 }
 
-export const MapViewScreen: React.FC<Props> = ({ navigation }) => {
+export const MapViewScreen: React.FC<Props> = ({ navigation, route }) => {
+  const fromWorkspace = !!route?.params?.fromWorkspace;
   const [activeLayer, setActiveLayer] = useState<'places' | 'stays' | 'members'>('places');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPlaceId, setSelectedPlaceId] = useState<string>('tiem-tu-lung');
@@ -69,29 +72,32 @@ export const MapViewScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      {/* Top Map Floating Header */}
-      <View style={styles.topHeader}>
-        <TouchableOpacity
-          style={styles.backBtn}
-          onPress={() => navigation.goBack()}
-          activeOpacity={0.8}
-        >
-          <ChevronLeft size={22} color="#0A1680" />
-        </TouchableOpacity>
+      {fromWorkspace ? (
+        <TripWorkspaceHeader navigation={navigation} activeTab="map" />
+      ) : (
+        <View style={styles.topHeader}>
+          <TouchableOpacity
+            style={styles.backBtn}
+            onPress={() => navigation.goBack()}
+            activeOpacity={0.8}
+          >
+            <ChevronLeft size={22} color="#0E234E" />
+          </TouchableOpacity>
 
-        <View style={styles.searchBar}>
-          <Search size={16} color="#64748B" />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Tìm địa điểm trên bản đồ..."
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-          />
+          <View style={styles.searchBar}>
+            <Search size={16} color="#64748B" />
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Tìm địa điểm trên bản đồ..."
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+            />
+          </View>
         </View>
-      </View>
+      )}
 
       {/* Layer Tabs */}
-      <View style={styles.layerBar}>
+      <View style={[styles.layerBar, fromWorkspace && { top: 158 }]}>
         <TouchableOpacity
           style={[styles.layerChip, activeLayer === 'places' && styles.layerChipActive]}
           onPress={() => setActiveLayer('places')}
@@ -293,10 +299,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#E6F0FA',
   },
   mapGridLines: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     opacity: 0.08,
     borderWidth: 1,
-    borderColor: '#0A1680',
+    borderColor: '#0E234E',
   },
   mapRiverCurve: {
     position: 'absolute',

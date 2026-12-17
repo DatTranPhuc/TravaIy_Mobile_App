@@ -11,9 +11,11 @@ import {
   Alert,
 } from 'react-native';
 import { Colors } from '../../theme/colors';
+import { useTravel } from '../../features/travel/TravelContext';
+import type { TripExpense } from '../../services';
 import { ArrowLeft, Check, Utensils, Car, Ticket, Building, Wallet } from 'lucide-react-native';
 
-const CATEGORIES = [
+const CATEGORIES: { id: TripExpense['category']; label: string; icon: any }[] = [
   { id: 'food', label: 'Ẩm thực', icon: Utensils },
   { id: 'transport', label: 'Di chuyển', icon: Car },
   { id: 'ticket', label: 'Vé tham quan', icon: Ticket },
@@ -24,9 +26,10 @@ const CATEGORIES = [
 const MEMBERS = ['Bạn', 'Minh Anh', 'Linh Chi', 'Quang Huy'];
 
 export const AddExpenseScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
+  const { addTripExpense } = useTravel();
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
-  const [selectedCat, setSelectedCat] = useState('food');
+  const [selectedCat, setSelectedCat] = useState<TripExpense['category']>('food');
   const [paidBy, setPaidBy] = useState('Bạn');
   const [participants, setParticipants] = useState<string[]>(MEMBERS);
 
@@ -36,7 +39,7 @@ export const AddExpenseScreen: React.FC<{ navigation: any }> = ({ navigation }) 
     );
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!title.trim()) {
       Alert.alert('Chưa nhập tên', 'Vui lòng nhập tên khoản chi tiêu.');
       return;
@@ -50,6 +53,15 @@ export const AddExpenseScreen: React.FC<{ navigation: any }> = ({ navigation }) 
       Alert.alert('Chưa chọn người chia', 'Vui lòng chọn ít nhất một người tham gia chia tiền.');
       return;
     }
+
+    await addTripExpense({
+      title: title.trim(),
+      category: selectedCat,
+      amount: numAmount,
+      paidBy,
+      time: 'Vừa xong',
+      participants,
+    });
 
     Alert.alert('Thành công', 'Khoản chi mới đã được thêm vào chuyến đi!', [
       { text: 'OK', onPress: () => navigation.goBack() },

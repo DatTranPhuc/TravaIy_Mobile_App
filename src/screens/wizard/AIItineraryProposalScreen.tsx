@@ -1,89 +1,62 @@
 import React from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
   Image,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  ChevronLeft,
-  Check,
-  Pencil,
   BedDouble,
-  Clock,
-  Sparkles,
+  Check,
+  ChevronLeft,
   ChevronRight,
+  Clock,
+  Pencil,
+  RefreshCw,
+  Sparkles,
 } from 'lucide-react-native';
 import { LocalImages } from '../../assets/images';
+import { AppBackground } from '../../components/AppBackground';
+import { STAYS } from '../../features/travel/fixtures';
+import { useTravel } from '../../features/travel/TravelContext';
+import { Colors } from '../../theme/colors';
+import { resolveImageSource } from '../../theme/imageHelper';
 
 interface Props {
   navigation: any;
 }
 
 export const AIItineraryProposalScreen: React.FC<Props> = ({ navigation }) => {
-  const proposalDays = [
-    {
-      dayNumber: 1,
-      date: '16/10',
-      title: 'Khám phá bán đảo Sơn Trà & Biển Mỹ Khê',
-      items: [
-        { time: '08:00', name: 'Mì Quảng Bà Mua', category: 'Ăn uống · 45p' },
-        { time: '09:30', name: 'Bán đảo Sơn Trà & Chùa Linh Ứng', category: 'Tham quan · 2h' },
-        { time: '12:30', name: 'Cơm gà A Hải', category: 'Ăn uống · 1h' },
-        { time: '15:30', name: 'Bãi biển Mỹ Khê', category: 'Nghỉ ngơi · 2.5h' },
-        { time: '19:00', name: 'Hải sản Năm Đảnh & Cầu Rồng', category: 'Ăn uống · 2h' },
-      ],
-    },
-    {
-      dayNumber: 2,
-      date: '17/10',
-      title: 'Chinh phục Bà Nà Hills & Cầu Vàng',
-      items: [
-        { time: '08:00', name: 'Cáp treo Bà Nà Hills', category: 'Tham quan · 45p' },
-        { time: '09:30', name: 'Cầu Vàng (Golden Bridge)', category: 'Check-in · 1.5h' },
-        { time: '12:00', name: 'Buffet Làng Pháp', category: 'Ăn uống · 1.5h' },
-      ],
-    },
-    {
-      dayNumber: 3,
-      date: '18/10',
-      title: 'Phố cổ Hội An & Thả đèn hoa đăng',
-      items: [
-        { time: '09:00', name: 'Khởi hành đi Hội An', category: 'Di chuyển · 1h' },
-        { time: '10:30', name: 'Cà phê Faifo view mái ngói', category: 'Cà phê · 1.5h' },
-        { time: '18:00', name: 'Thuyền hoa đăng sông Hoài', category: 'Trải nghiệm · 1h' },
-      ],
-    },
-  ];
+  const insets = useSafeAreaInsets();
+  const { plan, wizardData } = useTravel();
 
-  const handleApprove = () => {
-    navigation.navigate('TripOverview');
-  };
-
-  const handleAdjust = () => {
-    navigation.navigate('ItineraryEdit', { dayNumber: 1 });
-  };
+  const selectedStay = STAYS.find((s) => s.id === (plan.stayId || wizardData.stayId)) || STAYS[0];
+  const totalActivities = plan.daysSchedule.reduce((sum, d) => sum + d.items.length, 0);
 
   return (
-    <View style={styles.container}>
+    <AppBackground>
+      <StatusBar barStyle="dark-content" />
+
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 10) + 6 }]}>
         <TouchableOpacity
           style={styles.backBtn}
           onPress={() => navigation.goBack()}
           activeOpacity={0.8}
         >
-          <ChevronLeft size={22} color="#0A1680" />
+          <ChevronLeft size={21} color={Colors.primary} />
         </TouchableOpacity>
 
         <View style={styles.headerTitleWrap}>
           <Text style={styles.headerTitle}>Lịch trình đề xuất</Text>
-          <Text style={styles.headerSub}>Xem lại trước khi thêm vào chuyến đi</Text>
+          <Text style={styles.headerSub}>Xem lại trước khi áp dụng vào chuyến đi</Text>
         </View>
 
-        <View style={{ width: 38 }} />
+        <View style={styles.headerSpacer} />
       </View>
 
       <ScrollView
@@ -91,123 +64,149 @@ export const AIItineraryProposalScreen: React.FC<Props> = ({ navigation }) => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Mascot Banner */}
+        {/* Mascot Tip Card */}
         <View style={styles.mascotBanner}>
           <Image
-            source={LocalImages.lumiWave}
+            source={LocalImages.mascotRoute}
             style={styles.mascotImg}
             resizeMode="contain"
           />
           <View style={styles.mascotTextWrap}>
             <View style={styles.mascotHeader}>
-              <Sparkles size={14} color="#D97706" />
-              <Text style={styles.mascotTitle}>GỢI Ý TỪ BÉ SAO LUMI</Text>
+              <Sparkles size={13} color={Colors.secondary} />
+              <Text style={styles.mascotTitle}>GỢI Ý TỪ LUMI</Text>
             </View>
             <Text style={styles.mascotBody}>
-              Mình đã tối ưu các điểm đến và thời gian di chuyển phù hợp nhất với sở thích và ngân sách của bạn!
+              Mình đã tối ưu các điểm đến và thời gian di chuyển phù hợp với sở thích và ngân sách của bạn!
             </Text>
           </View>
         </View>
 
-        {/* Summary Card */}
+        {/* Draft Hero Card with Dark Navy Bottom Panel (matching web prototype) */}
         <View style={styles.summaryCard}>
           <Image
-            source={LocalImages.vietnamHero}
+            source={resolveImageSource(plan.coverImage)}
             style={styles.summaryCover}
             resizeMode="cover"
           />
           <View style={styles.summaryBody}>
             <Text style={styles.summaryEyebrow}>BẢN NHÁP CHUYẾN ĐI</Text>
-            <Text style={styles.summaryTitle}>Đà Nẵng · 3 ngày 2 đêm</Text>
-            <Text style={styles.summaryDates}>16/10 – 18/10/2026</Text>
-            <Text style={styles.summaryCost}>11 hoạt động · ~2.500.000đ / người</Text>
+            <Text style={styles.summaryTitle}>
+              {plan.destination} · {plan.days} ngày
+            </Text>
+            <Text style={styles.summaryDates}>{plan.dates}</Text>
+            <Text style={styles.summaryCost}>
+              {totalActivities} hoạt động mẫu · {plan.estimatedCostPerPerson}
+            </Text>
           </View>
         </View>
 
         {/* Stay Card */}
-        <View style={styles.stayCard}>
+        <TouchableOpacity
+          style={styles.stayCard}
+          onPress={() => navigation.navigate('StayDetail', { stayId: selectedStay.id })}
+          activeOpacity={0.85}
+        >
           <View style={styles.stayIconBg}>
-            <BedDouble size={20} color="#0A1680" />
+            <BedDouble size={20} color={Colors.primary} />
           </View>
           <View style={styles.stayTextWrap}>
-            <Text style={styles.stayName}>Mây Biển Retreat</Text>
-            <Text style={styles.stayDates}>Nhận phòng 14:00 (16/10) → Trả 12:00 (18/10)</Text>
+            <Text style={styles.stayName}>{selectedStay.name}</Text>
+            <Text style={styles.stayDates}>{selectedStay.area}</Text>
             <Text style={styles.stayNote}>Lộ trình các ngày được tối ưu xuất phát từ đây</Text>
           </View>
-        </View>
+          <ChevronRight size={17} color={Colors.secondary} />
+        </TouchableOpacity>
 
-        {/* Daily Previews */}
-        {proposalDays.map((d) => (
+        {/* Daily Accordions */}
+        {plan.daysSchedule.map((d) => (
           <View key={d.dayNumber} style={styles.dayCard}>
             <View style={styles.dayHeader}>
-              <Text style={styles.dayBadge}>NGÀY {d.dayNumber} · {d.date}</Text>
+              <Text style={styles.dayBadge}>
+                NGÀY {d.dayNumber} · {d.dateText}
+              </Text>
               <Text style={styles.dayTitle}>{d.title}</Text>
             </View>
 
             <View style={styles.itemList}>
-              {d.items.map((i, idx) => (
-                <View key={idx} style={styles.itemRow}>
+              {d.items.map((item) => (
+                <View key={item.id} style={styles.itemRow}>
                   <View style={styles.itemTimeTag}>
-                    <Clock size={12} color="#0A1680" />
-                    <Text style={styles.itemTimeText}>{i.time}</Text>
+                    <Clock size={12} color={Colors.primary} />
+                    <Text style={styles.itemTimeText}>{item.time}</Text>
                   </View>
                   <View style={styles.itemInfo}>
-                    <Text style={styles.itemName}>{i.name}</Text>
-                    <Text style={styles.itemCat}>{i.category}</Text>
+                    <Text style={styles.itemName}>{item.placeName}</Text>
+                    <Text style={styles.itemCat}>
+                      {item.category} · {item.duration}
+                    </Text>
                   </View>
                 </View>
               ))}
             </View>
           </View>
         ))}
-      </ScrollView>
 
-      {/* Footer Actions */}
-      <View style={styles.footer}>
+        {/* Refine Button */}
         <TouchableOpacity
-          style={styles.approveBtn}
-          onPress={handleApprove}
+          style={styles.refineBtn}
+          onPress={() => navigation.navigate('WizardPreferences')}
           activeOpacity={0.85}
         >
-          <Check size={18} color="#FFFFFF" />
+          <Text style={styles.refineBtnText}>Tinh chỉnh sở thích & điểm đến ›</Text>
+        </TouchableOpacity>
+      </ScrollView>
+
+      {/* Sticky Footer */}
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 14) + 4 }]}>
+        <TouchableOpacity
+          style={styles.regenRow}
+          onPress={() => navigation.replace('AIGenerating')}
+          activeOpacity={0.75}
+        >
+          <RefreshCw size={13} color={Colors.textSecondary} />
+          <Text style={styles.regenText}>Tạo phương án khác · Còn 3 lượt AI</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.approveBtn}
+          onPress={() => navigation.navigate('TripOverview')}
+          activeOpacity={0.88}
+        >
+          <Check size={18} color={Colors.white} />
           <Text style={styles.approveBtnText}>Dùng lịch trình này</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.adjustBtn}
-          onPress={handleAdjust}
+          onPress={() => navigation.navigate('ItineraryEdit', { dayNumber: 1 })}
           activeOpacity={0.8}
         >
-          <Pencil size={15} color="#0A1680" />
-          <Text style={styles.adjustBtnText}>Lưu và chỉnh sửa lịch trình</Text>
-          <ChevronRight size={16} color="#0A1680" />
+          <Pencil size={14} color={Colors.primary} />
+          <Text style={styles.adjustBtnText}>Lưu và chỉnh lịch trình</Text>
+          <ChevronRight size={15} color={Colors.primary} />
         </TouchableOpacity>
       </View>
-    </View>
+    </AppBackground>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FCFDFF',
-  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 12,
+    paddingHorizontal: 18,
     paddingBottom: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
     borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F6',
+    borderBottomColor: Colors.borderSoft,
   },
   backBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -217,34 +216,37 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#0A1680',
+    color: Colors.primary,
   },
   headerSub: {
     fontSize: 11,
-    color: '#64748B',
-    marginTop: 2,
+    color: Colors.textSecondary,
+    marginTop: 1,
+  },
+  headerSpacer: {
+    width: 38,
   },
   scroll: {
     flex: 1,
   },
   scrollContent: {
-    padding: 20,
-    gap: 16,
-    paddingBottom: 30,
+    padding: 18,
+    gap: 14,
+    paddingBottom: 24,
   },
   mascotBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: Colors.creamBg,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: Colors.creamBorder,
     borderRadius: 20,
-    padding: 14,
+    padding: 13,
   },
   mascotImg: {
-    width: 52,
-    height: 52,
+    width: 48,
+    height: 48,
   },
   mascotTextWrap: {
     flex: 1,
@@ -253,114 +255,113 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    marginBottom: 4,
+    marginBottom: 2,
   },
   mascotTitle: {
-    fontSize: 11,
+    fontSize: 10.5,
     fontWeight: '800',
-    color: '#D97706',
-    letterSpacing: 0.8,
+    color: Colors.warning,
+    letterSpacing: 0.7,
   },
   mascotBody: {
-    fontSize: 11,
-    color: '#475569',
-    lineHeight: 16,
+    fontSize: 12,
+    color: Colors.textSecondary,
+    lineHeight: 17,
   },
   summaryCard: {
-    backgroundColor: '#FFFFFF',
     borderRadius: 22,
     overflow: 'hidden',
+    backgroundColor: Colors.primary,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.primary,
   },
   summaryCover: {
     width: '100%',
-    height: 140,
+    height: 138,
   },
   summaryBody: {
-    padding: 16,
-    gap: 4,
+    padding: 15,
+    gap: 3,
+    backgroundColor: Colors.primary,
   },
   summaryEyebrow: {
     fontSize: 10,
     fontWeight: '800',
-    color: '#0A1680',
-    letterSpacing: 1.2,
+    color: Colors.secondary,
+    letterSpacing: 0.8,
   },
   summaryTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '800',
-    color: '#1E293B',
+    color: Colors.white,
   },
   summaryDates: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: 12.5,
+    color: 'rgba(255, 255, 255, 0.82)',
   },
   summaryCost: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '700',
-    color: '#0A1680',
-    marginTop: 4,
+    color: Colors.secondaryLight,
+    marginTop: 2,
   },
   stayCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: Colors.card,
     borderRadius: 18,
-    padding: 14,
+    padding: 13,
     borderWidth: 1,
-    borderColor: '#DBEAFE',
+    borderColor: Colors.border,
   },
   stayIconBg: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#FFFFFF',
+    width: 42,
+    height: 42,
+    borderRadius: 13,
+    backgroundColor: Colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
   stayTextWrap: {
     flex: 1,
-    gap: 2,
   },
   stayName: {
-    fontSize: 14,
+    fontSize: 14.5,
     fontWeight: '800',
-    color: '#0A1680',
+    color: Colors.primary,
   },
   stayDates: {
-    fontSize: 11,
-    color: '#475569',
+    fontSize: 11.5,
+    color: Colors.textSecondary,
   },
   stayNote: {
-    fontSize: 10,
-    color: '#64748B',
+    fontSize: 11,
+    color: Colors.success,
+    fontWeight: '600',
+    marginTop: 2,
   },
   dayCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.card,
     borderRadius: 20,
-    padding: 16,
+    padding: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     gap: 12,
   },
   dayHeader: {
-    gap: 4,
-    paddingBottom: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    gap: 2,
   },
   dayBadge: {
-    fontSize: 10,
+    fontSize: 10.5,
     fontWeight: '800',
-    color: '#0A1680',
-    letterSpacing: 1,
+    color: Colors.secondary,
+    letterSpacing: 0.7,
   },
   dayTitle: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '800',
-    color: '#1E293B',
+    color: Colors.primary,
   },
   itemList: {
     gap: 10,
@@ -368,46 +369,69 @@ const styles = StyleSheet.create({
   itemRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
   },
   itemTimeTag: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#F8FAFC',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-    width: 72,
+    backgroundColor: Colors.primaryLight,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 10,
   },
   itemTimeText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#0A1680',
+    fontSize: 11.5,
+    fontWeight: '800',
+    color: Colors.primary,
   },
   itemInfo: {
     flex: 1,
   },
   itemName: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.text,
   },
   itemCat: {
-    fontSize: 10,
-    color: '#64748B',
-    marginTop: 1,
+    fontSize: 11,
+    color: Colors.textSecondary,
+  },
+  refineBtn: {
+    alignItems: 'center',
+    paddingVertical: 10,
+    backgroundColor: Colors.card,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  refineBtnText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: Colors.primary,
   },
   footer: {
-    padding: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(255, 255, 255, 0.96)',
+    paddingHorizontal: 18,
+    paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: '#EEF2F6',
-    gap: 10,
+    borderTopColor: Colors.borderSoft,
+    gap: 8,
+  },
+  regenRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  regenText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: Colors.textSecondary,
   },
   approveBtn: {
-    backgroundColor: '#0A1680',
-    borderRadius: 18,
+    backgroundColor: Colors.primary,
+    borderRadius: 999,
     paddingVertical: 14,
     flexDirection: 'row',
     alignItems: 'center',
@@ -415,20 +439,20 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   approveBtnText: {
-    fontSize: 14,
+    color: Colors.white,
+    fontSize: 14.5,
     fontWeight: '800',
-    color: '#FFFFFF',
   },
   adjustBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingVertical: 8,
+    paddingVertical: 4,
   },
   adjustBtnText: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '700',
-    color: '#0A1680',
+    color: Colors.primary,
   },
 });

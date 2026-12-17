@@ -632,10 +632,18 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   heroStopImg: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   heroStopScrim: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     backgroundColor: 'rgba(7, 25, 56, 0.65)',
   },
   heroStopBadges: {

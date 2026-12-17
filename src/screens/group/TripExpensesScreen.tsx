@@ -12,6 +12,7 @@ import {
 import { Colors } from '../../theme/colors';
 import { useTravel } from '../../features/travel/TravelContext';
 import { LocalImages } from '../../assets/images';
+import type { TripExpense } from '../../services';
 import {
   ArrowLeft,
   Plus,
@@ -25,65 +26,15 @@ import {
   TrendingUp,
 } from 'lucide-react-native';
 
-interface ExpenseItem {
-  id: string;
-  title: string;
-  category: 'food' | 'transport' | 'ticket' | 'stay' | 'other';
-  amount: number;
-  paidBy: string;
-  time: string;
-  participants: string[];
-}
-
-const INITIAL_EXPENSES: ExpenseItem[] = [
-  {
-    id: 'exp-1',
-    title: 'Hải sản Năm Đảnh (Bữa trưa)',
-    category: 'food',
-    amount: 780000,
-    paidBy: 'Bạn',
-    time: 'Hôm nay · 12:45',
-    participants: ['Bạn', 'Minh Anh', 'Linh Chi', 'Quang Huy'],
-  },
-  {
-    id: 'exp-2',
-    title: 'Vé cáp treo Bà Nà Hills (4 vé)',
-    category: 'ticket',
-    amount: 3400000,
-    paidBy: 'Minh Anh',
-    time: 'Hôm qua · 08:30',
-    participants: ['Bạn', 'Minh Anh', 'Linh Chi', 'Quang Huy'],
-  },
-  {
-    id: 'exp-3',
-    title: 'Taxi từ sân bay về khách sạn',
-    category: 'transport',
-    amount: 150000,
-    paidBy: 'Linh Chi',
-    time: '17/10 · 09:15',
-    participants: ['Bạn', 'Minh Anh', 'Linh Chi', 'Quang Huy'],
-  },
-  {
-    id: 'exp-4',
-    title: 'Cà phê view biển Mỹ Khê',
-    category: 'food',
-    amount: 180000,
-    paidBy: 'Bạn',
-    time: '17/10 · 16:00',
-    participants: ['Bạn', 'Minh Anh'],
-  },
-];
-
 export const TripExpensesScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
-  const { plan } = useTravel();
+  const { plan, expenses } = useTravel();
   const [activeTab, setActiveTab] = useState<'all' | 'split'>('all');
-  const [expenses, setExpenses] = useState<ExpenseItem[]>(INITIAL_EXPENSES);
 
   const totalSpent = expenses.reduce((sum, item) => sum + item.amount, 0);
   const budget = plan.budgetAmount ? plan.budgetAmount * (plan.companionCount || 4) : 10000000;
   const percentUsed = Math.min(100, Math.round((totalSpent / budget) * 100));
 
-  const getCategoryIcon = (cat: ExpenseItem['category']) => {
+  const getCategoryIcon = (cat: TripExpense['category']) => {
     switch (cat) {
       case 'food':
         return <Utensils size={18} color="#EA580C" />;
@@ -98,7 +49,7 @@ export const TripExpensesScreen: React.FC<{ navigation: any }> = ({ navigation }
     }
   };
 
-  const getCategoryBg = (cat: ExpenseItem['category']) => {
+  const getCategoryBg = (cat: TripExpense['category']) => {
     switch (cat) {
       case 'food':
         return '#FFEDD5';

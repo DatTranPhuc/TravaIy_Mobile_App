@@ -1,34 +1,30 @@
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
   Image,
-  SafeAreaView,
+  ScrollView,
   StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import { Colors } from '../../theme/colors';
-import { useTravel } from '../../features/travel/TravelContext';
-import { LocalImages } from '../../assets/images';
-import { resolveImageSource } from '../../theme/imageHelper';
+import Svg, { Defs, LinearGradient as SvgLinearGradient, Rect, Stop } from 'react-native-svg';
 import {
-  ArrowLeft,
-  Calendar,
-  Clock,
-  MapPin,
-  ChevronRight,
-  Wallet,
-  Users,
-  Camera,
-  Share2,
   Building,
+  Camera,
+  ChevronRight,
+  Clock,
   CreditCard,
-  MessageCircle,
-  ShieldCheck,
-  Compass,
+  Sparkles,
+  Wallet,
 } from 'lucide-react-native';
+import { LocalImages } from '../../assets/images';
+import { AppBackground } from '../../components/AppBackground';
+import { TripWorkspaceHeader } from '../../components/TripWorkspaceHeader';
+import { STAYS } from '../../features/travel/fixtures';
+import { useTravel } from '../../features/travel/TravelContext';
+import { Colors } from '../../theme/colors';
+import { resolveImageSource } from '../../theme/imageHelper';
 
 interface TripOverviewScreenProps {
   navigation: any;
@@ -38,104 +34,130 @@ export const TripOverviewScreen: React.FC<TripOverviewScreenProps> = ({ navigati
   const { plan } = useTravel();
   const [selectedDay, setSelectedDay] = useState(1);
 
-  const currentDayData = plan.daysSchedule.find((d) => d.dayNumber === selectedDay) || plan.daysSchedule[0];
+  const currentDayData =
+    plan.daysSchedule.find((d) => d.dayNumber === selectedDay) || plan.daysSchedule[0];
+
+  const selectedStay = STAYS.find((s) => s.id === plan.stayId);
+  const totalItems = plan.daysSchedule.reduce((sum, d) => sum + d.items.length, 0);
+  const journeyProgress = plan.stayId ? 68 : 42;
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" />
+    <AppBackground>
+      <StatusBar barStyle="dark-content" />
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Cover Hero Image */}
-        <View style={styles.heroWrapper}>
-          <Image source={resolveImageSource(plan.coverImage)} style={styles.heroImage} />
-          <View style={styles.heroGradient} />
+      <TripWorkspaceHeader navigation={navigation} activeTab="overview" />
 
-          {/* Top Bar inside Hero */}
-          <SafeAreaView style={styles.heroTopBar}>
-            <TouchableOpacity style={styles.heroNavBtn} onPress={() => navigation.navigate('MainTabs')}>
-              <ArrowLeft size={22} color={Colors.white} />
-            </TouchableOpacity>
-            <Text style={styles.heroNavTitle}>Tổng quan chuyến đi</Text>
-            <TouchableOpacity style={styles.heroNavBtn}>
-              <Share2 size={20} color={Colors.white} />
-            </TouchableOpacity>
-          </SafeAreaView>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Trip Banner Card */}
+        <View style={styles.bannerCard}>
+          <Image source={resolveImageSource(plan.coverImage)} style={styles.bannerImage} />
+          <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+            <Defs>
+              <SvgLinearGradient id="tripOverviewGrad" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor={Colors.primaryDark} stopOpacity="0.15" />
+                <Stop offset="1" stopColor={Colors.primaryDark} stopOpacity="0.88" />
+              </SvgLinearGradient>
+            </Defs>
+            <Rect width="100%" height="100%" fill="url(#tripOverviewGrad)" />
+          </Svg>
 
-          {/* Hero Bottom Info */}
-          <View style={styles.heroBottomInfo}>
-            <View style={styles.aiBadge}>
-              <Text style={styles.aiBadgeText}>Lịch trình AI tối ưu</Text>
-            </View>
-            <Text style={styles.heroTitle}>{plan.destination}</Text>
-            <View style={styles.heroMetaRow}>
-              <View style={styles.heroMetaItem}>
-                <Calendar size={14} color={Colors.secondaryLight} />
-                <Text style={styles.heroMetaText}>{plan.dates}</Text>
-              </View>
-              <Text style={styles.heroDot}>•</Text>
-              <Text style={styles.heroMetaText}>{plan.days} ngày</Text>
-              <Text style={styles.heroDot}>•</Text>
-              <Text style={styles.heroMetaText}>{plan.estimatedCostPerPerson}</Text>
-            </View>
+          <View style={styles.bannerTopPill}>
+            <Sparkles size={11} color="#FBBF24" />
+            <Text style={styles.bannerTopPillText}>
+              {plan.planningMode === 'manual' ? 'Lịch trình tự chọn' : 'Lịch trình AI tối ưu'}
+            </Text>
+          </View>
+
+          <View style={styles.bannerBottom}>
+            <Text style={styles.bannerTitle}>{plan.title || plan.destination}</Text>
+            <Text style={styles.bannerMeta}>
+              {plan.dates} · {totalItems} hoạt động · {plan.estimatedCostPerPerson}
+            </Text>
           </View>
         </View>
 
-        {/* Quick Tools */}
-        <View style={styles.toolsRow}>
+        {/* 3 Pastel Quick Tiles (matching web prototype: Hôm nay | Chi tiêu | Camera) */}
+        <View style={styles.pastelGrid}>
           <TouchableOpacity
-            style={[styles.toolCard, { backgroundColor: '#EDE9FE' }]}
+            style={[styles.pastelTile, { backgroundColor: Colors.mintSoft, borderColor: '#A7F3D0' }]}
             onPress={() => navigation.navigate('TodaySchedule')}
-          >
-            <Clock size={22} color="#7C3AED" />
-            <Text style={[styles.toolText, { color: '#7C3AED' }]}>Hôm nay</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.toolCard, { backgroundColor: '#EFF6FF' }]}
-            onPress={() => navigation.navigate('DayItinerary', { dayNumber: selectedDay })}
-          >
-            <Compass size={22} color="#2563EB" />
-            <Text style={[styles.toolText, { color: '#2563EB' }]}>Lịch trình</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.toolCard, { backgroundColor: '#ECFDF5' }]}
-            onPress={() => navigation.navigate('TripPreparation')}
-          >
-            <ShieldCheck size={22} color="#059669" />
-            <Text style={[styles.toolText, { color: '#059669' }]}>Chuẩn bị</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.toolCard, { backgroundColor: '#FFF1F2' }]}
-            onPress={() => navigation.navigate('GroupSpace')}
-          >
-            <Users size={22} color="#E11D48" />
-            <Text style={[styles.toolText, { color: '#E11D48' }]}>Nhóm đi</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Hotel / Stay Card */}
-        <View style={styles.staySection}>
-          <TouchableOpacity
-            style={styles.stayCard}
-            onPress={() => navigation.navigate('Stays')}
             activeOpacity={0.85}
           >
-            <View style={styles.stayIconBox}>
-              <Building size={24} color={Colors.primary} />
+            <View style={[styles.pastelIconWrap, { backgroundColor: '#D1FAE5' }]}>
+              <Clock size={19} color={Colors.success} />
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.stayLabel}>ĐIỂM LƯU TRÚ</Text>
-              <Text style={styles.stayTitle}>
-                {plan.stayId ? 'Mây Biển Retreat' : 'Tìm & chọn khách sạn / homestay'}
-              </Text>
-              <Text style={styles.staySub}>
-                {plan.stayId ? 'Đã chọn điểm nghỉ ngơi cho đoàn' : 'Gợi ý chỗ nghỉ gần các điểm tham quan'}
-              </Text>
+            <Text style={[styles.pastelTitle, { color: '#065F46' }]}>Hôm nay</Text>
+            <Text style={styles.pastelSub}>Live mode</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.pastelTile, { backgroundColor: Colors.indigoSoft, borderColor: '#C7D2FE' }]}
+            onPress={() => navigation.navigate('TripExpenses')}
+            activeOpacity={0.85}
+          >
+            <View style={[styles.pastelIconWrap, { backgroundColor: '#E0E7FF' }]}>
+              <Wallet size={19} color={Colors.primary} />
             </View>
-            <ChevronRight size={20} color={Colors.textSecondary} />
+            <Text style={[styles.pastelTitle, { color: Colors.primary }]}>Chi tiêu</Text>
+            <Text style={styles.pastelSub}>Quỹ & chia tiền</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.pastelTile, { backgroundColor: Colors.roseSoft, borderColor: '#FECDD3' }]}
+            onPress={() => navigation.navigate('Photobooth')}
+            activeOpacity={0.85}
+          >
+            <View style={[styles.pastelIconWrap, { backgroundColor: '#FFE4E6' }]}>
+              <Camera size={19} color="#E11D48" />
+            </View>
+            <Text style={[styles.pastelTitle, { color: '#9F1239' }]}>Camera</Text>
+            <Text style={styles.pastelSub}>Photobooth</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Quick Wallets & Chat Links */}
+        {/* Journey Progress Card */}
+        <View style={styles.progressCard}>
+          <View style={styles.progressHeader}>
+            <Text style={styles.progressLabel}>TIẾN ĐỘ CHUẨN BỊ CHUYẾN ĐI</Text>
+            <Text style={styles.progressValue}>{journeyProgress}%</Text>
+          </View>
+          <View style={styles.progressTrack}>
+            <View style={[styles.progressFill, { width: `${journeyProgress}%` }]} />
+          </View>
+          <Text style={styles.progressNote}>
+            {selectedStay
+              ? `Đã chốt chỗ ở ${selectedStay.name}. Hãy kiểm tra ví giấy tờ & hành lý trước ngày đi!`
+              : 'Chọn chỗ ở để Lumi tối ưu điểm xuất phát cho lịch trình từng ngày.'}
+          </Text>
+        </View>
+
+        {/* Stay Switcher Card */}
+        <TouchableOpacity
+          style={styles.stayCard}
+          onPress={() => navigation.navigate('Stays')}
+          activeOpacity={0.86}
+        >
+          <View style={styles.stayIconBox}>
+            <Building size={22} color={Colors.primary} />
+          </View>
+          <View style={styles.stayBody}>
+            <Text style={styles.stayLabel}>ĐIỂM LƯU TRÚ</Text>
+            <Text style={styles.stayTitle}>
+              {selectedStay ? selectedStay.name : 'Tìm & chọn khách sạn / homestay'}
+            </Text>
+            <Text style={styles.staySub}>
+              {selectedStay
+                ? `${selectedStay.area} · ${selectedStay.price.toLocaleString('vi-VN')}đ/đêm`
+                : 'Gợi ý chỗ nghỉ gần các điểm tham quan'}
+            </Text>
+          </View>
+          <ChevronRight size={20} color={Colors.secondary} />
+        </TouchableOpacity>
+
+        {/* Quick Links: Album & Travel Wallet */}
         <View style={styles.secondaryLinks}>
           <TouchableOpacity
             style={styles.secLinkBtn}
@@ -143,25 +165,35 @@ export const TripOverviewScreen: React.FC<TripOverviewScreenProps> = ({ navigati
             activeOpacity={0.85}
           >
             <CreditCard size={18} color={Colors.primary} />
-            <Text style={styles.secLinkText}>Ví giấy tờ du lịch</Text>
-            <ChevronRight size={16} color={Colors.textSecondary} />
+            <Text style={styles.secLinkText}>Ví giấy tờ</Text>
+            <ChevronRight size={16} color={Colors.secondary} />
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.secLinkBtn}
-            onPress={() => navigation.navigate('GroupChat')}
+            onPress={() => navigation.replace('JournalAlbum')}
             activeOpacity={0.85}
           >
-            <MessageCircle size={18} color="#7C3AED" />
-            <Text style={styles.secLinkText}>Trò chuyện đoàn</Text>
-            <ChevronRight size={16} color={Colors.textSecondary} />
+            <Camera size={18} color={Colors.secondary} />
+            <Text style={styles.secLinkText}>Album kỷ niệm</Text>
+            <ChevronRight size={16} color={Colors.secondary} />
           </TouchableOpacity>
         </View>
 
         {/* Day Selector Tabs */}
         <View style={styles.dayTabsWrapper}>
-          <Text style={styles.sectionTitle}>Lịch trình chi tiết</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dayTabsList}>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={styles.sectionTitle}>Lịch trình từng ngày</Text>
+            <TouchableOpacity onPress={() => navigation.replace('DayItinerary')}>
+              <Text style={styles.seeMoreText}>Mở chi tiết & AI ›</Text>
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.dayTabsList}
+          >
             {plan.daysSchedule.map((day) => {
               const isSelected = day.dayNumber === selectedDay;
               return (
@@ -169,7 +201,7 @@ export const TripOverviewScreen: React.FC<TripOverviewScreenProps> = ({ navigati
                   key={day.dayNumber}
                   style={[styles.dayTab, isSelected && styles.selectedDayTab]}
                   onPress={() => setSelectedDay(day.dayNumber)}
-                  activeOpacity={0.8}
+                  activeOpacity={0.85}
                 >
                   <Text style={[styles.dayTabNumber, isSelected && styles.selectedDayTabNumber]}>
                     Ngày {day.dayNumber}
@@ -183,19 +215,21 @@ export const TripOverviewScreen: React.FC<TripOverviewScreenProps> = ({ navigati
           </ScrollView>
         </View>
 
-        {/* Current Day Schedule List */}
+        {/* Current Day Summary + Timeline */}
         {currentDayData && (
           <View style={styles.scheduleContainer}>
             <TouchableOpacity
               style={styles.dayInfoBanner}
-              onPress={() => navigation.navigate('DayItinerary', { dayNumber: selectedDay })}
+              onPress={() => navigation.replace('DayItinerary')}
               activeOpacity={0.85}
             >
-              <View style={{ flex: 1 }}>
+              <View style={styles.dayInfoText}>
                 <Text style={styles.dayInfoTitle}>{currentDayData.title}</Text>
-                <Text style={styles.dayInfoCost}>Dự kiến: {currentDayData.dayCost} · Xem chi tiết ›</Text>
+                <Text style={styles.dayInfoCost}>
+                  Dự kiến: {currentDayData.dayCost} · {currentDayData.items.length} điểm dừng
+                </Text>
               </View>
-              <ChevronRight size={18} color={Colors.textSecondary} />
+              <ChevronRight size={18} color={Colors.secondary} />
             </TouchableOpacity>
 
             <View style={styles.timelineList}>
@@ -203,7 +237,6 @@ export const TripOverviewScreen: React.FC<TripOverviewScreenProps> = ({ navigati
                 const isLast = idx === currentDayData.items.length - 1;
                 return (
                   <View key={item.id} style={styles.timelineRow}>
-                    {/* Time Column & Dot */}
                     <View style={styles.timelineLeft}>
                       <Text style={styles.itemTime}>{item.time}</Text>
                       <View style={styles.timelineLine}>
@@ -212,14 +245,16 @@ export const TripOverviewScreen: React.FC<TripOverviewScreenProps> = ({ navigati
                       </View>
                     </View>
 
-                    {/* Activity Card */}
                     <TouchableOpacity
                       style={styles.activityCard}
-                      onPress={() => navigation.navigate('DayItinerary', { dayNumber: selectedDay })}
-                      activeOpacity={0.85}
+                      onPress={() => navigation.replace('DayItinerary')}
+                      activeOpacity={0.86}
                     >
                       {item.image && (
-                        <Image source={resolveImageSource(item.image)} style={styles.activityThumb} />
+                        <Image
+                          source={resolveImageSource(item.image)}
+                          style={styles.activityThumb}
+                        />
                       )}
                       <View style={styles.activityBody}>
                         <View style={styles.categoryBadge}>
@@ -245,7 +280,7 @@ export const TripOverviewScreen: React.FC<TripOverviewScreenProps> = ({ navigati
           </View>
         )}
 
-        {/* Bé Sao Lumi Mascot Tip Box */}
+        {/* Bé Sao Lumi Tip Box */}
         <View style={styles.mascotOverviewTip}>
           <Image
             source={LocalImages.mascotCool}
@@ -255,40 +290,31 @@ export const TripOverviewScreen: React.FC<TripOverviewScreenProps> = ({ navigati
           <View style={styles.mascotOverviewTextWrap}>
             <Text style={styles.mascotOverviewTitle}>LỜI NHẮC TỪ BÉ SAO LUMI ✨</Text>
             <Text style={styles.mascotOverviewDesc}>
-              Lịch trình đã được tối ưu theo thời gian và vị trí thực tế. Chúc bạn có một chuyến đi tuyệt vời tại {plan.destination}!
+              Chuyển qua tab Lịch trình để thử AI Thích ứng (đổi lịch khi mưa hoặc trễ giờ) hoặc qua tab Nhóm để chia tiền nhé!
             </Text>
           </View>
         </View>
       </ScrollView>
-
-      {/* Floating Bottom Bar */}
-      <View style={styles.bottomBar}>
-        <TouchableOpacity
-          style={styles.homeBtn}
-          onPress={() => navigation.navigate('MainTabs')}
-          activeOpacity={0.85}
-        >
-          <Text style={styles.homeBtnText}>Quay về Trang chủ</Text>
-        </TouchableOpacity>
-      </View>
-    </SafeAreaView>
+    </AppBackground>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
   scrollContent: {
-    paddingBottom: 100,
+    padding: 16,
+    gap: 14,
+    paddingBottom: 36,
   },
-  heroWrapper: {
-    height: 300,
+  bannerCard: {
+    height: 196,
+    borderRadius: 24,
+    overflow: 'hidden',
     position: 'relative',
     justifyContent: 'space-between',
+    padding: 16,
+    backgroundColor: Colors.primaryDark,
   },
-  heroImage: {
+  bannerImage: {
     position: 'absolute',
     top: 0,
     left: 0,
@@ -297,130 +323,136 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  heroGradient: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(7, 15, 90, 0.65)',
+  bannerTopPill: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: 'rgba(14, 35, 78, 0.72)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
   },
-  heroTopBar: {
+  bannerTopPillText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: Colors.secondaryLight,
+  },
+  bannerBottom: {
+    gap: 4,
+  },
+  bannerTitle: {
+    fontSize: 24,
+    fontWeight: '900',
+    color: Colors.white,
+  },
+  bannerMeta: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: 'rgba(255, 255, 255, 0.9)',
+  },
+  pastelGrid: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  pastelTile: {
+    flex: 1,
+    borderRadius: 18,
+    padding: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+    gap: 5,
+  },
+  pastelIconWrap: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pastelTitle: {
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  pastelSub: {
+    fontSize: 10.5,
+    color: Colors.textSecondary,
+    fontWeight: '600',
+  },
+  progressCard: {
+    backgroundColor: Colors.card,
+    borderRadius: 18,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: Colors.borderSoft,
+    gap: 8,
+  },
+  progressHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 40,
-    zIndex: 10,
   },
-  heroNavBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  heroNavTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.white,
-  },
-  heroBottomInfo: {
-    paddingHorizontal: 20,
-    paddingBottom: 24,
-    zIndex: 10,
-  },
-  aiBadge: {
-    backgroundColor: Colors.secondaryLight,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    alignSelf: 'flex-start',
-    marginBottom: 8,
-  },
-  aiBadgeText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: Colors.primary,
-  },
-  heroTitle: {
-    fontSize: 32,
+  progressLabel: {
+    fontSize: 10.5,
     fontWeight: '800',
-    color: Colors.white,
-    marginBottom: 8,
+    color: Colors.textSecondary,
+    letterSpacing: 0.7,
   },
-  heroMetaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 8,
+  progressValue: {
+    fontSize: 13.5,
+    fontWeight: '800',
+    color: Colors.success,
   },
-  heroMetaItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
+  progressTrack: {
+    height: 8,
+    borderRadius: 999,
+    backgroundColor: Colors.surfaceMuted,
+    overflow: 'hidden',
   },
-  heroMetaText: {
-    fontSize: 13,
-    color: Colors.white,
-    fontWeight: '600',
+  progressFill: {
+    height: '100%',
+    borderRadius: 999,
+    backgroundColor: Colors.success,
   },
-  heroDot: {
-    color: Colors.white,
-    opacity: 0.6,
-  },
-  toolsRow: {
-    flexDirection: 'row',
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    gap: 12,
-  },
-  toolCard: {
-    flex: 1,
-    paddingVertical: 14,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  toolText: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  staySection: {
-    paddingHorizontal: 20,
-    paddingTop: 14,
+  progressNote: {
+    fontSize: 12,
+    color: Colors.textSecondary,
+    lineHeight: 17,
   },
   stayCard: {
     backgroundColor: Colors.card,
-    borderRadius: 16,
+    borderRadius: 18,
     padding: 14,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: Colors.borderSoft,
   },
   stayIconBox: {
-    width: 48,
-    height: 48,
+    width: 44,
+    height: 44,
     borderRadius: 14,
     backgroundColor: Colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  stayBody: {
+    flex: 1,
+  },
   stayLabel: {
     fontSize: 10,
-    fontWeight: '700',
-    color: Colors.primary,
+    fontWeight: '800',
+    color: Colors.secondary,
     letterSpacing: 0.5,
     marginBottom: 2,
   },
   stayTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: Colors.text,
+    fontSize: 14.5,
+    fontWeight: '800',
+    color: Colors.primary,
     marginBottom: 2,
   },
   staySub: {
@@ -429,37 +461,44 @@ const styles = StyleSheet.create({
   },
   secondaryLinks: {
     flexDirection: 'row',
-    paddingHorizontal: 20,
-    paddingTop: 12,
     gap: 10,
   },
   secLinkBtn: {
     flex: 1,
     backgroundColor: Colors.card,
-    borderRadius: 14,
+    borderRadius: 16,
     paddingHorizontal: 12,
     paddingVertical: 12,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: Colors.borderSoft,
   },
   secLinkText: {
     flex: 1,
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '700',
-    color: Colors.text,
+    color: Colors.primary,
   },
   dayTabsWrapper: {
-    paddingTop: 24,
-    paddingHorizontal: 20,
+    marginTop: 4,
+    gap: 10,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: '800',
-    color: Colors.text,
-    marginBottom: 14,
+    color: Colors.primary,
+  },
+  seeMoreText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: Colors.primary,
   },
   dayTabsList: {
     gap: 10,
@@ -467,10 +506,10 @@ const styles = StyleSheet.create({
   dayTab: {
     backgroundColor: Colors.card,
     borderRadius: 14,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
     alignItems: 'center',
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: Colors.border,
   },
   selectedDayTab: {
@@ -478,7 +517,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.primary,
   },
   dayTabNumber: {
-    fontSize: 14,
+    fontSize: 13.5,
     fontWeight: '700',
     color: Colors.text,
   },
@@ -488,26 +527,30 @@ const styles = StyleSheet.create({
   dayTabDate: {
     fontSize: 11,
     color: Colors.textSecondary,
-    marginTop: 2,
+    marginTop: 1,
   },
   selectedDayTabDate: {
-    color: Colors.secondaryLight,
+    color: '#FBBF24',
   },
   scheduleContainer: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
+    gap: 12,
   },
   dayInfoBanner: {
-    backgroundColor: Colors.primaryLight,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.card,
     padding: 14,
-    borderRadius: 14,
-    marginBottom: 18,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#D8E2FD',
+    borderColor: Colors.borderSoft,
+    gap: 10,
+  },
+  dayInfoText: {
+    flex: 1,
   },
   dayInfoTitle: {
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: 14.5,
+    fontWeight: '800',
     color: Colors.primary,
     marginBottom: 2,
   },
@@ -516,21 +559,21 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   timelineList: {
-    gap: 16,
+    gap: 12,
   },
   timelineRow: {
     flexDirection: 'row',
-    gap: 12,
+    gap: 10,
   },
   timelineLeft: {
     alignItems: 'center',
-    width: 48,
+    width: 46,
   },
   itemTime: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 12.5,
+    fontWeight: '800',
     color: Colors.primary,
-    marginBottom: 8,
+    marginBottom: 6,
   },
   timelineLine: {
     flex: 1,
@@ -540,34 +583,28 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.secondary,
   },
   verticalBar: {
     flex: 1,
     width: 2,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: Colors.border,
     marginTop: 4,
   },
   activityCard: {
     flex: 1,
     backgroundColor: Colors.card,
-    borderRadius: 16,
+    borderRadius: 18,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: Colors.border,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
-    marginBottom: 8,
+    borderColor: Colors.borderSoft,
   },
   activityThumb: {
     width: '100%',
-    height: 120,
+    height: 112,
   },
   activityBody: {
-    padding: 14,
+    padding: 12,
   },
   categoryBadge: {
     backgroundColor: Colors.primaryLight,
@@ -575,24 +612,24 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 6,
     alignSelf: 'flex-start',
-    marginBottom: 6,
+    marginBottom: 5,
   },
   categoryBadgeText: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 10.5,
+    fontWeight: '700',
     color: Colors.primary,
   },
   activityName: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: '800',
     color: Colors.text,
-    marginBottom: 4,
+    marginBottom: 3,
   },
   activityNote: {
     fontSize: 12,
     color: Colors.textSecondary,
-    lineHeight: 16,
-    marginBottom: 10,
+    lineHeight: 17,
+    marginBottom: 8,
   },
   activityMetaRow: {
     flexDirection: 'row',
@@ -605,67 +642,41 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   metaSmallText: {
-    fontSize: 12,
+    fontSize: 11.5,
     color: Colors.textSecondary,
   },
   costBadge: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '800',
     color: Colors.primary,
-  },
-  bottomBar: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: Colors.card,
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
-  },
-  homeBtn: {
-    backgroundColor: Colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 14,
-    borderRadius: 14,
-  },
-  homeBtnText: {
-    color: Colors.white,
-    fontSize: 15,
-    fontWeight: '700',
   },
   mascotOverviewTip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFDF2',
+    backgroundColor: Colors.amberSoft,
     borderWidth: 1,
-    borderColor: '#F1B94C',
+    borderColor: Colors.amberBorder,
     borderRadius: 20,
     padding: 14,
-    marginHorizontal: 20,
-    marginTop: 20,
-    marginBottom: 10,
     gap: 12,
   },
   mascotOverviewImg: {
-    width: 52,
-    height: 52,
+    width: 50,
+    height: 50,
   },
   mascotOverviewTextWrap: {
     flex: 1,
   },
   mascotOverviewTitle: {
-    fontSize: 10,
+    fontSize: 10.5,
     fontWeight: '800',
     color: '#B45309',
     letterSpacing: 0.5,
   },
   mascotOverviewDesc: {
-    fontSize: 11,
+    fontSize: 11.5,
     color: '#475569',
-    lineHeight: 16,
-    marginTop: 3,
+    lineHeight: 17,
+    marginTop: 2,
   },
 });

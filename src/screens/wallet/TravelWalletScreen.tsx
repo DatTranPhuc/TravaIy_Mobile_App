@@ -7,11 +7,12 @@ import {
   TouchableOpacity,
   SafeAreaView,
   StatusBar,
-  Alert,
   Image,
 } from 'react-native';
 import { Colors } from '../../theme/colors';
 import { LocalImages } from '../../assets/images';
+import { useTravel } from '../../features/travel/TravelContext';
+import type { TravelDoc } from '../../services';
 import {
   ArrowLeft,
   Plus,
@@ -19,59 +20,8 @@ import {
   Building,
   CreditCard,
   ShieldCheck,
-  ChevronRight,
   Eye,
-  Share2,
 } from 'lucide-react-native';
-
-interface TravelDoc {
-  id: string;
-  type: 'ticket' | 'hotel' | 'id' | 'insurance';
-  title: string;
-  provider: string;
-  code: string;
-  time: string;
-  isShared: boolean;
-}
-
-const INITIAL_DOCS: TravelDoc[] = [
-  {
-    id: 'doc-1',
-    type: 'ticket',
-    title: 'Vé máy bay khứ hồi Sài Gòn – Đà Nẵng',
-    provider: 'Vietjet Air (Chuyến bay VJ628)',
-    code: 'VJ-88291',
-    time: '17/10/2026 · Khởi hành 06:15',
-    isShared: true,
-  },
-  {
-    id: 'doc-2',
-    type: 'hotel',
-    title: 'Xác nhận đặt phòng Mây Biển Retreat',
-    provider: '2 Phòng Deluxe hướng biển · 2 đêm',
-    code: 'MB-91283',
-    time: 'Nhận phòng 17/10 · Trả phòng 19/10',
-    isShared: true,
-  },
-  {
-    id: 'doc-3',
-    type: 'id',
-    title: 'Căn cước công dân gắn chip',
-    provider: 'Cục Cảnh sát QLHC về TTXH',
-    code: '07920300****',
-    time: 'Hết hạn: 15/08/2035',
-    isShared: false,
-  },
-  {
-    id: 'doc-4',
-    type: 'insurance',
-    title: 'Bảo hiểm du lịch nội địa',
-    provider: 'Bảo Việt Insurance · Hạn mức 100tr/người',
-    code: 'BV-TRIP-771',
-    time: 'Hiệu lực: 17/10 - 20/10/2026',
-    isShared: true,
-  },
-];
 
 const FILTERS = [
   { id: 'all', label: 'Tất cả' },
@@ -81,8 +31,8 @@ const FILTERS = [
 ];
 
 export const TravelWalletScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
+  const { walletDocs: docs } = useTravel();
   const [filter, setFilter] = useState('all');
-  const [docs, setDocs] = useState<TravelDoc[]>(INITIAL_DOCS);
 
   const filteredDocs = docs.filter(
     (d) => filter === 'all' || d.type === filter

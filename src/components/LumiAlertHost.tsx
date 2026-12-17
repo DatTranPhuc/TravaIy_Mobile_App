@@ -127,7 +127,7 @@ export const LumiAlertHost: React.FC = () => {
             >
               <Image
                 source={
-                  isWarningOrError ? LocalImages.mascotMap : LocalImages.lumiWave
+                  isWarningOrError ? LocalImages.mascotThinking : LocalImages.mascotHero
                 }
                 style={styles.mascotImg}
                 resizeMode="contain"
