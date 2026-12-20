@@ -1,5 +1,6 @@
 // Authentication & Onboarding
 export * from './auth/WelcomeScreen';
+export * from './auth/ProfileNameScreen';
 export * from './auth/OnboardingScreen';
 export * from './auth/LoginScreen';
 export * from './auth/RegisterScreen';

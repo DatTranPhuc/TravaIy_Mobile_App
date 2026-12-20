@@ -13,6 +13,7 @@ import type {
 // Screens Exported from Feature Modules
 import {
   WelcomeScreen,
+  ProfileNameScreen,
   OnboardingScreen,
   LoginScreen,
   RegisterScreen,
@@ -113,6 +114,7 @@ export function RootNavigator() {
     >
       {/* Onboarding, Auth & Welcome */}
       <Stack.Screen name="Welcome" component={WelcomeScreen} />
+      <Stack.Screen name="ProfileName" component={ProfileNameScreen} />
       <Stack.Screen name="Login" component={LoginScreen} />
       <Stack.Screen name="Register" component={RegisterScreen} />
       <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />

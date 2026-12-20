@@ -19,6 +19,7 @@ export type MainTabParamList = {
 export type RootStackParamList = {
   // Onboarding & Auth
   Welcome: undefined;
+  ProfileName: { fromProfile?: boolean } | undefined;
   Login: undefined;
   Register: undefined;
   ForgotPassword: undefined;

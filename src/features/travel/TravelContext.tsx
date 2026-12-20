@@ -106,6 +106,8 @@ interface TravelContextType {
   removeWalletDoc: (id: string) => Promise<void>;
   expenses: TripExpense[];
   addTripExpense: (expense: Omit<TripExpense, 'id'>) => Promise<void>;
+  autoGuidePending: boolean;
+  setAutoGuidePending: (pending: boolean) => void;
   resetToInitial: () => void;
 }
 
@@ -131,6 +133,7 @@ export function TravelProvider({ children }: { children: React.ReactNode }) {
   const [sharedPlaces, setSharedPlaces] = useState<SharedPlace[]>([]);
   const [walletDocs, setWalletDocs] = useState<TravelDoc[]>(INITIAL_WALLET_DOCS);
   const [expenses, setExpenses] = useState<TripExpense[]>(INITIAL_TRIP_EXPENSES);
+  const [autoGuidePending, setAutoGuidePending] = useState<boolean>(false);
 
   useEffect(() => {
     let active = true;
@@ -360,6 +363,8 @@ export function TravelProvider({ children }: { children: React.ReactNode }) {
         removeWalletDoc,
         expenses,
         addTripExpense,
+        autoGuidePending,
+        setAutoGuidePending,
         resetToInitial,
       }}
     >

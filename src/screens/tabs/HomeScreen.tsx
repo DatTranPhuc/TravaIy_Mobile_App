@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Image,
   ScrollView,
@@ -16,6 +16,7 @@ import {
   Building2,
   ChevronRight,
   Heart,
+  HelpCircle,
   Map,
   MessageCircle,
   Search,
@@ -24,6 +25,7 @@ import {
 } from 'lucide-react-native';
 import { LocalImages } from '../../assets/images';
 import { AppBackground } from '../../components/AppBackground';
+import { LumiGuideModal } from '../../components/LumiGuideModal';
 import { NotificationsSheet } from '../../components/NotificationsSheet';
 import { MOCK_DESTINATIONS, MOCK_NOTIFICATIONS } from '../../data/mockData';
 import { currentTripDay } from '../../features/travel/coreLoop';
@@ -41,9 +43,40 @@ const DEST_STRIP_ITEMS = [
 
 export const HomeScreen: React.FC<MainTabScreenProps<'HomeTab'>> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
-  const { plan, setWizardData, likedPosts, toggleLike, adaptive, readAdaptive } = useTravel();
+  const {
+    plan,
+    setWizardData,
+    likedPosts,
+    toggleLike,
+    adaptive,
+    readAdaptive,
+    autoGuidePending,
+    setAutoGuidePending,
+  } = useTravel();
   const [notifVisible, setNotifVisible] = useState(false);
+  const [guideVisible, setGuideVisible] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>(MOCK_NOTIFICATIONS);
+
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
+  const heroBtnRef = useRef<React.ComponentRef<typeof View> | null>(null);
+  const quickRowRef = useRef<React.ComponentRef<typeof View> | null>(null);
+  const activeTripRef = useRef<React.ComponentRef<typeof View> | null>(null);
+  const helpBtnRef = useRef<React.ComponentRef<typeof View> | null>(null);
+
+  const handleGuideStepChange = (stepIndex: number) => {
+    if (stepIndex === 0 || stepIndex === 1 || stepIndex === 3) {
+      scrollRef.current?.scrollTo({ y: 0, animated: false });
+    } else if (stepIndex === 2) {
+      scrollRef.current?.scrollTo({ y: 120, animated: false });
+    }
+  };
+
+  useEffect(() => {
+    if (autoGuidePending) {
+      setGuideVisible(true);
+      setAutoGuidePending(false);
+    }
+  }, [autoGuidePending, setAutoGuidePending]);
 
   const stay = STAYS.find((s) => s.id === plan.stayId);
   const unreadCount =
@@ -93,21 +126,34 @@ export const HomeScreen: React.FC<MainTabScreenProps<'HomeTab'>> = ({ navigation
           <Text style={styles.headerTagline}>Đến một nơi. Mang về nhiều điều.</Text>
         </View>
 
-        <TouchableOpacity
-          style={styles.bellButton}
-          onPress={() => {
-            setNotifVisible(true);
-            readAdaptive();
-          }}
-          activeOpacity={0.8}
-          accessibilityLabel="Thông báo"
-        >
-          <Bell size={21} color="#FFA62B" strokeWidth={2} />
-          {unreadCount > 0 && <View style={styles.bellDot} />}
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <TouchableOpacity
+            style={styles.bellButton}
+            onPress={() => {
+              setNotifVisible(true);
+              readAdaptive();
+            }}
+            activeOpacity={0.8}
+            accessibilityLabel="Thông báo"
+          >
+            <Bell size={21} color="#FFA62B" strokeWidth={2} />
+            {unreadCount > 0 && <View style={styles.bellDot} />}
+          </TouchableOpacity>
+          <View ref={helpBtnRef} collapsable={false}>
+            <TouchableOpacity
+              style={styles.bellButton}
+              onPress={() => setGuideVisible(true)}
+              activeOpacity={0.8}
+              accessibilityLabel="Hướng dẫn Lumi"
+            >
+              <HelpCircle size={20} color="#FFA62B" strokeWidth={2} />
+            </TouchableOpacity>
+          </View>
+        </View>
       </View>
 
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
@@ -150,21 +196,23 @@ export const HomeScreen: React.FC<MainTabScreenProps<'HomeTab'>> = ({ navigation
               {'Chọn nơi muốn đến.\nLên lịch theo cách của bạn.'}
             </Text>
 
-            <TouchableOpacity
-              style={styles.heroBtn}
-              onPress={() => navigation.navigate('WizardDestination')}
-              activeOpacity={0.88}
-            >
-              <Text style={styles.heroBtnText}>Chọn điểm đến</Text>
-              <View style={styles.heroArrow}>
-                <ArrowUpRight size={15} color="#FFA62B" strokeWidth={2.4} />
-              </View>
-            </TouchableOpacity>
+            <View ref={heroBtnRef} collapsable={false} style={{ alignSelf: 'flex-start' }}>
+              <TouchableOpacity
+                style={styles.heroBtn}
+                onPress={() => navigation.navigate('WizardDestination')}
+                activeOpacity={0.88}
+              >
+                <Text style={styles.heroBtnText}>Chọn điểm đến</Text>
+                <View style={styles.heroArrow}>
+                  <ArrowUpRight size={15} color="#FFA62B" strokeWidth={2.4} />
+                </View>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
 
         {/* Quick Links Row */}
-        <View style={styles.quickRow}>
+        <View ref={quickRowRef} collapsable={false} style={styles.quickRow}>
           <TouchableOpacity
             style={styles.quickCardBlue}
             onPress={() => navigation.navigate('Stays')}
@@ -187,31 +235,33 @@ export const HomeScreen: React.FC<MainTabScreenProps<'HomeTab'>> = ({ navigation
         </View>
 
         {/* Active Trip Resume Card */}
-        <TouchableOpacity
-          style={styles.activeTripCard}
-          onPress={() =>
-            navigation.navigate(
-              currentTripDay(plan) !== null ? 'TodaySchedule' : 'TripOverview'
-            )
-          }
-          activeOpacity={0.85}
-        >
-          <Image
-            source={resolveImageSource(plan.coverImage || images.hero)}
-            style={styles.activeTripThumb}
-            resizeMode="cover"
-          />
-          <View style={styles.activeTripInfo}>
-            <Text style={styles.activeTripEyebrow}>TIẾP TỤC LÊN KẾ HOẠCH</Text>
-            <Text style={styles.activeTripTitle} numberOfLines={1}>
-              {plan.destination} · {plan.days} ngày
-            </Text>
-            <Text style={styles.activeTripStay} numberOfLines={1}>
-              {stay ? stay.name : 'Chọn chỗ ở để gợi ý lộ trình'}
-            </Text>
-          </View>
-          <ArrowUpRight size={19} color="#FFA62B" strokeWidth={2} />
-        </TouchableOpacity>
+        <View ref={activeTripRef} collapsable={false}>
+          <TouchableOpacity
+            style={styles.activeTripCard}
+            onPress={() =>
+              navigation.navigate(
+                currentTripDay(plan) !== null ? 'TodaySchedule' : 'TripOverview'
+              )
+            }
+            activeOpacity={0.85}
+          >
+            <Image
+              source={resolveImageSource(plan.coverImage || images.hero)}
+              style={styles.activeTripThumb}
+              resizeMode="cover"
+            />
+            <View style={styles.activeTripInfo}>
+              <Text style={styles.activeTripEyebrow}>TIẾP TỤC LÊN KẾ HOẠCH</Text>
+              <Text style={styles.activeTripTitle} numberOfLines={1}>
+                {plan.destination} · {plan.days} ngày
+              </Text>
+              <Text style={styles.activeTripStay} numberOfLines={1}>
+                {stay ? stay.name : 'Chọn chỗ ở để gợi ý lộ trình'}
+              </Text>
+            </View>
+            <ArrowUpRight size={19} color="#FFA62B" strokeWidth={2} />
+          </TouchableOpacity>
+        </View>
 
         {/* Community Preview */}
         <View style={styles.sectionHeader}>
@@ -357,6 +407,13 @@ export const HomeScreen: React.FC<MainTabScreenProps<'HomeTab'>> = ({ navigation
         onClose={() => setNotifVisible(false)}
         onMarkAllRead={handleMarkAllRead}
         onSelectNotification={handleSelectNotification}
+      />
+
+      <LumiGuideModal
+        visible={guideVisible}
+        onClose={() => setGuideVisible(false)}
+        targetRefs={[heroBtnRef, quickRowRef, activeTripRef, helpBtnRef]}
+        onStepChange={handleGuideStepChange}
       />
     </AppBackground>
   );

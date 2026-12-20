@@ -44,7 +44,7 @@ const LUMI_GREETINGS = [
 
 export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
-  const { setUserName } = useTravel();
+  const { setUserName, setAutoGuidePending } = useTravel();
   const [greetingIndex, setGreetingIndex] = useState(0);
   const [activeSheet, setActiveSheet] = useState<'none' | 'login' | 'signup'>('none');
   const [showPassword, setShowPassword] = useState(false);
@@ -83,8 +83,9 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ navigation }) => {
     }
     await authService.register(signupName.trim(), signupEmail.trim(), signupPassword);
     setUserName(signupName.trim());
+    setAutoGuidePending(true);
     setActiveSheet('none');
-    navigation.replace('Onboarding');
+    navigation.replace('MainTabs');
   };
 
   const handleSocialLogin = async (provider: string) => {
@@ -216,7 +217,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ navigation }) => {
         <View style={styles.bottomSection}>
           <TouchableOpacity
             style={styles.primaryBtn}
-            onPress={() => navigation.navigate('Onboarding')}
+            onPress={() => navigation.navigate('ProfileName')}
             activeOpacity={0.88}
           >
             <Text style={styles.primaryBtnText}>Bắt đầu lên lịch trình</Text>

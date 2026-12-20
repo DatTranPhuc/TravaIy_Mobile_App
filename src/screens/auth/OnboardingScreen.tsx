@@ -35,7 +35,7 @@ interface Props {
 
 export const OnboardingScreen: React.FC<Props> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
-  const { userName, preferences, setPreferences } = useTravel();
+  const { userName, preferences, setPreferences, setAutoGuidePending } = useTravel();
   const [step, setStep] = useState(1);
   const [selectedInterests, setSelectedInterests] = useState<string[]>(
     preferences.interests.length
@@ -217,6 +217,7 @@ export const OnboardingScreen: React.FC<Props> = ({ navigation }) => {
       setStep(5);
       return;
     }
+    setAutoGuidePending(true);
     navigation.replace('MainTabs');
   };
 
