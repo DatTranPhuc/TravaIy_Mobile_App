@@ -10,38 +10,100 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
+  BedDouble,
+  CalendarDays,
   Check,
+  ChevronDown,
   ChevronRight,
-  Pencil,
+  MapPin,
+  PencilLine,
+  SlidersHorizontal,
   Sparkles,
+  Users,
+  Wallet,
 } from 'lucide-react-native';
 import { AppBackground } from '../../components/AppBackground';
 import { WizardHeader } from '../../components/WizardHeader';
 import { STAYS } from '../../features/travel/fixtures';
+import { isoDate } from '../../features/travel/model';
+import { createManualPlan } from '../../features/travel/manualPlan';
 import { useTravel } from '../../features/travel/TravelContext';
-import { tripService } from '../../services';
 import { Colors } from '../../theme/colors';
 import { resolveImageSource } from '../../theme/imageHelper';
 
 export const WizardSummaryScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
-  const { wizardData, setWizardData, setPlan, preferences } = useTravel();
+  const { wizardData, setWizardData, setPlan } = useTravel();
   const [mode, setMode] = useState<'ai' | 'manual'>(wizardData.planningMode || 'ai');
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
-  const selectedStay = STAYS.find((s) => s.id === wizardData.stayId);
-  const count = wizardData.companionType === 'solo' ? 1 : wizardData.companionCount || 4;
+  const stay = STAYS.find((s) => s.id === wizardData.stayId);
 
-  const handleConfirm = async () => {
-    const nextWizard = { ...wizardData, planningMode: mode };
-    setWizardData(nextWizard);
+  const rows = [
+    {
+      icon: MapPin,
+      title: 'Địa điểm muốn ghé',
+      value: wizardData.mustVisitPlaces.length
+        ? `${wizardData.mustVisitPlaces.length} điểm đã chọn`
+        : 'Để AI gợi ý địa điểm',
+      screen: 'WizardPlaces' as const,
+    },
+    {
+      icon: CalendarDays,
+      title: 'Ngày & giờ',
+      value: `${wizardData.startDate} → ${wizardData.endDate} · ${wizardData.departureTime} – ${wizardData.returnTime}`,
+      screen: 'WizardDestination' as const,
+    },
+    {
+      icon: Users,
+      title: 'Đồng hành',
+      value:
+        wizardData.companionType === 'solo'
+          ? 'Một mình'
+          : `Nhóm ${wizardData.companionCount} người`,
+      screen: 'WizardCompanions' as const,
+    },
+    {
+      icon: Wallet,
+      title: 'Ngân sách',
+      value: `${wizardData.budgetAmount.toLocaleString('vi-VN')}đ / người`,
+      screen: 'WizardCompanions' as const,
+    },
+    {
+      icon: BedDouble,
+      title: 'Chỗ ở',
+      value: stay?.name || 'Chưa chọn chỗ ở',
+      screen: 'WizardStay' as const,
+    },
+  ];
 
+  const handleConfirm = () => {
+    setWizardData((prev) => ({ ...prev, planningMode: mode }));
     if (mode === 'ai') {
-      navigation.navigate('AIGenerating');
+      navigation.navigate('TripSubscription');
       return;
     }
 
-    const manualPlan = await tripService.generateTripPlan(nextWizard);
-    setPlan({ ...manualPlan, planningMode: 'manual', stayId: wizardData.stayId });
+    const start = isoDate(wizardData.startDate) || '2026-10-17';
+    const end = isoDate(wizardData.endDate) || '2026-10-19';
+    try {
+      const manual = createManualPlan(
+        wizardData.destination,
+        start,
+        end,
+        wizardData.stayId
+      );
+      setPlan({
+        ...manual,
+        companionType: wizardData.companionType,
+        companionCount: wizardData.companionCount,
+        budgetAmount: wizardData.budgetAmount,
+        placeSelection: [...new Set(wizardData.mustVisitPlaces)],
+        placesChosen: true,
+      });
+    } catch {
+      // Fallback safely to TripOverview with current plan
+    }
     navigation.navigate('TripOverview');
   };
 
@@ -51,121 +113,169 @@ export const WizardSummaryScreen: React.FC<{ navigation: any }> = ({ navigation 
       <WizardHeader
         navigation={navigation}
         step={5}
+        totalSteps={6}
         titleContext={wizardData.destination || 'Việt Nam'}
       />
 
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={styles.body}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.intro}>
-          <Text style={styles.eyebrow}>HOÀN TẤT THIẾT LẬP</Text>
+        <View>
           <Text style={styles.title}>Chọn cách lên lịch</Text>
-          <Text style={styles.subtitle}>
-            Để Bé Sao Lumi tự động sắp xếp lịch trình thông minh hoặc tự xếp theo ý bạn.
-          </Text>
+          <Text style={styles.subtitle}>Thông tin chuyến đi đã sẵn sàng</Text>
         </View>
 
-        {/* Trip Summary Card */}
+        {/* Trip Context Banner */}
         <TouchableOpacity
-          style={styles.summaryCard}
+          style={styles.contextCard}
           onPress={() => navigation.navigate('WizardDestination')}
           activeOpacity={0.85}
         >
           <Image
-            source={resolveImageSource(wizardData.destinationImage || 'bridge')}
-            style={styles.summaryThumb}
+            source={resolveImageSource(wizardData.destinationImage)}
+            style={styles.contextImg}
             resizeMode="cover"
           />
-          <View style={styles.summaryBody}>
-            <Text style={styles.summaryTitle}>
-              {wizardData.destination} · {wizardData.durationText || '3 ngày 2 đêm'}
+          <View style={styles.contextCopy}>
+            <Text style={styles.contextDest}>{wizardData.destination}</Text>
+            <Text style={styles.contextMeta}>
+              {wizardData.durationText} ·{' '}
+              {wizardData.companionType === 'solo'
+                ? 'Solo'
+                : `Nhóm ${wizardData.companionCount} người`}
             </Text>
-            <Text style={styles.summaryMeta}>
-              {wizardData.companionType === 'solo' ? 'Đi một mình' : `Nhóm ${count} người`} ·{' '}
-              {(wizardData.budgetAmount || 2500000).toLocaleString('vi-VN')}đ/người
-            </Text>
-            {selectedStay && (
-              <Text style={styles.summaryStay}>Chỗ ở: {selectedStay.name}</Text>
+          </View>
+          <ChevronRight size={17} color="#0F2C59" />
+        </TouchableOpacity>
+
+        {/* Mode Options */}
+        <View style={styles.options}>
+          <TouchableOpacity
+            style={[
+              styles.optionCard,
+              styles.optionAI,
+              mode === 'ai' && styles.optionAIActive,
+            ]}
+            onPress={() => setMode('ai')}
+            activeOpacity={0.88}
+          >
+            <View style={[styles.optionIconBox, styles.optionIconAI]}>
+              <Sparkles size={23} color="#0F2C59" />
+            </View>
+            <View style={styles.optionCopy}>
+              <Text style={styles.optionTitle}>Để AI xếp lịch</Text>
+              <Text style={styles.optionText}>
+                Sắp xếp các điểm đã chọn theo từng ngày.
+              </Text>
+            </View>
+            <View style={[styles.checkCircle, mode === 'ai' && styles.checkAI]}>
+              {mode === 'ai' && <Check size={13} color={Colors.white} strokeWidth={3} />}
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.optionCard,
+              styles.optionManual,
+              mode === 'manual' && styles.optionManualActive,
+            ]}
+            onPress={() => setMode('manual')}
+            activeOpacity={0.88}
+          >
+            <View style={[styles.optionIconBox, styles.optionIconManual]}>
+              <PencilLine size={23} color="#AF7C24" />
+            </View>
+            <View style={styles.optionCopy}>
+              <Text style={styles.optionTitle}>Tự xếp lịch</Text>
+              <Text style={styles.optionText}>
+                Lịch trống theo ngày, bạn tự thêm giờ và điểm ghé.
+              </Text>
+              <Text style={styles.optionNote}>Không trừ lượt AI</Text>
+            </View>
+            <View style={[styles.checkCircle, mode === 'manual' && styles.checkManual]}>
+              {mode === 'manual' && <Check size={13} color={Colors.white} strokeWidth={3} />}
+            </View>
+          </TouchableOpacity>
+        </View>
+
+        {/* Collapsible Details */}
+        <View style={styles.detailsCard}>
+          <TouchableOpacity
+            style={styles.detailsSummary}
+            onPress={() => setDetailsOpen((v) => !v)}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.detailsTitle}>Xem / sửa thông tin chuyến đi</Text>
+            {detailsOpen ? (
+              <ChevronDown size={16} color="#4A5F7A" />
+            ) : (
+              <ChevronRight size={16} color="#4A5F7A" />
             )}
-          </View>
-          <ChevronRight size={18} color={Colors.secondary} />
-        </TouchableOpacity>
+          </TouchableOpacity>
 
-        {/* 2 Mode Cards */}
-        <TouchableOpacity
-          style={[styles.modeCard, mode === 'ai' && styles.modeCardAiActive]}
-          onPress={() => setMode('ai')}
-          activeOpacity={0.88}
-        >
-          <View style={styles.modeIconAi}>
-            <Sparkles size={20} color={Colors.primary} />
-          </View>
-          <View style={styles.modeBody}>
-            <View style={styles.modeTitleRow}>
-              <Text style={styles.modeTitle}>Để AI xếp lịch</Text>
-              <View style={styles.aiTag}>
-                <Text style={styles.aiTagText}>Tối ưu lộ trình</Text>
-              </View>
+          {detailsOpen && (
+            <View style={styles.detailsList}>
+              {rows.map((row) => {
+                const Icon = row.icon;
+                return (
+                  <TouchableOpacity
+                    key={row.title}
+                    style={styles.detailRow}
+                    onPress={() => navigation.navigate(row.screen)}
+                  >
+                    <Icon size={17} color="#4A5F7A" />
+                    <View style={styles.detailRowCopy}>
+                      <Text style={styles.detailRowTitle}>{row.title}</Text>
+                      <Text style={styles.detailRowValue}>{row.value}</Text>
+                    </View>
+                    <ChevronRight size={14} color="#4A5F7A" />
+                  </TouchableOpacity>
+                );
+              })}
+              {wizardData.mustVisitPlaces.length > 0 && (
+                <Text style={styles.selectedPlacesLine}>
+                  {wizardData.mustVisitPlaces.join(' · ')}
+                </Text>
+              )}
             </View>
-            <Text style={styles.modeSub}>
-              Lumi tự ghép địa điểm đã chọn, quán ăn ngon và giờ giấc di chuyển hợp lý nhất.
-            </Text>
-          </View>
-          <View style={[styles.checkCircle, mode === 'ai' && styles.checkCircleActive]}>
-            {mode === 'ai' && <Check size={14} color={Colors.white} strokeWidth={3} />}
-          </View>
-        </TouchableOpacity>
+          )}
+        </View>
 
+        {/* Travel DNA Button */}
         <TouchableOpacity
-          style={[styles.modeCard, styles.modeCardManual, mode === 'manual' && styles.modeCardManualActive]}
-          onPress={() => setMode('manual')}
-          activeOpacity={0.88}
-        >
-          <View style={styles.modeIconManual}>
-            <Pencil size={18} color={Colors.warning} />
-          </View>
-          <View style={styles.modeBody}>
-            <View style={styles.modeTitleRow}>
-              <Text style={styles.modeTitle}>Tự xếp lịch</Text>
-              <View style={styles.freeTag}>
-                <Text style={styles.freeTagText}>Không trừ lượt AI</Text>
-              </View>
-            </View>
-            <Text style={styles.modeSub}>
-              Tự do thêm, sắp xếp thứ tự các điểm đến theo sở thích riêng của đoàn.
-            </Text>
-          </View>
-          <View style={[styles.checkCircle, mode === 'manual' && styles.checkCircleActive]}>
-            {mode === 'manual' && <Check size={14} color={Colors.white} strokeWidth={3} />}
-          </View>
-        </TouchableOpacity>
-
-        {/* DNA Summary Link */}
-        <TouchableOpacity
-          style={styles.dnaLinkCard}
+          style={styles.dnaRow}
           onPress={() => navigation.navigate('WizardPreferences')}
           activeOpacity={0.85}
         >
-          <View style={styles.dnaTextWrap}>
-            <Text style={styles.dnaTitle}>Xem / sửa thông tin & sở thích chuyến đi</Text>
-            <Text style={styles.dnaSub}>
-              Sở thích từ DNA du lịch: {preferences.interests.join(', ')}
+          <SlidersHorizontal size={18} color="#4A5F7A" />
+          <View style={styles.dnaCopy}>
+            <Text style={styles.dnaTitle}>Sở thích từ DNA du lịch</Text>
+            <Text style={styles.dnaSub} numberOfLines={2}>
+              {wizardData.interests.length
+                ? wizardData.interests.join(' · ')
+                : 'Có thể tùy chỉnh nếu muốn'}
             </Text>
           </View>
-          <ChevronRight size={17} color={Colors.primary} />
+          <ChevronRight size={15} color="#4A5F7A" />
         </TouchableOpacity>
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 14) + 6 }]}>
+        <Text style={styles.footerHint}>
+          {mode === 'manual'
+            ? 'Tự xếp lịch miễn phí, không cần chọn gói.'
+            : 'Bước tiếp theo: chọn gói cho lịch trình AI.'}
+        </Text>
         <TouchableOpacity
           style={styles.nextBtn}
           onPress={handleConfirm}
           activeOpacity={0.88}
         >
           <Text style={styles.nextBtnText}>
-            {mode === 'ai' ? 'Tạo lịch trình với Lumi ›' : 'Mở lịch trình & tự chỉnh ›'}
+            {mode === 'manual' ? 'Bắt đầu tự xếp lịch' : 'Chọn gói và tiếp tục'}
           </Text>
+          <ChevronRight size={17} color={Colors.white} />
         </TouchableOpacity>
       </View>
     </AppBackground>
@@ -173,203 +283,230 @@ export const WizardSummaryScreen: React.FC<{ navigation: any }> = ({ navigation 
 };
 
 const styles = StyleSheet.create({
-  content: {
-    padding: 18,
+  screen: {
+    flex: 1,
+    backgroundColor: '#FBFCFF',
+  },
+  body: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 28,
     gap: 14,
-    paddingBottom: 110,
-  },
-  intro: {
-    gap: 4,
-  },
-  eyebrow: {
-    fontSize: 10.5,
-    fontWeight: '800',
-    color: Colors.secondary,
-    letterSpacing: 0.9,
   },
   title: {
-    fontSize: 23,
+    fontSize: 24,
     fontWeight: '800',
-    color: Colors.primary,
+    color: '#0F2C59',
     letterSpacing: -0.5,
   },
   subtitle: {
     fontSize: 12.5,
-    color: Colors.textSecondary,
-    lineHeight: 18,
+    color: '#4A5F7A',
+    marginTop: 4,
   },
-  summaryCard: {
+  contextCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    backgroundColor: Colors.card,
-    borderRadius: 20,
-    padding: 12,
+    gap: 11,
+    padding: 10,
     borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  summaryThumb: {
-    width: 58,
-    height: 58,
-    borderRadius: 14,
-  },
-  summaryBody: {
-    flex: 1,
-    gap: 2,
-  },
-  summaryTitle: {
-    fontSize: 14.5,
-    fontWeight: '800',
-    color: Colors.primary,
-  },
-  summaryMeta: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-  },
-  summaryStay: {
-    fontSize: 11.5,
-    fontWeight: '700',
-    color: Colors.success,
-  },
-  modeCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: Colors.card,
-    borderRadius: 20,
-    padding: 15,
-    borderWidth: 1.5,
-    borderColor: Colors.border,
-  },
-  modeCardAiActive: {
-    backgroundColor: Colors.primaryLight,
-    borderColor: Colors.primary,
-  },
-  modeCardManual: {
-    backgroundColor: Colors.creamBg,
-    borderColor: Colors.creamBorder,
-  },
-  modeCardManualActive: {
-    borderColor: Colors.primary,
-  },
-  modeIconAi: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
+    borderColor: '#CFDBF1',
     backgroundColor: Colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderRadius: 17,
   },
-  modeIconManual: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
-    backgroundColor: Colors.amberSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+  contextImg: {
+    width: 48,
+    height: 48,
+    borderRadius: 10,
   },
-  modeBody: {
+  contextCopy: {
     flex: 1,
     gap: 3,
   },
-  modeTitleRow: {
+  contextDest: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: '#0F2C59',
+  },
+  contextMeta: {
+    fontSize: 10.5,
+    color: '#4A5F7A',
+  },
+  options: {
+    gap: 11,
+  },
+  optionCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    flexWrap: 'wrap',
-  },
-  modeTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: Colors.primary,
-  },
-  aiTag: {
-    backgroundColor: Colors.primary,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 999,
-  },
-  aiTagText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: Colors.white,
-  },
-  freeTag: {
-    backgroundColor: Colors.amberSoft,
-    borderWidth: 1,
-    borderColor: Colors.amberBorder,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 999,
-  },
-  freeTagText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: Colors.warning,
-  },
-  modeSub: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-    lineHeight: 17,
-  },
-  checkCircle: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    gap: 12,
+    paddingVertical: 17,
+    paddingHorizontal: 14,
+    borderRadius: 20,
     borderWidth: 1.5,
-    borderColor: Colors.border,
-    backgroundColor: Colors.white,
+  },
+  optionAI: {
+    backgroundColor: '#F7F9FF',
+    borderColor: '#D0DCF4',
+  },
+  optionAIActive: {
+    backgroundColor: '#EDF2FF',
+    borderColor: '#0F2C59',
+  },
+  optionManual: {
+    backgroundColor: '#FFFCF4',
+    borderColor: '#E5D4B0',
+  },
+  optionManualActive: {
+    backgroundColor: '#FFF6DF',
+    borderColor: '#C79941',
+  },
+  optionIconBox: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkCircleActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+  optionIconAI: {
+    backgroundColor: '#E4ECFF',
   },
-  dnaLinkCard: {
+  optionIconManual: {
+    backgroundColor: '#FFF0CB',
+  },
+  optionCopy: {
+    flex: 1,
+  },
+  optionTitle: {
+    fontSize: 15.5,
+    fontWeight: '800',
+    color: '#243858',
+    marginBottom: 4,
+  },
+  optionText: {
+    fontSize: 11.5,
+    color: '#4A5F7A',
+    lineHeight: 17,
+  },
+  optionNote: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#79571D',
+    marginTop: 5,
+  },
+  checkCircle: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 1.5,
+    borderColor: '#BAC8DE',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkAI: {
+    backgroundColor: '#0F2C59',
+    borderColor: '#0F2C59',
+  },
+  checkManual: {
+    backgroundColor: '#BD8B30',
+    borderColor: '#BD8B30',
+  },
+  detailsCard: {
+    borderWidth: 1,
+    borderColor: '#D2DEF1',
+    borderRadius: 15,
+    backgroundColor: Colors.white,
+  },
+  detailsSummary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 14,
+  },
+  detailsTitle: {
+    fontSize: 12,
+    color: '#4A5F7A',
+    fontWeight: '600',
+  },
+  detailsList: {
+    paddingHorizontal: 14,
+    paddingBottom: 14,
+  },
+  detailRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: Colors.card,
-    borderRadius: 16,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: Colors.borderSoft,
+    borderTopWidth: 1,
+    borderTopColor: '#EDF2FA',
+    paddingVertical: 12,
   },
-  dnaTextWrap: {
+  detailRowCopy: {
     flex: 1,
-    gap: 2,
+  },
+  detailRowTitle: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#566C8C',
+  },
+  detailRowValue: {
+    fontSize: 11,
+    color: '#4A5F7A',
+    marginTop: 2,
+  },
+  selectedPlacesLine: {
+    fontSize: 10.5,
+    color: '#4A5F7A',
+    marginTop: 6,
+    lineHeight: 16,
+  },
+  dnaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: '#CCD9ED',
+    borderRadius: 15,
+    padding: 13,
+  },
+  dnaCopy: {
+    flex: 1,
   },
   dnaTitle: {
-    fontSize: 13,
+    fontSize: 11.5,
     fontWeight: '700',
-    color: Colors.primary,
+    color: '#4A5F7A',
   },
   dnaSub: {
-    fontSize: 11.5,
-    color: Colors.textSecondary,
+    fontSize: 10.5,
+    color: '#4A5F7A',
+    marginTop: 3,
+    lineHeight: 16,
   },
   footer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: 'rgba(255, 255, 255, 0.96)',
-    paddingHorizontal: 18,
-    paddingTop: 12,
+    backgroundColor: '#FCFDFF',
     borderTopWidth: 1,
-    borderTopColor: Colors.borderSoft,
+    borderTopColor: '#E8EEFB',
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    gap: 8,
+  },
+  footerHint: {
+    fontSize: 11,
+    color: '#4A5F7A',
+    textAlign: 'center',
   },
   nextBtn: {
-    backgroundColor: Colors.primary,
+    height: 48,
     borderRadius: 999,
-    paddingVertical: 15,
+    backgroundColor: '#0F2C59',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 6,
   },
   nextBtnText: {
     color: Colors.white,
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: 14.5,
+    fontWeight: '700',
   },
 });

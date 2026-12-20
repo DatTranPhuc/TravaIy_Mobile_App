@@ -19,19 +19,21 @@ import {
 import { LocalImages } from '../../assets/images';
 import { AppBackground } from '../../components/AppBackground';
 import { TripWorkspaceHeader } from '../../components/TripWorkspaceHeader';
+import { useTravel } from '../../features/travel/TravelContext';
 
 interface Props {
   navigation: any;
 }
 
 export const TripPreparationScreen: React.FC<Props> = ({ navigation }) => {
+  const { plan } = useTravel();
   const [checklist, setChecklist] = useState([
     { id: '1', label: 'CCCD / Hộ chiếu bản gốc', checked: true, category: 'Giấy tờ' },
-    { id: '2', label: 'Vé máy bay khứ hồi (Check-in online trước 24h)', checked: true, category: 'Vé & Đặt chỗ' },
-    { id: '3', label: 'Xác nhận đặt phòng khách sạn ven biển', checked: true, category: 'Vé & Đặt chỗ' },
-    { id: '4', label: 'Tiền mặt lẻ 20k - 50k ăn vặt & tip', checked: false, category: 'Tài chính' },
+    { id: '2', label: 'Vé xe Limousine / tàu cao tốc (Check-in trước 24h)', checked: true, category: 'Vé & Đặt chỗ' },
+    { id: '3', label: 'Xác nhận đặt phòng khách sạn trung tâm', checked: true, category: 'Vé & Đặt chỗ' },
+    { id: '4', label: 'Tiền mặt lẻ 20k - 50k ăn vặt & di chuyển', checked: false, category: 'Tài chính' },
     { id: '5', label: 'Bảo hiểm du lịch nội địa', checked: false, category: 'Bảo hiểm' },
-    { id: '6', label: 'Thuốc say xe / say sóng khi đi cano Cù Lao Chàm', checked: true, category: 'Y tế' },
+    { id: '6', label: 'Kem chống nắng & sạc dự phòng đi bộ cả ngày', checked: true, category: 'Tiện ích' },
   ]);
 
   const toggleCheck = (id: string) => {
@@ -60,10 +62,10 @@ export const TripPreparationScreen: React.FC<Props> = ({ navigation }) => {
               <Text style={styles.countdownBadgeText}>Đếm ngược</Text>
             </View>
             <Text style={styles.countdownTitle}>Còn 3 ngày nữa</Text>
-            <Text style={styles.countdownSub}>Chuyến bay VJ128 cất cánh lúc 06:15 sáng</Text>
+            <Text style={styles.countdownSub}>{plan.destination} · {plan.dates}</Text>
           </View>
           <Image
-            source={LocalImages.lumiWave}
+            source={LocalImages.mascotWaving}
             style={styles.countdownMascot}
             resizeMode="contain"
           />
@@ -108,7 +110,7 @@ export const TripPreparationScreen: React.FC<Props> = ({ navigation }) => {
           <View style={styles.weatherTextWrap}>
             <Text style={styles.weatherTitle}>Dự báo thời tiết khi đến nơi</Text>
             <Text style={styles.weatherDesc}>
-              Đà Nẵng 28°C - 31°C, nắng đẹp vào buổi sáng, chiều mát. Nhớ mang kem chống nắng và mũ rộng vành!
+              {plan.destination} 28°C - 32°C, nắng đẹp vào buổi sáng, chiều mát. Nhớ mang kem chống nắng và sạc dự phòng nhé!
             </Text>
           </View>
         </View>

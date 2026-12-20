@@ -39,11 +39,11 @@ export const ItineraryEditScreen: React.FC<Props> = ({ navigation, route }) => {
   const [activeDay] = useState(initialDay);
 
   const [items, setItems] = useState<EditableItem[]>([
-    { id: '1', name: 'Mì Quảng Bà Mua', time: '08:00', category: 'Ăn uống', locked: false },
-    { id: '2', name: 'Bán đảo Sơn Trà & Chùa Linh Ứng', time: '09:30', category: 'Tham quan', locked: true },
-    { id: '3', name: 'Cơm gà A Hải', time: '12:30', category: 'Ăn uống', locked: false },
-    { id: '4', name: 'Bãi biển Mỹ Khê', time: '15:30', category: 'Nghỉ ngơi', locked: false },
-    { id: '5', name: 'Hải sản Năm Đảnh & Cầu Rồng', time: '19:00', category: 'Ăn uống', locked: false },
+    { id: '1', name: 'Cơm tấm Ba Ghiền', time: '07:30', category: 'Ăn uống', locked: true },
+    { id: '2', name: 'Dinh Độc Lập', time: '09:00', category: 'Tham quan', locked: false },
+    { id: '3', name: 'Bưu điện Trung tâm & Nhà thờ Đức Bà', time: '14:30', category: 'Tham quan', locked: false },
+    { id: '4', name: 'Phố đi bộ Nguyễn Huệ & Bến Bạch Đằng', time: '18:00', category: 'Buổi tối', locked: false },
+    { id: '5', name: 'Landmark 81 Skyview', time: '20:00', category: 'Check-in', locked: false },
   ]);
 
   const [showAddModal, setShowAddModal] = useState(false);

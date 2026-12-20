@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MOCK_DESTINATIONS, MOCK_PLACES } from '../data/mockData';
-import { INITIAL_PLAN, STAYS } from '../features/travel/fixtures';
+import { SAIGON_PLAN, STAYS } from '../features/travel/fixtures';
 import type { ActivePlan, Stay } from '../features/travel/model';
 import { buildWizardPlan } from '../features/travel/wizardPlan';
 import type { Destination, Place, TripWizardData } from '../types/travel';
@@ -17,7 +17,7 @@ export const tripService = {
     }
 
     const saved = await AsyncStorage.getItem(PLAN_STORAGE_KEY);
-    return saved ? (JSON.parse(saved) as ActivePlan) : INITIAL_PLAN;
+    return saved ? (JSON.parse(saved) as ActivePlan) : SAIGON_PLAN;
   },
 
   async saveActiveTrip(plan: ActivePlan): Promise<ActivePlan> {

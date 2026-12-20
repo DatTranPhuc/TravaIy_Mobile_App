@@ -27,42 +27,42 @@ interface PhotoItem {
 const PHOTOS: PhotoItem[] = [
   {
     id: 'p1',
-    src: LocalImages.beach,
-    title: 'Bình minh rực rỡ bên biển Mỹ Khê',
-    location: 'Bãi biển Mỹ Khê, Đà Nẵng',
-    date: '17/10/2026',
+    src: LocalImages.town,
+    title: 'Buổi sáng thanh bình tại Dinh Độc Lập',
+    location: 'Quận 1, TP. Hồ Chí Minh',
+    date: '16/10/2026',
     likes: 24,
   },
   {
     id: 'p2',
     src: LocalImages.bridge,
-    title: 'Săn mây trên Cầu Vàng Bà Nà',
-    location: 'Bà Nà Hills, Đà Nẵng',
-    date: '18/10/2026',
+    title: 'Ngắm thành phố từ Landmark 81 & Bến Bạch Đằng',
+    location: 'Bình Thạnh, TP. Hồ Chí Minh',
+    date: '17/10/2026',
     likes: 42,
   },
   {
     id: 'p3',
-    src: LocalImages.town,
-    title: 'Phố cổ Hội An khi hoàng hôn buông',
-    location: 'Phố cổ Hội An, Quảng Nam',
-    date: '19/10/2026',
+    src: LocalImages.beach,
+    title: 'Hoàng hôn lộng gió bên Bãi Sau Vũng Tàu',
+    location: 'Bãi Sau, Vũng Tàu',
+    date: '18/10/2026',
     likes: 38,
   },
   {
     id: 'p4',
     src: LocalImages.food,
-    title: 'Bữa tiệc hải sản tươi sống Năm Đảnh',
-    location: 'Sơn Trà, Đà Nẵng',
-    date: '17/10/2026',
+    title: 'Bữa trưa Cơm tấm Ba Ghiền trứ danh',
+    location: 'TP. Hồ Chí Minh',
+    date: '16/10/2026',
     likes: 19,
   },
   {
     id: 'p5',
-    src: LocalImages.dalatCabin,
-    title: 'Chiều bình yên nơi đồi thông mộng mơ',
-    location: 'Trại Mát, Đà Lạt',
-    date: '16/10/2026',
+    src: LocalImages.room2,
+    title: 'Chiều cà phê chung cư 42 Nguyễn Huệ',
+    location: 'Nguyễn Huệ, Quận 1',
+    date: '17/10/2026',
     likes: 56,
   },
   {
@@ -135,12 +135,12 @@ export const JournalAlbumScreen: React.FC<{ navigation: any }> = ({ navigation }
           onPress={() => navigation.navigate('CreateRecap')}
           activeOpacity={0.9}
         >
-          <Image source={LocalImages.beach} style={styles.heroCardImg} />
+          <Image source={LocalImages.town} style={styles.heroCardImg} />
           <View style={styles.heroCardOverlay} />
           <View style={styles.heroCardBody}>
             <Text style={styles.heroCardEyebrow}>KHOẢNH KHẮC TIÊU BIỂU · CHẠM ĐỂ TẠO RECAP VIDEO</Text>
-            <Text style={styles.heroCardTitle}>Bình minh bên biển xanh</Text>
-            <Text style={styles.heroCardDate}>17 Tháng 10, 2026 · Đà Nẵng</Text>
+            <Text style={styles.heroCardTitle}>Hoàng hôn bên sông Sài Gòn</Text>
+            <Text style={styles.heroCardDate}>16 Tháng 10, 2026 · TP. Hồ Chí Minh</Text>
           </View>
         </TouchableOpacity>
 

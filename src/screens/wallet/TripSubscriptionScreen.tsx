@@ -1,158 +1,165 @@
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
   ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
   TouchableOpacity,
-  Image,
-  Alert,
+  View,
 } from 'react-native';
-import {
-  ChevronLeft,
-  Check,
-  Sparkles,
-  Crown,
-} from 'lucide-react-native';
-import { LocalImages } from '../../assets/images';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ArrowRight, Check } from 'lucide-react-native';
+import { WizardHeader } from '../../components/WizardHeader';
+import { useTravel } from '../../features/travel/TravelContext';
+import { Colors } from '../../theme/colors';
 
-interface Props {
-  navigation: any;
-}
+type TripAccessTier = 'free' | 'solo' | 'group';
 
-export const TripSubscriptionScreen: React.FC<Props> = ({ navigation }) => {
-  const [selectedTier, setSelectedTier] = useState<'plus' | 'group'>('plus');
+const PLANS: {
+  id: TripAccessTier;
+  name: string;
+  price: string;
+  description: string;
+  features: string[];
+}[] = [
+  {
+    id: 'free',
+    name: 'Miễn phí',
+    price: '0đ',
+    description: 'Bắt đầu lên kế hoạch cho chuyến đi',
+    features: [
+      '3 lượt tạo hoặc tạo lại plan bằng AI / chuyến đi',
+      'Xem, lưu và chỉnh sửa lịch trình thủ công',
+    ],
+  },
+  {
+    id: 'solo',
+    name: 'Solo',
+    price: '39.000đ',
+    description: 'Dành cho chuyến đi cá nhân',
+    features: [
+      '12 lượt lập kế hoạch AI / chuyến trong bản demo',
+      'Vé, giấy tờ và checklist cá nhân',
+    ],
+  },
+  {
+    id: 'group',
+    name: 'Group',
+    price: '79.000đ',
+    description: 'Cả nhóm cùng lên kế hoạch',
+    features: [
+      '30 lượt lập kế hoạch AI / chuyến trong bản demo',
+      'Cộng tác và điều phối chuyến đi',
+    ],
+  },
+];
 
-  const tiers = [
-    {
-      id: 'plus',
-      name: 'TravAIy Plus ✨',
-      tag: 'Phổ biến nhất',
-      price: '49.000đ',
-      period: '/ chuyến đi',
-      sub: 'Dành cho du lịch cá nhân & cặp đôi',
-      features: [
-        'Không giới hạn lượt tạo và tối ưu AI',
-        'Tự động thích ứng khi trời mưa hoặc trễ giờ',
-        'Đề xuất quán ngon & góc check-in địa phương',
-        'Lưu vé & tài liệu du lịch ngoại tuyến không giới hạn',
-      ],
-    },
-    {
-      id: 'group',
-      name: 'TravAIy Nhóm Đi 👥',
-      tag: 'Tiết kiệm nhất',
-      price: '129.000đ',
-      period: '/ chuyến đi (tối đa 10 người)',
-      sub: 'Dành cho nhóm bạn bè & gia đình',
-      features: [
-        'Toàn bộ tính năng của gói Plus',
-        'Radar định vị các thành viên theo thời gian thực',
-        'Tự động cấn trừ & chia tiền nhóm thông minh',
-        'Tạo bình chọn quán ăn & điểm đến không giới hạn',
-        'Khung photobooth nhóm độc quyền',
-      ],
-    },
-  ];
+export const TripSubscriptionScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
+  const insets = useSafeAreaInsets();
+  const { plan, wizardData, accessFor, selectAccess } = useTravel();
+  const companionType = wizardData.companionType || 'group';
+  const currentTier = accessFor(plan.id).tier;
+  const availablePlans = PLANS.filter(
+    (p) => p.id === 'free' || p.id === companionType
+  );
+  const [selected, setSelected] = useState<TripAccessTier>(
+    currentTier === 'free' || currentTier === companionType ? currentTier : 'free'
+  );
+  const used = accessFor(plan.id).used;
 
-  const handleCheckout = () => {
-    Alert.alert('Thành công! 🎉', 'Chúc mừng bạn đã nâng cấp thành công gói TravAIy!', [
-      { text: 'Trải nghiệm ngay', onPress: () => navigation.goBack() },
-    ]);
+  const handleContinue = () => {
+    selectAccess(plan.id, selected);
+    if (wizardData.planningMode === 'manual') {
+      navigation.navigate('TripOverview');
+    } else {
+      navigation.navigate('AIGenerating');
+    }
   };
 
   return (
-    <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backBtn}
-          onPress={() => navigation.goBack()}
-          activeOpacity={0.8}
-        >
-          <ChevronLeft size={22} color="#0F2C59" />
-        </TouchableOpacity>
-
-        <View style={styles.headerTitleWrap}>
-          <Text style={styles.headerTitle}>Gói hội viên TravAIy</Text>
-          <Text style={styles.headerSub}>Mở khóa toàn bộ sức mạnh AI</Text>
-        </View>
-
-        <View style={{ width: 38 }} />
-      </View>
+    <View style={styles.screen}>
+      <StatusBar barStyle="dark-content" />
+      <WizardHeader
+        navigation={navigation}
+        step={6}
+        totalSteps={6}
+        titleContext={wizardData.destination || plan.destination}
+      />
 
       <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={styles.body}
         showsVerticalScrollIndicator={false}
       >
-        {/* Mascot Banner */}
-        <View style={styles.mascotBanner}>
-          <Image source={LocalImages.lumiWave} style={styles.mascotImg} resizeMode="contain" />
-          <View style={styles.mascotText}>
-            <View style={styles.mascotHeadingRow}>
-              <Crown size={15} color="#D97706" />
-              <Text style={styles.mascotHeading}>Du lịch thảnh thơi cùng Lumi</Text>
-            </View>
-            <Text style={styles.mascotBody}>
-              Nâng cấp để Bé Sao Lumi luôn đồng hành, chủ động điều chỉnh lịch trình và chăm sóc nhóm bạn suốt chuyến đi!
-            </Text>
-          </View>
+        <Text style={styles.title}>Chọn gói chuyến đi</Text>
+        <Text style={styles.subtitle}>
+          {wizardData.durationText || `${plan.days} ngày`} ·{' '}
+          {wizardData.planningMode === 'manual' ? 'Tự xếp lịch' : 'AI xếp lịch'}
+        </Text>
+        <Text style={styles.helper}>
+          {wizardData.planningMode === 'manual'
+            ? 'Tự xếp lịch không trừ lượt AI. Có thể bắt đầu với gói Miễn phí.'
+            : `Chọn gói để tạo lịch trình. Đã dùng ${used} lượt AI.`}
+        </Text>
+
+        <View style={styles.list}>
+          {availablePlans.map((tier) => {
+            const isSelected = selected === tier.id;
+            return (
+              <TouchableOpacity
+                key={tier.id}
+                style={[styles.planCard, isSelected && styles.planCardSelected]}
+                onPress={() => setSelected(tier.id)}
+                activeOpacity={0.86}
+              >
+                <View style={styles.planTop}>
+                  <View style={styles.planInfo}>
+                    <Text style={styles.planName}>{tier.name}</Text>
+                    <Text style={styles.planDesc}>{tier.description}</Text>
+                  </View>
+                  <View style={[styles.radioOuter, isSelected && styles.radioOuterActive]}>
+                    {isSelected && <View style={styles.radioInner} />}
+                  </View>
+                </View>
+
+                <Text style={styles.planPrice}>
+                  {tier.price} <Text style={styles.planPeriod}>/ chuyến đi</Text>
+                </Text>
+
+                <View style={styles.featureList}>
+                  {tier.features.map((feature) => (
+                    <View key={feature} style={styles.featureRow}>
+                      <Check size={15} color="#0F2C59" />
+                      <Text style={styles.featureText}>{feature}</Text>
+                    </View>
+                  ))}
+                </View>
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
-        {/* Tier Cards */}
-        {tiers.map((t) => {
-          const isSelected = selectedTier === t.id;
-          return (
-            <TouchableOpacity
-              key={t.id}
-              style={[styles.tierCard, isSelected && styles.tierCardSelected]}
-              onPress={() => setSelectedTier(t.id as any)}
-              activeOpacity={0.85}
-            >
-              {isSelected && (
-                <View style={styles.topRibbon}>
-                  <Text style={styles.topRibbonText}>{t.tag}</Text>
-                </View>
-              )}
-
-              <View style={styles.tierHeader}>
-                <Text style={styles.tierName}>{t.name}</Text>
-                <View style={styles.priceRow}>
-                  <Text style={styles.tierPrice}>{t.price}</Text>
-                  <Text style={styles.tierPeriod}>{t.period}</Text>
-                </View>
-                <Text style={styles.tierSub}>{t.sub}</Text>
-              </View>
-
-              <View style={styles.divider} />
-
-              <View style={styles.featuresList}>
-                {t.features.map((feat, idx) => (
-                  <View key={idx} style={styles.featureRow}>
-                    <View style={styles.checkCircle}>
-                      <Check size={11} color="#10B981" />
-                    </View>
-                    <Text style={styles.featureText}>{feat}</Text>
-                  </View>
-                ))}
-              </View>
-            </TouchableOpacity>
-          );
-        })}
+        <Text style={styles.footnote}>
+          Gói được áp dụng ngay trong bản xem trước, không thu tiền.
+        </Text>
       </ScrollView>
 
-      {/* Footer */}
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 14) + 6 }]}>
+        <Text style={styles.footerMeta}>
+          {selected === 'free'
+            ? `Còn ${Math.max(0, 3 - used)}/3 lượt AI miễn phí cho chuyến đi này`
+            : 'Bạn có thể đổi gói bằng cách quay lại'}
+        </Text>
         <TouchableOpacity
-          style={styles.checkoutBtn}
-          onPress={handleCheckout}
-          activeOpacity={0.85}
+          style={styles.ctaBtn}
+          onPress={handleContinue}
+          activeOpacity={0.88}
         >
-          <Sparkles size={18} color="#FFFFFF" />
-          <Text style={styles.checkoutBtnText}>
-            Nâng cấp gói {selectedTier === 'plus' ? 'Plus (49.000đ)' : 'Nhóm (129.000đ)'}
+          <Text style={styles.ctaText}>
+            {wizardData.planningMode === 'manual'
+              ? 'Mở lịch trình thủ công'
+              : 'Tạo lịch trình AI'}
           </Text>
+          <ArrowRight size={18} color={Colors.white} />
         </TouchableOpacity>
       </View>
     </View>
@@ -160,181 +167,139 @@ export const TripSubscriptionScreen: React.FC<Props> = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
     backgroundColor: '#FCFDFF',
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  body: {
     paddingHorizontal: 20,
     paddingTop: 12,
-    paddingBottom: 12,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F6',
+    paddingBottom: 28,
   },
-  backBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#F8FAFC',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerTitleWrap: {
-    alignItems: 'center',
-  },
-  headerTitle: {
-    fontSize: 16,
+  title: {
+    fontSize: 24,
     fontWeight: '800',
     color: '#0F2C59',
+    letterSpacing: -0.5,
   },
-  headerSub: {
-    fontSize: 11,
-    color: '#64748B',
-    marginTop: 2,
+  subtitle: {
+    fontSize: 12.5,
+    color: '#4A5F7A',
+    marginTop: 4,
   },
-  scroll: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 20,
-    gap: 16,
-    paddingBottom: 40,
-  },
-  mascotBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: '#FFFBEB',
-    borderRadius: 20,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#FDE68A',
-  },
-  mascotImg: {
-    width: 54,
-    height: 54,
-  },
-  mascotText: {
-    flex: 1,
-  },
-  mascotHeadingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    marginBottom: 4,
-  },
-  mascotHeading: {
+  helper: {
     fontSize: 12,
-    fontWeight: '800',
-    color: '#D97706',
+    color: '#64748B',
+    marginTop: 10,
+    marginBottom: 16,
   },
-  mascotBody: {
-    fontSize: 11,
-    color: '#475569',
-    lineHeight: 16,
+  list: {
+    gap: 12,
   },
-  tierCard: {
-    backgroundColor: '#FFFFFF',
+  planCard: {
     borderRadius: 24,
-    padding: 20,
     borderWidth: 2,
     borderColor: '#E2E8F0',
-    position: 'relative',
-    overflow: 'hidden',
+    backgroundColor: Colors.white,
+    padding: 16,
   },
-  tierCardSelected: {
+  planCardSelected: {
     borderColor: '#0F2C59',
-    backgroundColor: '#FAFCFF',
+    backgroundColor: '#F1F4FF',
   },
-  topRibbon: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    backgroundColor: '#0F2C59',
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderBottomLeftRadius: 12,
+  planTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    gap: 12,
   },
-  topRibbonText: {
-    fontSize: 10,
+  planInfo: {
+    flex: 1,
+  },
+  planName: {
+    fontSize: 16,
     fontWeight: '800',
-    color: '#EFF3FF',
+    color: '#0F172A',
   },
-  tierHeader: {
-    gap: 6,
-  },
-  tierName: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#1E293B',
-  },
-  priceRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 4,
-  },
-  tierPrice: {
-    fontSize: 24,
-    fontWeight: '900',
-    color: '#0F2C59',
-  },
-  tierPeriod: {
-    fontSize: 11,
+  planDesc: {
+    fontSize: 12,
     color: '#64748B',
+    marginTop: 3,
   },
-  tierSub: {
-    fontSize: 11,
-    color: '#64748B',
-  },
-  divider: {
-    height: 1,
-    backgroundColor: '#F1F5F9',
-    marginVertical: 14,
-  },
-  featuresList: {
-    gap: 10,
-  },
-  featureRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  checkCircle: {
+  radioOuter: {
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: '#ECFDF5',
+    borderWidth: 2,
+    borderColor: '#94A3B8',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  featureText: {
+  radioOuterActive: {
+    borderColor: '#0F2C59',
+  },
+  radioInner: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#0F2C59',
+  },
+  planPrice: {
+    fontSize: 21,
+    fontWeight: '800',
+    color: '#0F2C59',
+    marginTop: 12,
+  },
+  planPeriod: {
     fontSize: 12,
-    color: '#334155',
+    fontWeight: '400',
+    color: '#64748B',
+  },
+  featureList: {
+    marginTop: 12,
+    gap: 8,
+  },
+  featureRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+  },
+  featureText: {
     flex: 1,
+    fontSize: 12,
     lineHeight: 18,
+    color: '#334155',
+  },
+  footnote: {
+    fontSize: 12,
+    color: '#64748B',
+    marginTop: 16,
   },
   footer: {
-    padding: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.white,
     borderTopWidth: 1,
-    borderTopColor: '#EEF2F6',
+    borderTopColor: '#F1F5F9',
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    gap: 8,
   },
-  checkoutBtn: {
+  footerMeta: {
+    fontSize: 12,
+    color: '#64748B',
+    textAlign: 'center',
+  },
+  ctaBtn: {
+    height: 48,
+    borderRadius: 999,
     backgroundColor: '#0F2C59',
-    borderRadius: 18,
-    paddingVertical: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
-  checkoutBtnText: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#FFFFFF',
+  ctaText: {
+    color: Colors.white,
+    fontSize: 14.5,
+    fontWeight: '700',
   },
 });

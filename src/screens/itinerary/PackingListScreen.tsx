@@ -18,6 +18,7 @@ import {
   Luggage,
   X,
 } from 'lucide-react-native';
+import { useTravel } from '../../features/travel/TravelContext';
 
 interface Props {
   navigation: any;
@@ -31,6 +32,7 @@ interface PackingItem {
 }
 
 export const PackingListScreen: React.FC<Props> = ({ navigation }) => {
+  const { plan } = useTravel();
   const [activeCat, setActiveCat] = useState('all');
   const [items, setItems] = useState<PackingItem[]>([
     { id: '1', name: 'CCCD & Hộ chiếu', category: 'cat-1', isChecked: true },
@@ -106,7 +108,7 @@ export const PackingListScreen: React.FC<Props> = ({ navigation }) => {
 
         <View style={styles.headerTitleWrap}>
           <Text style={styles.headerTitle}>Hành lý mang theo</Text>
-          <Text style={styles.headerSub}>Đà Nẵng · {items.length} món đồ</Text>
+          <Text style={styles.headerSub}>{plan.destination} · {items.length} món đồ</Text>
         </View>
 
         <TouchableOpacity

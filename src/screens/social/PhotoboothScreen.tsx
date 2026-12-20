@@ -103,7 +103,7 @@ export const PhotoboothScreen: React.FC<Props> = ({ navigation }) => {
           {/* Polaroid Bottom Caption */}
           <View style={styles.polaroidCaption}>
             <View style={styles.captionTop}>
-              <Text style={styles.captionLocation}>Bãi biển Mỹ Khê · Đà Nẵng</Text>
+              <Text style={styles.captionLocation}>Nguyễn Huệ · TP. Hồ Chí Minh</Text>
               <Text style={styles.captionDate}>16/10/2026</Text>
             </View>
             <View style={styles.brandStamp}>

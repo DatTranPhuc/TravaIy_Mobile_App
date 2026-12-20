@@ -98,7 +98,7 @@ export const AddTravelDocumentScreen: React.FC<{ navigation: any }> = ({ navigat
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Tiêu đề giấy tờ</Text>
           <TextInput
-            placeholder="Ví dụ: Vé máy bay Sài Gòn - Đà Nẵng..."
+            placeholder="Ví dụ: Vé tàu Saigon Waterbus / Vé xe Vũng Tàu..."
             placeholderTextColor={Colors.textSecondary}
             value={title}
             onChangeText={setTitle}
@@ -108,9 +108,9 @@ export const AddTravelDocumentScreen: React.FC<{ navigation: any }> = ({ navigat
 
         {/* Provider */}
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Đơn vị cung cấp / Khách sạn / Hãng bay</Text>
+          <Text style={styles.label}>Đơn vị cung cấp / Khách sạn / Hãng xe</Text>
           <TextInput
-            placeholder="Ví dụ: Vietjet Air, Khách sạn Mây Biển..."
+            placeholder="Ví dụ: Saigon Riverfront Boutique, Hoa Mai..."
             placeholderTextColor={Colors.textSecondary}
             value={provider}
             onChangeText={setProvider}

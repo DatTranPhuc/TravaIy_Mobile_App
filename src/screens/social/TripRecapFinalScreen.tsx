@@ -28,21 +28,21 @@ export const TripRecapFinalScreen: React.FC<Props> = ({ navigation }) => {
 
   const slides = [
     {
-      image: LocalImages.beach,
-      title: 'Hành trình Đà Nẵng 3N2Đ',
-      subtitle: 'Khởi đầu với biển xanh Mỹ Khê và nắng ấm',
+      image: LocalImages.town,
+      title: 'Hành trình TP. Hồ Chí Minh 3N2Đ',
+      subtitle: 'Khởi đầu từ Dinh Độc Lập và Phố đi bộ Nguyễn Huệ',
       tag: 'Ngày 1 · 16/10',
     },
     {
       image: LocalImages.bridge,
-      title: 'Chạm tay vào mây ngàn',
-      subtitle: 'Khoảnh khắc diệu kỳ trên Cầu Vàng Bà Nà Hills',
+      title: 'Thành phố rực rỡ ánh đèn',
+      subtitle: 'Ngắm toàn cảnh sông Sài Gòn từ Landmark 81 & Waterbus',
       tag: 'Ngày 2 · 17/10',
     },
     {
-      image: LocalImages.town,
-      title: 'Đêm hoa đăng sông Hoài',
-      subtitle: 'Phố cổ Hội An lung linh và bình yên',
+      image: LocalImages.beach,
+      title: 'Nắng gió Vũng Tàu cuối tuần',
+      subtitle: 'Hoàng hôn dịu dàng bên Bãi Sau và Ngọn Hải Đăng',
       tag: 'Ngày 3 · 18/10',
     },
   ];

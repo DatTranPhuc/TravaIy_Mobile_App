@@ -283,7 +283,7 @@ export const TripOverviewScreen: React.FC<TripOverviewScreenProps> = ({ navigati
         {/* Bé Sao Lumi Tip Box */}
         <View style={styles.mascotOverviewTip}>
           <Image
-            source={LocalImages.mascotCool}
+            source={LocalImages.mascotLocalGuide}
             style={styles.mascotOverviewImg}
             resizeMode="contain"
           />
@@ -293,6 +293,28 @@ export const TripOverviewScreen: React.FC<TripOverviewScreenProps> = ({ navigati
               Chuyển qua tab Lịch trình để thử AI Thích ứng (đổi lịch khi mưa hoặc trễ giờ) hoặc qua tab Nhóm để chia tiền nhé!
             </Text>
           </View>
+        </View>
+
+        <View style={styles.secondaryLinksCard}>
+          <TouchableOpacity
+            style={styles.secondaryLinkRow}
+            onPress={() => navigation.navigate('JournalAlbum')}
+            activeOpacity={0.8}
+          >
+            <Camera size={16} color="#405271" />
+            <Text style={styles.secondaryLinkText}>Album chuyến đi</Text>
+            <ChevronRight size={15} color="#4A5F7A" />
+          </TouchableOpacity>
+          <View style={styles.secondaryDivider} />
+          <TouchableOpacity
+            style={styles.secondaryLinkRow}
+            onPress={() => navigation.navigate('TravelWallet')}
+            activeOpacity={0.8}
+          >
+            <CreditCard size={16} color="#405271" />
+            <Text style={styles.secondaryLinkText}>Ví giấy tờ · Mô phỏng</Text>
+            <ChevronRight size={15} color="#4A5F7A" />
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </AppBackground>
@@ -678,5 +700,28 @@ const styles = StyleSheet.create({
     color: '#475569',
     lineHeight: 17,
     marginTop: 2,
+  },
+  secondaryLinksCard: {
+    borderWidth: 1,
+    borderColor: '#D4DEF0',
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    backgroundColor: Colors.white,
+  },
+  secondaryLinkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 14,
+  },
+  secondaryLinkText: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#405271',
+  },
+  secondaryDivider: {
+    height: 1,
+    backgroundColor: '#EDF1FA',
   },
 });

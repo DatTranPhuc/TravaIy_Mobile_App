@@ -23,22 +23,30 @@ import {
   Sparkles,
 } from 'lucide-react-native';
 import { LocalImages } from '../../assets/images';
+import { useTravel } from '../../features/travel/TravelContext';
 
 interface Props {
   navigation: any;
 }
 
 export const TodayScheduleScreen: React.FC<Props> = ({ navigation }) => {
+  const { plan } = useTravel();
   const [isCheckedIn, setIsCheckedIn] = useState(false);
   const [showDelayBanner, setShowDelayBanner] = useState(true);
   const [showDelayModal, setShowDelayModal] = useState(false);
   const [showWeatherModal, setShowWeatherModal] = useState(false);
   const [showFullSchedule, setShowFullSchedule] = useState(false);
 
+  const firstDay = plan.daysSchedule[0];
+  const currentStop = firstDay?.items[1] || firstDay?.items[0];
+  const stopName = currentStop?.placeName || 'Dinh Độc Lập';
+  const nextStop1 = firstDay?.items[2];
+  const nextStop2 = firstDay?.items[3];
+
   const handleCheckIn = () => {
     setIsCheckedIn(true);
     setShowDelayBanner(false);
-    Alert.alert('Thành công', 'Đã đánh dấu đã đến Bán đảo Sơn Trà!');
+    Alert.alert('Thành công', `Đã đánh dấu đã đến ${stopName}!`);
   };
 
   return (
@@ -55,10 +63,10 @@ export const TodayScheduleScreen: React.FC<Props> = ({ navigation }) => {
           </View>
           <View>
             <View style={styles.locRow}>
-              <Text style={styles.locCity}>Đà Nẵng</Text>
+              <Text style={styles.locCity}>{plan.destination}</Text>
               <Text style={styles.locArrow}>▾</Text>
             </View>
-            <Text style={styles.locSub}>Lịch trình hôm nay · Ngày 2</Text>
+            <Text style={styles.locSub}>Lịch trình hôm nay · Ngày {firstDay?.dayNumber || 1}</Text>
           </View>
         </TouchableOpacity>
 
@@ -107,7 +115,7 @@ export const TodayScheduleScreen: React.FC<Props> = ({ navigation }) => {
                   </View>
                   <Text style={styles.delayTimeText}>Lịch 09:30 • Hiện tại 10:30</Text>
                 </View>
-                <Text style={styles.delayHeadline}>Bạn vẫn muốn đến Sơn Trà chứ?</Text>
+                <Text style={styles.delayHeadline}>Bạn vẫn muốn đến {stopName} chứ?</Text>
               </View>
             </View>
 
@@ -133,7 +141,7 @@ export const TodayScheduleScreen: React.FC<Props> = ({ navigation }) => {
         {/* Hero Current Stop Card */}
         <View style={styles.heroStopCard}>
           <Image
-            source={LocalImages.bridge}
+            source={LocalImages.town}
             style={styles.heroStopImg}
             resizeMode="cover"
           />
@@ -151,8 +159,8 @@ export const TodayScheduleScreen: React.FC<Props> = ({ navigation }) => {
           </View>
 
           <View style={styles.heroStopInfo}>
-            <Text style={styles.heroStopTitle}>Bán đảo Sơn Trà & Chùa Linh Ứng</Text>
-            <Text style={styles.heroStopDistance}>Khoảng 8 km · 20 phút di chuyển</Text>
+            <Text style={styles.heroStopTitle}>{stopName}</Text>
+            <Text style={styles.heroStopDistance}>{currentStop?.address || 'Trung tâm · Khoảng 1.5 km'}</Text>
 
             <View style={styles.heroStopBtns}>
               <TouchableOpacity
@@ -181,7 +189,7 @@ export const TodayScheduleScreen: React.FC<Props> = ({ navigation }) => {
         {/* Mascot Tip Banner */}
         <View style={styles.mascotTip}>
           <Image
-            source={LocalImages.lumiWave}
+            source={LocalImages.mascotLocalGuide}
             style={styles.mascotImg}
             resizeMode="contain"
           />
@@ -191,7 +199,7 @@ export const TodayScheduleScreen: React.FC<Props> = ({ navigation }) => {
               <Text style={styles.mascotTitle}>Gợi ý từ Bé Sao Lumi</Text>
             </View>
             <Text style={styles.mascotBody}>
-              Nắng buổi trưa ở Sơn Trà khá gắt. Nếu cảm thấy mệt, bạn có thể dời sang bãi biển Mỹ Khê nghỉ ngơi trước nhé!
+              Buổi chiều có thể ghé cà phê Chung cư 42 Nguyễn Huệ nghỉ mát trước khi dạo Bến Bạch Đằng nhé!
             </Text>
           </View>
         </View>
@@ -225,8 +233,8 @@ export const TodayScheduleScreen: React.FC<Props> = ({ navigation }) => {
                 <Text style={styles.catBadgeText}>Nghỉ ngơi</Text>
               </View>
             </View>
-            <Text style={styles.stopName}>Bãi biển Mỹ Khê</Text>
-            <Text style={styles.stopSub}>Tắm biển, dạo bờ cát & ngắm hoàng hôn</Text>
+            <Text style={styles.stopName}>{nextStop1?.placeName || 'Bưu điện Trung tâm & Nhà thờ Đức Bà'}</Text>
+            <Text style={styles.stopSub}>{nextStop1?.note || 'Check-in góc phố cổ kính phong cách Pháp'}</Text>
           </View>
           <ChevronRight size={18} color="#CBD5E1" />
         </TouchableOpacity>
@@ -249,8 +257,8 @@ export const TodayScheduleScreen: React.FC<Props> = ({ navigation }) => {
                 <Text style={[styles.catBadgeText, { color: '#B45309' }]}>Cả nhóm</Text>
               </View>
             </View>
-            <Text style={styles.stopName}>Ăn tối cùng nhóm</Text>
-            <Text style={styles.stopSub}>Hải sản Năm Đảnh & ngắm Cầu Rồng phun lửa</Text>
+            <Text style={styles.stopName}>{nextStop2?.placeName || 'Phố đi bộ Nguyễn Huệ & Bến Bạch Đằng'}</Text>
+            <Text style={styles.stopSub}>{nextStop2?.note || 'Dạo mát buổi tối, ngắm du thuyền sông Sài Gòn'}</Text>
           </View>
           <ChevronRight size={18} color="#CBD5E1" />
         </TouchableOpacity>
@@ -262,7 +270,7 @@ export const TodayScheduleScreen: React.FC<Props> = ({ navigation }) => {
           activeOpacity={0.8}
         >
           <Text style={styles.toggleScheduleText}>
-            {showFullSchedule ? 'Thu gọn lịch trình' : 'Xem toàn bộ lịch trình ngày 2 (5 điểm)'}
+            {showFullSchedule ? 'Thu gọn lịch trình' : `Xem toàn bộ lịch trình ngày ${firstDay?.dayNumber || 1} (${firstDay?.items.length || 4} điểm)`}
           </Text>
           <Text style={styles.toggleScheduleArrow}>{showFullSchedule ? '▴' : '▾'}</Text>
         </TouchableOpacity>
@@ -272,36 +280,36 @@ export const TodayScheduleScreen: React.FC<Props> = ({ navigation }) => {
             <View style={styles.timelineItem}>
               <View style={styles.timelineDotDone} />
               <View style={styles.timelineBody}>
-                <Text style={styles.timelineTime}>08:00 · Đã qua</Text>
-                <Text style={styles.timelineTitle}>Ăn sáng mì Quảng Bà Mua</Text>
+                <Text style={styles.timelineTime}>07:30 · Đã qua</Text>
+                <Text style={styles.timelineTitle}>Ăn sáng - Cơm tấm Ba Ghiền</Text>
               </View>
             </View>
             <View style={styles.timelineItem}>
               <View style={styles.timelineDotActive} />
               <View style={styles.timelineBody}>
-                <Text style={styles.timelineTime}>09:30 · Đang diễn ra</Text>
-                <Text style={styles.timelineTitle}>Bán đảo Sơn Trà & Chùa Linh Ứng</Text>
+                <Text style={styles.timelineTime}>09:00 · Đang diễn ra</Text>
+                <Text style={styles.timelineTitle}>{stopName}</Text>
               </View>
             </View>
             <View style={styles.timelineItem}>
               <View style={styles.timelineDot} />
               <View style={styles.timelineBody}>
-                <Text style={styles.timelineTime}>12:30</Text>
-                <Text style={styles.timelineTitle}>Ăn trưa cơm gà A Hải</Text>
+                <Text style={styles.timelineTime}>14:30</Text>
+                <Text style={styles.timelineTitle}>{nextStop1?.placeName || 'Bưu điện Trung tâm & Nhà thờ Đức Bà'}</Text>
               </View>
             </View>
             <View style={styles.timelineItem}>
               <View style={styles.timelineDot} />
               <View style={styles.timelineBody}>
-                <Text style={styles.timelineTime}>15:00</Text>
-                <Text style={styles.timelineTitle}>Bãi biển Mỹ Khê</Text>
+                <Text style={styles.timelineTime}>18:00</Text>
+                <Text style={styles.timelineTitle}>{nextStop2?.placeName || 'Phố đi bộ Nguyễn Huệ'}</Text>
               </View>
             </View>
             <View style={styles.timelineItem}>
               <View style={styles.timelineDot} />
               <View style={styles.timelineBody}>
-                <Text style={styles.timelineTime}>19:00</Text>
-                <Text style={styles.timelineTitle}>Hải sản Năm Đảnh & Cầu Rồng</Text>
+                <Text style={styles.timelineTime}>19:30</Text>
+                <Text style={styles.timelineTitle}>Ăn tối & Du thuyền sông Sài Gòn</Text>
               </View>
             </View>
           </View>
@@ -358,7 +366,7 @@ export const TodayScheduleScreen: React.FC<Props> = ({ navigation }) => {
               }}
             >
               <Text style={styles.optionTitle}>1. Lùi lịch trình thêm 60 phút</Text>
-              <Text style={styles.optionSub}>Giữ nguyên Sơn Trà, dời điểm tiếp theo sang 16:00</Text>
+              <Text style={styles.optionSub}>Giữ nguyên {stopName}, dời điểm tiếp theo sang khung giờ sau</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -366,11 +374,11 @@ export const TodayScheduleScreen: React.FC<Props> = ({ navigation }) => {
               onPress={() => {
                 setShowDelayModal(false);
                 setShowDelayBanner(false);
-                Alert.alert('Đã bỏ qua', 'Đã bỏ qua Sơn Trà, chuyển thẳng đến Bãi biển Mỹ Khê!');
+                Alert.alert('Đã bỏ qua', `Đã bỏ qua ${stopName}, chuyển thẳng đến điểm tiếp theo!`);
               }}
             >
               <Text style={styles.optionTitle}>2. Bỏ qua điểm này</Text>
-              <Text style={styles.optionSub}>Đi thẳng đến Bãi biển Mỹ Khê nghỉ ngơi</Text>
+              <Text style={styles.optionSub}>Đi thẳng đến {nextStop1?.placeName || 'điểm tiếp theo'}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -397,7 +405,7 @@ export const TodayScheduleScreen: React.FC<Props> = ({ navigation }) => {
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Dự báo thời tiết Đà Nẵng</Text>
+              <Text style={styles.modalTitle}>Dự báo thời tiết {plan.destination}</Text>
               <TouchableOpacity onPress={() => setShowWeatherModal(false)}>
                 <X size={20} color="#64748B" />
               </TouchableOpacity>

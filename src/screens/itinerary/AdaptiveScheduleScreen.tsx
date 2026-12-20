@@ -127,16 +127,16 @@ export const AdaptiveScheduleScreen: React.FC<Props> = ({ navigation }) => {
                 </View>
               </View>
 
-              <Text style={styles.optionName}>Đổi Bà Nà sang sáng mai, chiều nay đi Hội An</Text>
+              <Text style={styles.optionName}>Dời Landmark 81 Skyview sang sáng mai, chiều nay dạo phố</Text>
               <Text style={styles.optionDesc}>
-                Buổi sáng mai trời nắng đẹp, thích hợp chụp ảnh Cầu Vàng. Chiều nay đi Hội An mát mẻ và kịp xem phố đèn lồng lung linh.
+                Buổi sáng mai trời trong xanh, thích hợp ngắm toàn cảnh Sài Gòn từ trên cao. Chiều nay ghé Chợ Bến Thành & cà phê trong nhà.
               </Text>
 
               <View style={styles.planChangeBox}>
                 <View style={styles.changeRow}>
-                  <Text style={styles.changeOld}>Chiều nay: Bà Nà Hills (Mưa 🌧️)</Text>
+                  <Text style={styles.changeOld}>Chiều nay: Ngoài trời (Mưa 🌧️)</Text>
                   <ArrowRight size={14} color="#0F2C59" />
-                  <Text style={styles.changeNew}>Phố cổ Hội An (Mát mẻ ☁️)</Text>
+                  <Text style={styles.changeNew}>Cà phê Chung cư 42 (Trong nhà ☕)</Text>
                 </View>
               </View>
             </TouchableOpacity>
@@ -159,9 +159,9 @@ export const AdaptiveScheduleScreen: React.FC<Props> = ({ navigation }) => {
                 </View>
               </View>
 
-              <Text style={styles.optionName}>Chuyển sang hoạt động trong nhà tại Đà Nẵng</Text>
+              <Text style={styles.optionName}>Chuyển sang hoạt động trong nhà tại Quận 1</Text>
               <Text style={styles.optionDesc}>
-                Ghé Bảo tàng Điêu khắc Chăm & thưởng thức cà phê ngắm mưa sông Hàn.
+                Ghé Bảo tàng Chứng tích Chiến tranh & thưởng thức cà phê ngắm mưa Phố đi bộ Nguyễn Huệ.
               </Text>
             </TouchableOpacity>
           </View>
@@ -188,9 +188,9 @@ export const AdaptiveScheduleScreen: React.FC<Props> = ({ navigation }) => {
                 </View>
               </View>
 
-              <Text style={styles.optionName}>Bỏ qua điểm Sơn Trà, đến thẳng Bãi biển Mỹ Khê</Text>
+              <Text style={styles.optionName}>Bỏ qua điểm Bưu điện, đến thẳng Bến Bạch Đằng</Text>
               <Text style={styles.optionDesc}>
-                Tiết kiệm 8 km di chuyển. Bạn sẽ có trọn vẹn 3 giờ tắm biển thư thả và vẫn kịp giờ ăn tối 19h với nhóm.
+                Tiết kiệm thời gian di chuyển. Bạn sẽ có trọn vẹn buổi chiều ngắm hoàng hôn trên sông và vẫn kịp ăn tối với nhóm.
               </Text>
             </TouchableOpacity>
 

@@ -1,289 +1,341 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
+  Image,
   ScrollView,
-  TouchableOpacity,
-  SafeAreaView,
   StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import { Colors } from '../../theme/colors';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ArrowLeft, ArrowRight, BedDouble, Check, ChevronRight } from 'lucide-react-native';
+import { AppBackground } from '../../components/AppBackground';
+import { STAYS } from '../../features/travel/fixtures';
+import { money } from '../../features/travel/format';
 import { useTravel } from '../../features/travel/TravelContext';
-import {
-  ArrowLeft,
-  Sparkles,
-  Utensils,
-  Camera,
-  Trees,
-  Landmark,
-  Compass,
-  ShoppingBag,
-  Check,
-} from 'lucide-react-native';
+import { rankStays } from '../../features/travel/wizardPlan';
+import { Colors } from '../../theme/colors';
+import { resolveImageSource } from '../../theme/imageHelper';
 
-const PREFERENCE_OPTIONS = [
-  { id: 'food', label: 'Ẩm thực & Cà phê', icon: Utensils, desc: 'Thưởng thức món ngon đặc sản' },
-  { id: 'photo', label: 'Chụp ảnh & Check-in', icon: Camera, desc: 'Góc sống ảo và ngắm hoàng hôn' },
-  { id: 'nature', label: 'Thiên nhiên & Thư giãn', icon: Trees, desc: 'Bãi biển, đồi thông, không khí mát' },
-  { id: 'culture', label: 'Văn hóa & Di sản', icon: Landmark, desc: 'Phố cổ, di tích lịch sử, chùa chiền' },
-  { id: 'adventure', label: 'Khám phá & Trải nghiệm', icon: Compass, desc: 'Đi bộ, săn mây, khám phá mới lạ' },
-  { id: 'shopping', label: 'Chợ đêm & Mua sắm', icon: ShoppingBag, desc: 'Quà đặc sản, phố đi bộ sầm uất' },
-];
+const INTERESTS = ['Ẩm thực', 'Văn hóa', 'Thiên nhiên', 'Chụp ảnh', 'Thư giãn'];
 
-interface WizardPreferencesScreenProps {
-  navigation: any;
-}
-
-export const WizardPreferencesScreen: React.FC<WizardPreferencesScreenProps> = ({
-  navigation,
-}) => {
+export const WizardPreferencesScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
+  const insets = useSafeAreaInsets();
   const { wizardData, setWizardData } = useTravel();
-  const [selectedInterests, setSelectedInterests] = useState<string[]>(
-    wizardData.interests || ['Ẩm thực & Cà phê', 'Chụp ảnh & Check-in', 'Thiên nhiên & Thư giãn']
-  );
+  const stays = rankStays(STAYS, wizardData);
 
-  const toggleInterest = (label: string) => {
-    setSelectedInterests((prev) =>
-      prev.includes(label) ? prev.filter((i) => i !== label) : [...prev, label]
-    );
-  };
-
-  const handleCreateTrip = () => {
-    setWizardData((prev) => ({
-      ...prev,
-      interests: selectedInterests,
-    }));
-    navigation.navigate('AIGenerating');
+  const toggleInterest = (value: string) => {
+    setWizardData((prev) => {
+      if (prev.interests.includes(value)) {
+        return { ...prev, interests: prev.interests.filter((i) => i !== value) };
+      }
+      if (prev.interests.length >= 3) {
+        return { ...prev, interests: [...prev.interests.slice(1), value] };
+      }
+      return { ...prev, interests: [...prev.interests, value] };
+    });
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <AppBackground>
       <StatusBar barStyle="dark-content" />
 
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <ArrowLeft size={22} color={Colors.text} />
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 10) + 6 }]}>
+        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
+          <ArrowLeft size={20} color="#0F2C59" />
         </TouchableOpacity>
-        <View style={styles.stepIndicator}>
-          <Text style={styles.stepText}>Bước 5 / 5</Text>
-          <View style={styles.progressBar}>
-            <View style={[styles.progressFill, { width: '100%' }]} />
-          </View>
+        <View style={styles.headerCopy}>
+          <Text style={styles.headerTitle}>Tinh chỉnh chuyến đi</Text>
+          <Text style={styles.headerSub}>Bạn đã có lịch. Chọn thêm nếu muốn.</Text>
         </View>
-        <View style={{ width: 40 }} />
+        <View style={styles.headerSpacer} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.titleSection}>
-          <Text style={styles.title}>Sở thích của bạn</Text>
-          <Text style={styles.subtitle}>
-            Chọn những trải nghiệm bạn muốn ưu tiên trong chuyến đi này.
+      <ScrollView
+        contentContainerStyle={styles.body}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Sở thích chuyến đi</Text>
+          <Text style={styles.help}>
+            Chọn tối đa 3 sở thích. Bấm lại để bỏ chọn hoặc đổi sang sở thích mới.
           </Text>
+          <View style={styles.chipRow}>
+            {INTERESTS.map((val) => {
+              const active = wizardData.interests.includes(val);
+              return (
+                <TouchableOpacity
+                  key={val}
+                  style={[styles.chip, active && styles.chipActive]}
+                  onPress={() => toggleInterest(val)}
+                >
+                  <Text style={[styles.chipText, active && styles.chipTextActive]}>{val}</Text>
+                  {active && <Check size={13} color={Colors.white} />}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
         </View>
 
-        <View style={styles.list}>
-          {PREFERENCE_OPTIONS.map((item) => {
-            const isSelected = selectedInterests.includes(item.label);
-            const Icon = item.icon;
+        <View style={styles.section}>
+          <View style={styles.headingWithIcon}>
+            <BedDouble size={18} color="#E59A28" />
+            <Text style={styles.sectionTitle}>Chỗ ở · Không bắt buộc</Text>
+          </View>
+          <Text style={styles.help}>
+            Chọn để gợi ý thứ tự điểm đến quanh chỗ ở. Giá mẫu, chưa kiểm tra phòng trống.
+          </Text>
+
+          <TouchableOpacity
+            style={[styles.noStayBtn, !wizardData.stayId && styles.stayActive]}
+            onPress={() =>
+              setWizardData((prev) => ({
+                ...prev,
+                stayId: undefined,
+                checkIn: undefined,
+                checkOut: undefined,
+              }))
+            }
+          >
+            <Text style={styles.noStayText}>Để sau</Text>
+            {!wizardData.stayId && <Check size={15} color="#0F2C59" />}
+          </TouchableOpacity>
+
+          {stays.map(({ stay }) => {
+            const active = wizardData.stayId === stay.id;
             return (
               <TouchableOpacity
-                key={item.id}
-                style={[styles.card, isSelected && styles.selectedCard]}
-                onPress={() => toggleInterest(item.label)}
-                activeOpacity={0.8}
+                key={stay.id}
+                style={[styles.stayRow, active && styles.stayActive]}
+                onPress={() =>
+                  setWizardData((prev) => ({
+                    ...prev,
+                    stayId: stay.id,
+                    stayDatesMode: 'trip',
+                    checkIn: prev.startDate,
+                    checkOut: prev.endDate,
+                  }))
+                }
               >
-                <View
-                  style={[styles.iconCircle, isSelected && styles.selectedIconCircle]}
-                >
-                  <Icon size={20} color={isSelected ? Colors.white : Colors.primary} />
+                <Image
+                  source={resolveImageSource(stay.image)}
+                  style={styles.stayThumb}
+                />
+                <View style={styles.stayCopy}>
+                  <Text style={styles.stayName}>{stay.name}</Text>
+                  <Text style={styles.stayPrice}>{money(stay.price)}/phòng/đêm</Text>
                 </View>
-
-                <View style={styles.cardInfo}>
-                  <Text style={[styles.cardTitle, isSelected && styles.selectedCardTitle]}>
-                    {item.label}
-                  </Text>
-                  <Text style={styles.cardDesc}>{item.desc}</Text>
-                </View>
-
-                <View
-                  style={[styles.checkCircle, isSelected && styles.selectedCheckCircle]}
-                >
-                  {isSelected && <Check size={14} color={Colors.white} strokeWidth={3} />}
-                </View>
+                {active && <Check size={17} color="#0F2C59" />}
               </TouchableOpacity>
             );
           })}
         </View>
+
+        <TouchableOpacity
+          style={styles.packageRow}
+          onPress={() => navigation.navigate('TripSubscription')}
+        >
+          <View style={styles.packageCopy}>
+            <Text style={styles.packageTitle}>Gói chuyến đi</Text>
+            <Text style={styles.packageSub}>Xem lượt tạo lịch và các gói tuỳ chọn</Text>
+          </View>
+          <ChevronRight size={18} color="#0F2C59" />
+        </TouchableOpacity>
       </ScrollView>
 
-      {/* Bottom Bar */}
-      <View style={styles.bottomBar}>
-        <TouchableOpacity
-          style={[styles.generateButton, selectedInterests.length === 0 && styles.disabledButton]}
-          disabled={selectedInterests.length === 0}
-          onPress={handleCreateTrip}
-          activeOpacity={0.85}
-        >
-          <Sparkles size={20} color={Colors.white} />
-          <Text style={styles.generateButtonText}>Tạo lịch trình cùng AI</Text>
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 14) + 6 }]}>
+        <TouchableOpacity style={styles.ctaBtn} onPress={() => navigation.goBack()}>
+          <Text style={styles.ctaText}>Xem lịch đã tinh chỉnh</Text>
+          <ArrowRight size={18} color={Colors.white} />
         </TouchableOpacity>
       </View>
-    </SafeAreaView>
+    </AppBackground>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: '#F4F8FD',
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    backgroundColor: Colors.card,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingBottom: 14,
+    backgroundColor: 'rgba(255,255,255,0.92)',
   },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  backBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepIndicator: {
-    alignItems: 'center',
-    width: 140,
-  },
-  stepText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: Colors.primary,
-    marginBottom: 4,
-  },
-  progressBar: {
-    width: '100%',
-    height: 4,
-    backgroundColor: Colors.primaryLight,
-    borderRadius: 2,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: Colors.primary,
-    borderRadius: 2,
-  },
-  content: {
-    padding: 20,
-    paddingBottom: 100,
-  },
-  titleSection: {
-    marginBottom: 20,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: Colors.text,
-    marginBottom: 4,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: Colors.textSecondary,
-  },
-  list: {
-    gap: 12,
-  },
-  card: {
-    backgroundColor: Colors.card,
-    borderRadius: 16,
-    padding: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: Colors.border,
-    gap: 14,
-  },
-  selectedCard: {
-    borderColor: Colors.primary,
-    backgroundColor: Colors.primaryLight,
-  },
-  iconCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: Colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  selectedIconCircle: {
-    backgroundColor: Colors.primary,
-  },
-  cardInfo: {
+  headerCopy: {
     flex: 1,
   },
-  cardTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: Colors.text,
-    marginBottom: 2,
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#0F2C59',
   },
-  selectedCardTitle: {
-    color: Colors.primary,
+  headerSub: {
+    fontSize: 11,
+    color: '#454652',
+    marginTop: 2,
   },
-  cardDesc: {
-    fontSize: 12,
-    color: Colors.textSecondary,
+  headerSpacer: {
+    width: 36,
   },
-  checkCircle: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 1.5,
-    borderColor: Colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  selectedCheckCircle: {
-    borderColor: Colors.primary,
-    backgroundColor: Colors.primary,
-  },
-  bottomBar: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: Colors.card,
+  body: {
     paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    paddingTop: 14,
+    paddingBottom: 28,
+    gap: 18,
   },
-  generateButton: {
-    backgroundColor: Colors.primary,
+  section: {
+    backgroundColor: Colors.white,
+    borderRadius: 20,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#E8EEFB',
+  },
+  headingWithIcon: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+  },
+  sectionTitle: {
+    fontSize: 15.5,
+    fontWeight: '700',
+    color: '#0F2C59',
+    marginBottom: 8,
+  },
+  help: {
+    fontSize: 11.5,
+    lineHeight: 17,
+    color: '#657D9A',
+    marginBottom: 14,
+  },
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderWidth: 1,
+    borderColor: '#D6E2F3',
+    backgroundColor: '#F8FAFF',
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+    borderRadius: 13,
+  },
+  chipActive: {
+    backgroundColor: '#183D70',
+    borderColor: '#183D70',
+  },
+  chipText: {
+    fontSize: 12,
+    color: '#0F2C59',
+    fontWeight: '600',
+  },
+  chipTextActive: {
+    color: Colors.white,
+  },
+  noStayBtn: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 12,
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: '#DCE5F3',
+  },
+  stayActive: {
+    backgroundColor: '#EDF3FC',
+    borderColor: '#244C80',
+  },
+  noStayText: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#0F2C59',
+  },
+  stayRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderWidth: 1,
+    borderColor: '#DCE5F3',
+    borderRadius: 15,
+    padding: 9,
+    marginTop: 10,
+  },
+  stayThumb: {
+    width: 56,
+    height: 58,
+    borderRadius: 10,
+  },
+  stayCopy: {
+    flex: 1,
+  },
+  stayName: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#0F2C59',
+  },
+  stayPrice: {
+    fontSize: 11,
+    color: '#637B9A',
+    marginTop: 3,
+  },
+  packageRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: Colors.white,
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#E8EEFB',
+  },
+  packageCopy: {
+    flex: 1,
+  },
+  packageTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#0F2C59',
+  },
+  packageSub: {
+    fontSize: 11.5,
+    color: '#64748B',
+    marginTop: 3,
+  },
+  footer: {
+    backgroundColor: '#FCFDFF',
+    borderTopWidth: 1,
+    borderTopColor: '#E8EEFB',
+    paddingHorizontal: 20,
+    paddingTop: 12,
+  },
+  ctaBtn: {
+    height: 48,
+    borderRadius: 999,
+    backgroundColor: '#0F2C59',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 15,
-    borderRadius: 14,
     gap: 8,
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 4,
   },
-  disabledButton: {
-    backgroundColor: Colors.textSecondary,
-    opacity: 0.5,
-  },
-  generateButtonText: {
+  ctaText: {
     color: Colors.white,
-    fontSize: 16,
+    fontSize: 14.5,
     fontWeight: '700',
   },
 });

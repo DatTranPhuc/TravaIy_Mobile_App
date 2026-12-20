@@ -149,7 +149,7 @@ export const LumiAlertHost: React.FC = () => {
 
           {/* Eyebrow */}
           <View style={styles.eyebrowPill}>
-            <Sparkles size={11} color={isWarningOrError ? '#D97706' : '#0A1680'} />
+            <Sparkles size={11} color={isWarningOrError ? '#D97706' : '#0F2C59'} />
             <Text
               style={[
                 styles.eyebrowText,
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1.5,
     borderColor: '#E8EEFB',
-    shadowColor: '#0A1680',
+    shadowColor: '#0F2C59',
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.22,
     shadowRadius: 24,
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
     height: 6,
   },
   topStripBrand: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
   },
   topStripWarning: {
     backgroundColor: '#F59E0B',
@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
   },
   miniBadgeSuccess: {
-    backgroundColor: '#0A1680',
+    backgroundColor: '#0F2C59',
   },
   miniBadgeWarn: {
     backgroundColor: '#D97706',
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
   eyebrowText: {
     fontSize: 9,
     fontWeight: '800',
-    color: '#0A1680',
+    color: '#0F2C59',
     letterSpacing: 1,
   },
   title: {
@@ -342,8 +342,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   btnPrimary: {
-    backgroundColor: '#0A1680',
-    shadowColor: '#0A1680',
+    backgroundColor: '#0F2C59',
+    shadowColor: '#0F2C59',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
     shadowRadius: 8,

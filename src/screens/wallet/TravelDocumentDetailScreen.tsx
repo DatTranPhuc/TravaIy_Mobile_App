@@ -131,9 +131,9 @@ export const TravelDocumentDetailScreen: React.FC<Props> = ({ navigation }) => {
             </View>
 
             <View style={[styles.airportBox, styles.airportRight]}>
-              <Text style={styles.airportCode}>DAD</Text>
-              <Text style={styles.airportCity}>Đà Nẵng</Text>
-              <Text style={styles.flightTime}>07:40 · T1</Text>
+              <Text style={styles.airportCode}>VTG</Text>
+              <Text style={styles.airportCity}>Vũng Tàu</Text>
+              <Text style={styles.flightTime}>07:40 · Bãi Sau</Text>
             </View>
           </View>
 

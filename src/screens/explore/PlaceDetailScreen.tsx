@@ -168,7 +168,7 @@ export const PlaceDetailScreen: React.FC<Props> = ({ navigation }) => {
 
           {/* Mascot Recommendation Card */}
           <View style={styles.mascotTip}>
-            <Image source={LocalImages.lumiWave} style={styles.mascotImg} resizeMode="contain" />
+            <Image source={LocalImages.mascotLocalGuide} style={styles.mascotImg} resizeMode="contain" />
             <View style={styles.mascotText}>
               <View style={styles.mascotHeadingRow}>
                 <Sparkles size={14} color="#D97706" />

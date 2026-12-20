@@ -26,15 +26,15 @@ export const CreateRecapScreen: React.FC<Props> = ({ navigation }) => {
   const [selectedMusic, setSelectedMusic] = useState('Chill Summer Beats 🎵');
   const [selectedFeeling, setSelectedFeeling] = useState('Tuyệt vời ✨');
   const [tripNote, setTripNote] = useState(
-    'Chuyến đi Đà Nẵng 3N2Đ cùng bạn bè thật sự khó quên! Biển xanh ngắt, hải sản tươi ngon và rất nhiều kỷ niệm đẹp!'
+    'Chuyến đi TP. Hồ Chí Minh – Vũng Tàu 3N2Đ cùng bạn bè thật sự khó quên! Gió biển mát rượi, cà phê đẹp và rất nhiều kỷ niệm!'
   );
 
   const photos = [
-    { id: 1, image: LocalImages.beach, title: 'Bãi biển Mỹ Khê' },
-    { id: 2, image: LocalImages.bridge, title: 'Bà Nà Hills' },
-    { id: 3, image: LocalImages.town, title: 'Phố cổ Hội An' },
-    { id: 4, image: LocalImages.food, title: 'Hải sản Năm Đảnh' },
-    { id: 5, image: LocalImages.dalatCabin, title: 'Cà phê view đẹp' },
+    { id: 1, image: LocalImages.town, title: 'Dinh Độc Lập' },
+    { id: 2, image: LocalImages.bridge, title: 'Landmark 81 & Bến Bạch Đằng' },
+    { id: 3, image: LocalImages.beach, title: 'Bãi Sau Vũng Tàu' },
+    { id: 4, image: LocalImages.food, title: 'Bánh khọt & Cơm tấm' },
+    { id: 5, image: LocalImages.room2, title: 'Cà phê 42 Nguyễn Huệ' },
     { id: 6, image: LocalImages.vietnamHero, title: 'Ngắm hoàng hôn' },
   ];
 

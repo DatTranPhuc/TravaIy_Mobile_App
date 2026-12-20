@@ -26,8 +26,8 @@ const TAB_META: Record<
 };
 
 /**
- * Floating centered pill navigation bar with 5 items:
- * Trang chủ | + Tạo chuyến (opens modal) | Khám phá | Chuyến đi | Tài khoản
+ * Floating centered pill navigation bar matching prototype BottomNav:
+ * Trang chủ | + Tạo chuyến | Khám phá | Chuyến đi | Tài khoản
  */
 export const FloatingTabBar: React.FC<FloatingTabBarProps> = ({
   state,
@@ -64,9 +64,9 @@ export const FloatingTabBar: React.FC<FloatingTabBarProps> = ({
         style={[styles.tabItem, isFocused && styles.tabItemActive]}
       >
         <Icon
-          size={19}
-          color={isFocused ? '#FBBF24' : Colors.secondary}
-          strokeWidth={isFocused ? 2.2 : 1.9}
+          size={isFocused ? 16 : 20}
+          color="#FFA62B"
+          strokeWidth={1.95}
         />
         {isFocused && (
           <>
@@ -88,7 +88,7 @@ export const FloatingTabBar: React.FC<FloatingTabBarProps> = ({
       pointerEvents="box-none"
       style={[
         styles.wrapper,
-        { bottom: Math.max(insets.bottom, 10) + 8 },
+        { bottom: Math.max(insets.bottom, 10) + 6 },
       ]}
     >
       <View style={styles.pill}>
@@ -101,7 +101,7 @@ export const FloatingTabBar: React.FC<FloatingTabBarProps> = ({
           activeOpacity={0.8}
           style={styles.tabItem}
         >
-          <PlusCircle size={20} color={Colors.secondary} strokeWidth={1.9} />
+          <PlusCircle size={20} color="#FFA62B" strokeWidth={1.95} />
         </TouchableOpacity>
 
         {restRoutes.map((route, idx) => renderRouteButton(route, idx + 1))}
@@ -113,23 +113,22 @@ export const FloatingTabBar: React.FC<FloatingTabBarProps> = ({
 const styles = StyleSheet.create({
   wrapper: {
     position: 'absolute',
-    left: 16,
-    right: 16,
+    left: 14,
+    right: 14,
     alignItems: 'center',
   },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.card,
+    justifyContent: 'space-between',
+    backgroundColor: '#FFFFFF',
     borderRadius: 999,
-    paddingHorizontal: 8,
-    paddingVertical: 6,
-    gap: 4,
-    borderWidth: 1,
-    borderColor: Colors.borderSoft,
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.14,
+    paddingHorizontal: 10,
+    height: 64,
+    gap: 2,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.08,
     shadowRadius: 20,
     elevation: 10,
   },
@@ -137,25 +136,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 11,
-    paddingVertical: 10,
+    width: 40,
+    height: 44,
     borderRadius: 999,
     gap: 6,
   },
   tabItemActive: {
-    backgroundColor: Colors.primary,
+    width: 'auto',
+    backgroundColor: '#0F2C59',
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    height: 44,
   },
   activeLabel: {
     color: Colors.white,
-    fontSize: 12.5,
-    fontWeight: '800',
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: -0.2,
   },
   activeDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
-    backgroundColor: '#FBBF24',
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#FFA62B',
   },
 });

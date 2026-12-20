@@ -62,7 +62,7 @@ export const WizardDatesScreen: React.FC<WizardDatesScreenProps> = ({ navigation
         <View style={styles.titleSection}>
           <Text style={styles.title}>Thời gian chuyến đi</Text>
           <Text style={styles.subtitle}>
-            Chuyến đi đến {wizardData.destination || 'Đà Nẵng'} sẽ kéo dài trong bao lâu?
+            Chuyến đi đến {wizardData.destination || 'TP. Hồ Chí Minh'} sẽ kéo dài trong bao lâu?
           </Text>
         </View>
 

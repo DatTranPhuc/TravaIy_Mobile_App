@@ -29,39 +29,39 @@ export const MapViewScreen: React.FC<Props> = ({ navigation, route }) => {
   const fromWorkspace = !!route?.params?.fromWorkspace;
   const [activeLayer, setActiveLayer] = useState<'places' | 'stays' | 'members'>('places');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedPlaceId, setSelectedPlaceId] = useState<string>('tiem-tu-lung');
+  const [selectedPlaceId, setSelectedPlaceId] = useState<string>('dinh-doc-lap');
 
   const places = [
     {
-      id: 'tiem-tu-lung',
-      name: 'Tiệm Cà Phê Tú Lưng',
-      category: 'Cà phê · View đồi',
-      distance: '4.2 km',
-      image: LocalImages.dalatCabin,
+      id: 'dinh-doc-lap',
+      name: 'Dinh Độc Lập',
+      category: 'Di tích lịch sử · Quận 1',
+      distance: '1.2 km',
+      image: LocalImages.town,
       coords: { x: '45%', y: '38%' },
     },
     {
-      id: 'my-khe',
-      name: 'Bãi biển Mỹ Khê',
-      category: 'Biển · Hoàng hôn',
-      distance: '1.5 km',
-      image: LocalImages.beach,
+      id: 'nguyen-hue',
+      name: 'Phố đi bộ Nguyễn Huệ & Bến Bạch Đằng',
+      category: 'Dạo phố tối · Check-in',
+      distance: '0.8 km',
+      image: LocalImages.bridge,
       coords: { x: '72%', y: '52%' },
     },
     {
-      id: 'son-tra',
-      name: 'Bán đảo Sơn Trà',
-      category: 'Tham quan · Thiên nhiên',
-      distance: '8.0 km',
-      image: LocalImages.bridge,
+      id: 'chung-cu-42',
+      name: 'Cà phê Chung cư 42 Nguyễn Huệ',
+      category: 'Cà phê · Rooftop',
+      distance: '0.9 km',
+      image: LocalImages.room2,
       coords: { x: '60%', y: '22%' },
     },
     {
-      id: 'hoi-an',
-      name: 'Phố cổ Hội An',
-      category: 'Di sản · Check-in',
-      distance: '28 km',
-      image: LocalImages.town,
+      id: 'bai-sau-vt',
+      name: 'Bãi Sau & Ngọn Hải Đăng Vũng Tàu',
+      category: 'Biển · Hoàng hôn',
+      distance: '95 km',
+      image: LocalImages.beach,
       coords: { x: '82%', y: '78%' },
     },
   ];

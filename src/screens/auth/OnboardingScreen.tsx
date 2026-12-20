@@ -1,18 +1,32 @@
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
   Image,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  ChevronLeft,
   ArrowRight,
+  Camera,
   Check,
+  ChevronLeft,
+  Clock,
+  Coffee,
+  Landmark,
+  Mountain,
+  ShoppingBag,
+  Sparkles,
+  Sun,
+  User,
+  Users,
+  Wallet,
 } from 'lucide-react-native';
 import { LocalImages } from '../../assets/images';
+import { useTravel } from '../../features/travel/TravelContext';
 import { Colors } from '../../theme/colors';
 
 interface Props {
@@ -20,291 +34,456 @@ interface Props {
 }
 
 export const OnboardingScreen: React.FC<Props> = ({ navigation }) => {
+  const insets = useSafeAreaInsets();
+  const { userName, preferences, setPreferences } = useTravel();
   const [step, setStep] = useState(1);
-  const [selectedInterests, setSelectedInterests] = useState<string[]>([
-    'Ăn uống & Cà phê',
-    'Thiên nhiên & Biển đảo',
-  ]);
-  const [selectedStyle, setSelectedStyle] = useState('Thong thả & Thư giãn');
-  const [selectedPriorities, setSelectedPriorities] = useState<string[]>([
-    'Quán ngon chuẩn vị',
-    'View chụp ảnh đẹp',
-  ]);
-  const [selectedTimes, setSelectedTimes] = useState<string[]>(['Buổi sáng', 'Buổi tối']);
+  const [selectedInterests, setSelectedInterests] = useState<string[]>(
+    preferences.interests.length
+      ? preferences.interests
+      : ['Ăn uống & cà phê', 'Chụp ảnh & check-in', 'Thiên nhiên & khám phá']
+  );
+  const [selectedStyle, setSelectedStyle] = useState<string>(
+    preferences.travelStyle || 'Cân bằng'
+  );
+  const [selectedPriorities, setSelectedPriorities] = useState<string[]>(
+    preferences.priorities.length
+      ? preferences.priorities
+      : ['Trải nghiệm mới', 'Tối ưu thời gian & di chuyển']
+  );
+  const [selectedTimes, setSelectedTimes] = useState<string[]>(
+    preferences.timeOfDay.length ? preferences.timeOfDay : ['Buổi sáng', 'Buổi chiều']
+  );
 
-  const interestsList = [
-    { id: 'Ăn uống & Cà phê', label: 'Ăn uống & Cà phê', icon: '🍜' },
-    { id: 'Thiên nhiên & Biển đảo', label: 'Thiên nhiên & Biển đảo', icon: '🏖️' },
-    { id: 'Văn hóa & Di sản', label: 'Văn hóa & Di sản', icon: '🏮' },
-    { id: 'Nghỉ dưỡng & Tắm biển', label: 'Nghỉ dưỡng & Tắm biển', icon: '🌴' },
-    { id: 'Chụp ảnh & Sống ảo', label: 'Chụp ảnh & Sống ảo', icon: '📸' },
-    { id: 'Phiêu lưu & Leo núi', label: 'Phiêu lưu & Leo núi', icon: '🧗' },
+  const interestOptions = [
+    {
+      id: 'Ăn uống & cà phê',
+      label: 'Ăn uống',
+      sub: '& cà phê',
+      bgColor: '#FFFBEB',
+      iconColor: '#F1B94C',
+      Icon: Coffee,
+    },
+    {
+      id: 'Thiên nhiên & khám phá',
+      label: 'Thiên nhiên',
+      sub: '& khám phá',
+      bgColor: '#ECFDF5',
+      iconColor: '#059669',
+      Icon: Mountain,
+    },
+    {
+      id: 'Văn hóa & lịch sử',
+      label: 'Văn hóa',
+      sub: '& lịch sử',
+      bgColor: '#EEF2FF',
+      iconColor: '#0F2C59',
+      Icon: Landmark,
+    },
+    {
+      id: 'Vui chơi & mua sắm',
+      label: 'Vui chơi',
+      sub: '& mua sắm',
+      bgColor: '#FAF5FF',
+      iconColor: '#9333EA',
+      Icon: ShoppingBag,
+    },
+    {
+      id: 'Chụp ảnh & check-in',
+      label: 'Chụp ảnh',
+      sub: '& check-in',
+      bgColor: '#F0F9FF',
+      iconColor: '#2563EB',
+      Icon: Camera,
+    },
+    {
+      id: 'Nghỉ dưỡng & thư giãn',
+      label: 'Nghỉ dưỡng',
+      sub: '& thư giãn',
+      bgColor: '#FFFBEB',
+      iconColor: '#F1B94C',
+      Icon: Sun,
+    },
   ];
 
-  const stylesList = [
-    { id: 'Thong thả & Thư giãn', label: 'Thong thả & Thư giãn', desc: '1-2 điểm mỗi ngày, không vội vã' },
-    { id: 'Khám phá tối đa', label: 'Khám phá tối đa', desc: 'Đi thật nhiều nơi, trải nghiệm trọn vẹn' },
-    { id: 'Tiết kiệm & Thực tế', label: 'Tiết kiệm & Thực tế', desc: 'Tối ưu ngân sách, món ngon đường phố' },
-    { id: 'Nghỉ dưỡng sang trọng', label: 'Nghỉ dưỡng sang trọng', desc: 'Resort cao cấp, dịch vụ tiện nghi' },
+  const styleOptions = [
+    {
+      id: 'Thư thả, tận hưởng',
+      title: 'Thư thả',
+      desc: 'Ít điểm đến, nhiều thời gian nghỉ',
+      img: LocalImages.beach,
+    },
+    {
+      id: 'Cân bằng',
+      title: 'Cân bằng',
+      desc: 'Kết hợp tham quan và nghỉ ngơi',
+      img: LocalImages.town,
+    },
+    {
+      id: 'Khám phá thật nhiều',
+      title: 'Nhiều hoạt động',
+      desc: 'Dành nhiều thời gian tham quan',
+      img: LocalImages.bridge,
+    },
   ];
 
-  const prioritiesList = [
-    'Quán ngon chuẩn vị bản địa',
-    'View chụp ảnh check-in đẹp',
-    'Chi phí tối ưu & hợp lý',
-    'Chỗ nghỉ tiện nghi & sạch sẽ',
-    'Lịch trình linh hoạt không gò bó',
+  const priorityOptions = [
+    {
+      id: 'Tiết kiệm chi phí',
+      label: 'Tiết kiệm chi phí',
+      bgColor: '#FDF2F8',
+      iconColor: '#EC4899',
+      Icon: Wallet,
+    },
+    {
+      id: 'Tối ưu thời gian & di chuyển',
+      label: 'Tiết kiệm thời gian di chuyển',
+      bgColor: '#EFF6FF',
+      iconColor: '#3B82F6',
+      Icon: Clock,
+    },
+    {
+      id: 'Trải nghiệm mới',
+      label: 'Trải nghiệm mới',
+      bgColor: '#DBEAFE',
+      iconColor: '#0F2C59',
+      Icon: Sparkles,
+    },
+    {
+      id: 'Lưu giữ kỷ niệm đẹp',
+      label: 'Lưu giữ kỷ niệm',
+      bgColor: '#F0F9FF',
+      iconColor: '#0EA5E9',
+      Icon: Camera,
+    },
+    {
+      id: 'Thời gian bên người đồng hành',
+      label: 'Thời gian bên nhau',
+      bgColor: '#ECFDF5',
+      iconColor: '#10B981',
+      Icon: Users,
+    },
   ];
 
-  const timesList = [
-    { id: 'Buổi sáng', label: 'Sáng sớm (06:00 - 10:00)', sub: 'Săn mây, dạo biển ngắm bình minh' },
-    { id: 'Buổi chiều', label: 'Chiều tà (15:00 - 18:00)', sub: 'Ngắm hoàng hôn, tắm biển' },
-    { id: 'Buổi tối', label: 'Buổi tối (18:00 - 23:00)', sub: 'Chợ đêm, phố đi bộ, acoustic bar' },
+  const timeOptions = [
+    { id: 'Sáng sớm', title: 'Sáng sớm', sub: 'Đón bình minh', img: LocalImages.bay },
+    { id: 'Buổi sáng', title: 'Buổi sáng', sub: 'Khám phá, tham quan', img: LocalImages.town },
+    { id: 'Buổi chiều', title: 'Buổi chiều', sub: 'Dạo chơi, trải nghiệm', img: LocalImages.bridge },
+    { id: 'Hoàng hôn', title: 'Hoàng hôn', sub: 'Ngắm cảnh, chụp ảnh', img: LocalImages.beach },
+    { id: 'Buổi tối', title: 'Buổi tối', sub: 'Ăn uống, vui chơi', img: LocalImages.food },
+    { id: 'Linh hoạt', title: 'Linh hoạt', sub: 'Không ưu tiên khung giờ', img: LocalImages.resort },
   ];
 
   const toggleInterest = (id: string) => {
-    setSelectedInterests((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
-    );
-  };
-
-  const togglePriority = (id: string) => {
-    setSelectedPriorities((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
-    );
-  };
-
-  const toggleTime = (id: string) => {
-    setSelectedTimes((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
-    );
-  };
-
-  const handleNext = () => {
-    if (step < 5) {
-      setStep(step + 1);
-    } else {
-      navigation.replace('MainTabs');
+    if (selectedInterests.includes(id)) {
+      setSelectedInterests(selectedInterests.filter((item) => item !== id));
+    } else if (selectedInterests.length < 3) {
+      setSelectedInterests([...selectedInterests, id]);
     }
   };
 
+  const togglePriority = (id: string) => {
+    if (selectedPriorities.includes(id)) {
+      setSelectedPriorities(selectedPriorities.filter((item) => item !== id));
+    } else if (selectedPriorities.length < 2) {
+      setSelectedPriorities([...selectedPriorities, id]);
+    }
+  };
+
+  const toggleTime = (id: string) => {
+    if (id === 'Linh hoạt') {
+      setSelectedTimes(['Linh hoạt']);
+      return;
+    }
+    const withoutFlex = selectedTimes.filter((t) => t !== 'Linh hoạt');
+    if (withoutFlex.includes(id)) {
+      setSelectedTimes(withoutFlex.filter((t) => t !== id));
+    } else {
+      setSelectedTimes([...withoutFlex, id]);
+    }
+  };
+
+  const handleNext = () => {
+    if (step < 4) {
+      setStep(step + 1);
+      return;
+    }
+    if (step === 4) {
+      setPreferences({
+        interests: selectedInterests,
+        travelStyle: selectedStyle,
+        priorities: selectedPriorities,
+        timeOfDay: selectedTimes,
+      });
+      setStep(5);
+      return;
+    }
+    navigation.replace('MainTabs');
+  };
+
   const handleBack = () => {
-    if (step > 1) {
+    if (step > 1 && step <= 4) {
       setStep(step - 1);
     } else {
       navigation.goBack();
     }
   };
 
+  const isNextDisabled =
+    (step === 1 && selectedInterests.length === 0) ||
+    (step === 3 && selectedPriorities.length === 0) ||
+    (step === 4 && selectedTimes.length === 0);
+
   return (
     <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backBtn} onPress={handleBack} activeOpacity={0.8}>
-          <ChevronLeft size={22} color={Colors.primary} />
-        </TouchableOpacity>
+      <StatusBar barStyle="dark-content" />
 
-        {step <= 4 ? (
-          <View style={styles.stepIndicator}>
-            {[1, 2, 3, 4].map((s) => (
+      {step <= 4 && (
+        <View style={[styles.header, { paddingTop: Math.max(insets.top, 12) + 6 }]}>
+          <View style={styles.headerRow}>
+            <TouchableOpacity
+              onPress={handleBack}
+              style={styles.backBtn}
+              accessibilityLabel="Quay lại"
+            >
+              <ChevronLeft size={20} color="#0F2C59" strokeWidth={2.4} />
+            </TouchableOpacity>
+            <Text style={styles.stepLabel}>BƯỚC {step}/4</Text>
+            <View style={styles.headerRight}>
+              {step === 1 && <Text style={styles.limitText}>Chọn tối đa 3 sở thích</Text>}
+            </View>
+          </View>
+
+          <View style={styles.progressGrid}>
+            {[1, 2, 3, 4].map((seg) => (
               <View
-                key={s}
-                style={[styles.stepDot, s <= step && styles.stepDotActive]}
+                key={seg}
+                style={[styles.progressSeg, seg <= step && styles.progressSegActive]}
               />
             ))}
           </View>
-        ) : (
-          <Text style={styles.headerTitle}>Hoàn tất hồ sơ</Text>
-        )}
-
-        <TouchableOpacity onPress={() => navigation.replace('MainTabs')} activeOpacity={0.8}>
-          <Text style={styles.skipBtnText}>Bỏ qua</Text>
-        </TouchableOpacity>
-      </View>
+        </View>
+      )}
 
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          step === 5 && { paddingTop: Math.max(insets.top, 16) + 28 },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         {step === 1 && (
-          /* STEP 1: SỞ THÍCH */
-          <View style={styles.stepContent}>
-            <View style={styles.stepHeader}>
-              <Text style={styles.stepBadge}>BƯỚC 1/4 · DNA DU LỊCH</Text>
-              <Text style={styles.stepTitle}>Bạn hào hứng với trải nghiệm nào nhất?</Text>
-              <Text style={styles.stepSub}>Chọn những sở thích mà bạn muốn Bé Sao Lumi ưu tiên gợi ý.</Text>
-            </View>
-
-            <View style={styles.interestsGrid}>
-              {interestsList.map((item) => {
-                const isSelected = selectedInterests.includes(item.id);
+          <>
+            <Text style={styles.pageTitle}>Bạn thích trải nghiệm nào?</Text>
+            <View style={styles.grid2}>
+              {interestOptions.map((opt) => {
+                const selected = selectedInterests.includes(opt.id);
+                const { Icon } = opt;
                 return (
                   <TouchableOpacity
-                    key={item.id}
-                    style={[styles.interestCard, isSelected && styles.interestCardSelected]}
-                    onPress={() => toggleInterest(item.id)}
+                    key={opt.id}
+                    style={[styles.interestCard, selected && styles.cardSelected]}
+                    onPress={() => toggleInterest(opt.id)}
                     activeOpacity={0.85}
                   >
-                    <Text style={styles.interestIcon}>{item.icon}</Text>
-                    <Text style={[styles.interestLabel, isSelected && styles.interestLabelSelected]}>
-                      {item.label}
-                    </Text>
-                    {isSelected && (
-                      <View style={styles.checkedCircle}>
-                        <Check size={11} color="#FFFFFF" />
+                    {selected && (
+                      <View style={styles.checkCorner}>
+                        <Check size={12} color={Colors.white} strokeWidth={3} />
                       </View>
                     )}
+                    <View style={[styles.iconBox, { backgroundColor: opt.bgColor }]}>
+                      <Icon size={24} color={opt.iconColor} strokeWidth={2} />
+                    </View>
+                    <Text style={styles.interestLabel}>{opt.label}</Text>
+                    <Text style={styles.interestSub}>{opt.sub}</Text>
                   </TouchableOpacity>
                 );
               })}
             </View>
-          </View>
+          </>
         )}
 
         {step === 2 && (
-          /* STEP 2: PHONG CÁCH */
-          <View style={styles.stepContent}>
-            <View style={styles.stepHeader}>
-              <Text style={styles.stepBadge}>BƯỚC 2/4 · NHỊP ĐIỆU CHUYẾN ĐI</Text>
-              <Text style={styles.stepTitle}>Phong cách du lịch của bạn là gì?</Text>
-              <Text style={styles.stepSub}>Giúp Bé Sao Lumi sắp xếp số lượng điểm đến mỗi ngày vừa vặn nhất.</Text>
-            </View>
-
-            <View style={styles.optionsList}>
-              {stylesList.map((item) => {
-                const isSelected = selectedStyle === item.id;
+          <>
+            <Text style={styles.pageTitle}>Bạn muốn đi với nhịp độ nào?</Text>
+            <View style={styles.stack}>
+              {styleOptions.map((opt) => {
+                const selected = selectedStyle === opt.id;
                 return (
                   <TouchableOpacity
-                    key={item.id}
-                    style={[styles.styleCard, isSelected && styles.styleCardSelected]}
-                    onPress={() => setSelectedStyle(item.id)}
+                    key={opt.id}
+                    style={[styles.styleCard, selected && styles.cardSelected]}
+                    onPress={() => setSelectedStyle(opt.id)}
                     activeOpacity={0.85}
                   >
-                    <View style={styles.styleContent}>
-                      <Text style={[styles.styleName, isSelected && styles.styleNameSelected]}>
-                        {item.label}
+                    <Image source={opt.img} style={styles.styleThumb} />
+                    <View style={styles.styleCopy}>
+                      <Text style={[styles.styleTitle, selected && styles.styleTitleActive]}>
+                        {opt.title}
                       </Text>
-                      <Text style={styles.styleDesc}>{item.desc}</Text>
+                      <Text style={styles.styleDesc}>{opt.desc}</Text>
                     </View>
-                    <View style={[styles.radio, isSelected && styles.radioSelected]}>
-                      {isSelected && <View style={styles.radioDot} />}
+                    <View style={[styles.radioOuter, selected && styles.radioOuterActive]}>
+                      {selected && <View style={styles.radioInner} />}
                     </View>
                   </TouchableOpacity>
                 );
               })}
             </View>
-          </View>
+          </>
         )}
 
         {step === 3 && (
-          /* STEP 3: TIÊU CHÍ ƯU TIÊN */
-          <View style={styles.stepContent}>
-            <View style={styles.stepHeader}>
-              <Text style={styles.stepBadge}>BƯỚC 3/4 · TIÊU CHÍ ƯU TIÊN</Text>
-              <Text style={styles.stepTitle}>Điều gì quan trọng nhất với bạn?</Text>
-              <Text style={styles.stepSub}>Chọn từ 1 đến 3 tiêu chí để AI căn chỉnh lịch trình chuẩn xác.</Text>
-            </View>
-
-            <View style={styles.optionsList}>
-              {prioritiesList.map((item) => {
-                const isSelected = selectedPriorities.includes(item);
+          <>
+            <Text style={styles.pageTitleNavy}>Bạn ưu tiên điều gì?</Text>
+            <Text style={styles.subPrompt}>Chọn tối đa 2 ưu tiên</Text>
+            <View style={styles.stack}>
+              {priorityOptions.map((opt) => {
+                const selected = selectedPriorities.includes(opt.id);
+                const { Icon } = opt;
                 return (
                   <TouchableOpacity
-                    key={item}
-                    style={[styles.priorityCard, isSelected && styles.priorityCardSelected]}
-                    onPress={() => togglePriority(item)}
+                    key={opt.id}
+                    style={[styles.priorityCard, selected && styles.cardSelected]}
+                    onPress={() => togglePriority(opt.id)}
                     activeOpacity={0.85}
                   >
-                    <Text style={[styles.priorityText, isSelected && styles.priorityTextSelected]}>
-                      {item}
-                    </Text>
-                    <View style={[styles.checkSquare, isSelected && styles.checkSquareActive]}>
-                      {isSelected && <Check size={12} color="#FFFFFF" />}
+                    <View style={styles.priorityLeft}>
+                      <View style={[styles.priorityIconBox, { backgroundColor: opt.bgColor }]}>
+                        <Icon size={20} color={opt.iconColor} strokeWidth={2} />
+                      </View>
+                      <Text style={[styles.priorityLabel, selected && styles.priorityLabelActive]}>
+                        {opt.label}
+                      </Text>
+                    </View>
+                    <View style={[styles.circleCheck, selected && styles.circleCheckActive]}>
+                      {selected && <Check size={12} color={Colors.white} strokeWidth={3} />}
                     </View>
                   </TouchableOpacity>
                 );
               })}
             </View>
-          </View>
+          </>
         )}
 
         {step === 4 && (
-          /* STEP 4: THỜI ĐIỂM */
-          <View style={styles.stepContent}>
-            <View style={styles.stepHeader}>
-              <Text style={styles.stepBadge}>BƯỚC 4/4 · THỜI GIAN HOẠT ĐỘNG</Text>
-              <Text style={styles.stepTitle}>Khung giờ bạn tràn đầy năng lượng nhất?</Text>
-              <Text style={styles.stepSub}>Bé Sao Lumi sẽ xếp các hoạt động thú vị nhất vào khung giờ này.</Text>
-            </View>
-
-            <View style={styles.optionsList}>
-              {timesList.map((item) => {
-                const isSelected = selectedTimes.includes(item.id);
+          <>
+            <Text style={styles.pageTitle}>Bạn thích đi chơi vào lúc nào?</Text>
+            <View style={styles.grid2}>
+              {timeOptions.map((opt) => {
+                const selected = selectedTimes.includes(opt.id);
                 return (
                   <TouchableOpacity
-                    key={item.id}
-                    style={[styles.timeCard, isSelected && styles.timeCardSelected]}
-                    onPress={() => toggleTime(item.id)}
+                    key={opt.id}
+                    style={[styles.timeCard, selected && styles.cardSelected]}
+                    onPress={() => toggleTime(opt.id)}
                     activeOpacity={0.85}
                   >
-                    <View style={styles.timeInfo}>
-                      <Text style={[styles.timeTitle, isSelected && styles.timeTitleSelected]}>
-                        {item.label}
-                      </Text>
-                      <Text style={styles.timeSub}>{item.sub}</Text>
-                    </View>
-                    <View style={[styles.checkSquare, isSelected && styles.checkSquareActive]}>
-                      {isSelected && <Check size={12} color="#FFFFFF" />}
+                    <Image source={opt.img} style={styles.timeImage} />
+                    <View style={styles.timeFooter}>
+                      <View style={styles.timeTextCol}>
+                        <Text style={[styles.timeTitle, selected && styles.timeTitleActive]}>
+                          {opt.title}
+                        </Text>
+                        <Text style={styles.timeSub} numberOfLines={1}>
+                          {opt.sub}
+                        </Text>
+                      </View>
+                      <View style={[styles.circleCheck, selected && styles.circleCheckActive]}>
+                        {selected && <Check size={11} color={Colors.white} strokeWidth={3} />}
+                      </View>
                     </View>
                   </TouchableOpacity>
                 );
               })}
             </View>
-          </View>
+          </>
         )}
 
         {step === 5 && (
-          /* STEP 5: CELEBRATION */
-          <View style={styles.celebrationWrap}>
-            <Image source={LocalImages.lumiWave} style={styles.celebrationMascot} resizeMode="contain" />
-
-            <Text style={styles.celebrationTitle}>Sẵn sàng rồi, Hoàng Nam!</Text>
-            <Text style={styles.celebrationSub}>
-              Bé Sao Lumi đã ghi nhớ trọn vẹn DNA du lịch của bạn và sẵn sàng lên kế hoạch thông minh!
+          <View style={styles.completeStage}>
+            <Image
+              source={LocalImages.mascotCelebrate}
+              style={styles.celebrateMascot}
+              resizeMode="contain"
+            />
+            <Text style={styles.completeTitle}>
+              {userName ? `Sẵn sàng rồi, ${userName}!` : 'Hồ sơ du lịch đã sẵn sàng!'}
+            </Text>
+            <Text style={styles.completeSub}>
+              Lumi đã ghi nhớ trọn vẹn sở thích của bạn!
             </Text>
 
-            <View style={styles.dnaCard}>
-              <View style={styles.dnaRow}>
-                <Text style={styles.dnaLabel}>Phong cách:</Text>
-                <Text style={styles.dnaValue}>{selectedStyle}</Text>
+            <View style={styles.summaryCard}>
+              <View style={styles.summaryHeader}>
+                <View style={styles.summaryAvatar}>
+                  <User size={14} color="#0F2C59" />
+                </View>
+                <Text style={styles.summaryHeading}>Sở thích đã chọn</Text>
               </View>
-              <View style={styles.dnaDivider} />
-              <View style={styles.dnaRow}>
-                <Text style={styles.dnaLabel}>Sở thích:</Text>
-                <Text style={styles.dnaValue}>{selectedInterests.join(', ')}</Text>
+
+              <View style={styles.summaryRow}>
+                <Text style={styles.summaryKey}>Sở thích</Text>
+                <View style={styles.chipWrap}>
+                  {selectedInterests.map((item) => (
+                    <View key={item} style={styles.summaryChip}>
+                      <Text style={styles.summaryChipText}>
+                        {item
+                          .replace(' & cà phê', '')
+                          .replace(' & check-in', '')
+                          .replace(' & khám phá', '')}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
               </View>
-              <View style={styles.dnaDivider} />
-              <View style={styles.dnaRow}>
-                <Text style={styles.dnaLabel}>Khung giờ:</Text>
-                <Text style={styles.dnaValue}>{selectedTimes.join(' · ')}</Text>
+
+              <View style={styles.summaryRow}>
+                <Text style={styles.summaryKey}>Phong cách</Text>
+                <View style={styles.chipWrap}>
+                  <View style={styles.summaryChip}>
+                    <Text style={styles.summaryChipText}>{selectedStyle}</Text>
+                  </View>
+                </View>
+              </View>
+
+              <View style={styles.summaryRow}>
+                <Text style={styles.summaryKey}>Ưu tiên</Text>
+                <View style={styles.chipWrap}>
+                  {selectedPriorities.map((item) => (
+                    <View key={item} style={styles.summaryChip}>
+                      <Text style={styles.summaryChipText}>{item}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+
+              <View style={styles.summaryRow}>
+                <Text style={styles.summaryKey}>Thời điểm</Text>
+                <View style={styles.chipWrap}>
+                  {selectedTimes.map((t) => (
+                    <View key={t} style={styles.summaryChip}>
+                      <Text style={styles.summaryChipText}>{t}</Text>
+                    </View>
+                  ))}
+                </View>
               </View>
             </View>
           </View>
         )}
       </ScrollView>
 
-      {/* Footer CTA */}
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
         <TouchableOpacity
-          style={styles.nextBtnCta}
+          style={[styles.nextBtn, isNextDisabled && styles.nextBtnDisabled]}
+          disabled={isNextDisabled}
           onPress={handleNext}
-          activeOpacity={0.85}
+          activeOpacity={0.88}
         >
-          <Text style={styles.nextBtnCtaText}>
-            {step === 4 ? 'Xem hồ sơ của tôi' : step === 5 ? 'Bắt đầu khám phá ✨' : 'Tiếp tục'}
+          <Text style={styles.nextBtnText}>
+            {step === 5 ? 'Vào trang chủ' : step === 4 ? 'Lưu sở thích' : 'Tiếp tục'}
           </Text>
-          <ArrowRight size={18} color="#FFFFFF" />
+          {step === 5 && <ArrowRight size={17} color={Colors.white} strokeWidth={2.5} />}
         </TouchableOpacity>
       </View>
     </View>
@@ -317,109 +496,104 @@ const styles = StyleSheet.create({
     backgroundColor: '#FCFDFF',
   },
   header: {
+    paddingHorizontal: 20,
+    paddingBottom: 10,
+  },
+  headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 38,
-    paddingBottom: 12,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F6',
+    marginBottom: 10,
   },
   backBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#F8FAFC',
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
+    marginLeft: -4,
   },
-  stepIndicator: {
+  stepLabel: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#0F2C59',
+    letterSpacing: 0.8,
+  },
+  headerRight: {
+    minWidth: 90,
+    alignItems: 'flex-end',
+  },
+  limitText: {
+    fontSize: 11.5,
+    color: '#64748B',
+    fontWeight: '500',
+  },
+  progressGrid: {
     flexDirection: 'row',
     gap: 6,
   },
-  stepDot: {
-    width: 24,
+  progressSeg: {
+    flex: 1,
     height: 4,
-    borderRadius: 2,
+    borderRadius: 4,
     backgroundColor: '#E2E8F0',
   },
-  stepDotActive: {
+  progressSegActive: {
     backgroundColor: '#0F2C59',
-  },
-  headerTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#0F2C59',
-  },
-  skipBtnText: {
-    fontSize: 13,
-    color: '#64748B',
-    fontWeight: '600',
   },
   scroll: {
     flex: 1,
   },
   scrollContent: {
-    padding: 20,
-    paddingBottom: 40,
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 24,
   },
-  stepContent: {
-    gap: 20,
+  pageTitle: {
+    fontSize: 21,
+    fontWeight: '800',
+    color: '#0F172A',
+    marginBottom: 18,
+    letterSpacing: -0.3,
   },
-  stepHeader: {
-    gap: 6,
-  },
-  stepBadge: {
-    fontSize: 10,
+  pageTitleNavy: {
+    fontSize: 20,
     fontWeight: '800',
     color: '#0F2C59',
-    letterSpacing: 1.2,
+    letterSpacing: -0.3,
   },
-  stepTitle: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: '#1E293B',
-    lineHeight: 28,
-  },
-  stepSub: {
-    fontSize: 12,
+  subPrompt: {
+    fontSize: 13,
     color: '#64748B',
-    lineHeight: 18,
+    marginTop: 4,
+    marginBottom: 16,
+    fontWeight: '500',
   },
-  interestsGrid: {
+  grid2: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 12,
-    justifyContent: 'space-between',
   },
   interestCard: {
     width: '48%',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
+    backgroundColor: Colors.white,
+    borderRadius: 16,
     padding: 16,
-    borderWidth: 1.5,
+    alignItems: 'center',
+    borderWidth: 1,
     borderColor: '#E2E8F0',
-    gap: 8,
     position: 'relative',
   },
-  interestCardSelected: {
+  cardSelected: {
+    borderWidth: 2,
     borderColor: '#0F2C59',
-    backgroundColor: '#EFF3FF',
+    shadowColor: '#0F2C59',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.12,
+    shadowRadius: 12,
+    elevation: 3,
   },
-  interestIcon: {
-    fontSize: 28,
-  },
-  interestLabel: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#1E293B',
-  },
-  interestLabelSelected: {
-    color: '#0F2C59',
-  },
-  checkedCircle: {
+  checkCorner: {
     position: 'absolute',
     top: 10,
     right: 10,
@@ -430,194 +604,280 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  optionsList: {
+  iconBox: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 10,
+    marginTop: 4,
+  },
+  interestLabel: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#1E293B',
+  },
+  interestSub: {
+    fontSize: 11.5,
+    color: '#64748B',
+    marginTop: 2,
+  },
+  stack: {
     gap: 12,
   },
   styleCard: {
+    backgroundColor: Colors.white,
+    borderRadius: 18,
+    padding: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    padding: 16,
-    borderWidth: 1.5,
+    gap: 14,
+    borderWidth: 1,
     borderColor: '#E2E8F0',
-    gap: 12,
   },
-  styleCardSelected: {
-    borderColor: '#0F2C59',
-    backgroundColor: '#EFF3FF',
+  styleThumb: {
+    width: 78,
+    height: 78,
+    borderRadius: 14,
+    backgroundColor: '#F1F5F9',
   },
-  styleContent: {
+  styleCopy: {
     flex: 1,
-    gap: 4,
   },
-  styleName: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#1E293B',
+  styleTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#0F172A',
   },
-  styleNameSelected: {
+  styleTitleActive: {
     color: '#0F2C59',
   },
   styleDesc: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
+    marginTop: 4,
+    lineHeight: 17,
   },
-  radio: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+  radioOuter: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     borderWidth: 2,
-    borderColor: '#CBD5E1',
+    borderColor: '#94A3B8',
     alignItems: 'center',
     justifyContent: 'center',
+    marginRight: 4,
   },
-  radioSelected: {
+  radioOuterActive: {
     borderColor: '#0F2C59',
   },
-  radioDot: {
+  radioInner: {
     width: 10,
     height: 10,
     borderRadius: 5,
     backgroundColor: '#0F2C59',
   },
   priorityCard: {
+    backgroundColor: Colors.white,
+    borderRadius: 16,
+    padding: 13,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    padding: 16,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: '#E2E8F0',
   },
-  priorityCardSelected: {
-    borderColor: '#0F2C59',
-    backgroundColor: '#EFF3FF',
+  priorityLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
   },
-  priorityText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#1E293B',
-  },
-  priorityTextSelected: {
-    color: '#0F2C59',
-  },
-  checkSquare: {
-    width: 22,
-    height: 22,
-    borderRadius: 7,
-    borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+  priorityIconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkSquareActive: {
+  priorityLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#1E293B',
+    flex: 1,
+  },
+  priorityLabelActive: {
+    fontWeight: '700',
+    color: '#0F2C59',
+  },
+  circleCheck: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: '#94A3B8',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.white,
+  },
+  circleCheckActive: {
     backgroundColor: '#0F2C59',
     borderColor: '#0F2C59',
   },
   timeCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    padding: 16,
-    borderWidth: 1.5,
+    width: '48%',
+    backgroundColor: Colors.white,
+    borderRadius: 20,
+    padding: 10,
+    borderWidth: 1,
     borderColor: '#E2E8F0',
   },
-  timeCardSelected: {
-    borderColor: '#0F2C59',
-    backgroundColor: '#EFF3FF',
+  timeImage: {
+    width: '100%',
+    height: 82,
+    borderRadius: 14,
+    backgroundColor: '#F1F5F9',
+    marginBottom: 8,
   },
-  timeInfo: {
+  timeFooter: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 4,
+  },
+  timeTextCol: {
     flex: 1,
-    gap: 3,
   },
   timeTitle: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#1E293B',
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#0F172A',
   },
-  timeTitleSelected: {
+  timeTitleActive: {
     color: '#0F2C59',
   },
   timeSub: {
-    fontSize: 11,
+    fontSize: 10.5,
     color: '#64748B',
+    marginTop: 2,
   },
-  celebrationWrap: {
+  completeStage: {
     alignItems: 'center',
-    gap: 12,
-    paddingTop: 20,
   },
-  celebrationMascot: {
-    width: 100,
-    height: 100,
-    marginBottom: 8,
+  celebrateMascot: {
+    width: 82,
+    height: 82,
   },
-  celebrationTitle: {
-    fontSize: 24,
-    fontWeight: '900',
+  completeTitle: {
+    fontSize: 22,
+    fontWeight: '800',
     color: '#0F2C59',
+    marginTop: 12,
     textAlign: 'center',
   },
-  celebrationSub: {
+  completeSub: {
     fontSize: 13,
     color: '#64748B',
     textAlign: 'center',
-    lineHeight: 20,
-    paddingHorizontal: 16,
+    marginTop: 6,
+    marginBottom: 22,
   },
-  dnaCard: {
+  summaryCard: {
     width: '100%',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    padding: 18,
+    backgroundColor: Colors.white,
+    borderRadius: 18,
+    padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#F1F5F9',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
     gap: 12,
-    marginTop: 10,
   },
-  dnaRow: {
+  summaryHeader: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+    paddingBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F1F5F9',
   },
-  dnaLabel: {
+  summaryAvatar: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#EFF6FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  summaryHeading: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  summaryRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  summaryKey: {
     fontSize: 12,
     color: '#64748B',
+    fontWeight: '500',
+    minWidth: 84,
+    paddingTop: 4,
+  },
+  chipWrap: {
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'flex-end',
+    gap: 6,
+  },
+  summaryChip: {
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1,
+    borderColor: '#DBEAFE',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  summaryChipText: {
+    fontSize: 11,
     fontWeight: '600',
-  },
-  dnaValue: {
-    fontSize: 12,
-    fontWeight: '800',
     color: '#0F2C59',
-    maxWidth: 200,
-    textAlign: 'right',
-  },
-  dnaDivider: {
-    height: 1,
-    backgroundColor: '#F1F5F9',
   },
   footer: {
-    padding: 16,
-    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    backgroundColor: 'rgba(255,255,255,0.96)',
     borderTopWidth: 1,
-    borderTopColor: '#EEF2F6',
+    borderTopColor: '#F1F5F9',
   },
-  nextBtnCta: {
+  nextBtn: {
+    height: 48,
+    borderRadius: 999,
     backgroundColor: '#0F2C59',
-    borderRadius: 18,
-    paddingVertical: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
+    shadowColor: '#0F2C59',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.22,
+    shadowRadius: 12,
+    elevation: 4,
   },
-  nextBtnCtaText: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#FFFFFF',
+  nextBtnDisabled: {
+    opacity: 0.5,
+  },
+  nextBtnText: {
+    color: Colors.white,
+    fontSize: 15,
+    fontWeight: '700',
   },
 });

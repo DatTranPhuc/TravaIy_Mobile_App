@@ -1,17 +1,3 @@
-export type ScreenId =
-  | 'welcome'
-  | 'home'
-  | 'explore'
-  | 'trips'
-  | 'profile'
-  | 'wizard-destination'
-  | 'wizard-dates'
-  | 'wizard-companions'
-  | 'wizard-budget'
-  | 'wizard-preferences'
-  | 'ai-generating'
-  | 'trip-overview';
-
 export type NavTab = 'home' | 'create-trip' | 'explore' | 'trips' | 'profile';
 
 export interface UserPreferences {
@@ -137,4 +123,3 @@ export interface PackingItem {
   isChecked: boolean;
   quantity?: number;
 }
-

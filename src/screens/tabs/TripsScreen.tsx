@@ -17,38 +17,58 @@ import Svg, { Defs, LinearGradient as SvgLinearGradient, Rect, Stop } from 'reac
 import {
   ArrowLeft,
   ArrowUpRight,
-  Calendar,
-  Pencil,
+  CalendarDays,
+  ChevronDown,
+  ChevronUp,
   Plus,
   Users,
   X,
 } from 'lucide-react-native';
-import { LocalImages } from '../../assets/images';
+import { currentTripDay } from '../../features/travel/coreLoop';
 import { AppBackground } from '../../components/AppBackground';
+import { images } from '../../features/travel/fixtures';
+import type { ActivePlan } from '../../features/travel/model';
 import { useTravel } from '../../features/travel/TravelContext';
 import { Colors } from '../../theme/colors';
 import { resolveImageSource } from '../../theme/imageHelper';
 
-type TripFilter = 'all' | 'upcoming' | 'ongoing' | 'done';
-
-const STATUS_FILTERS: { id: TripFilter; label: string }[] = [
-  { id: 'all', label: 'Tất cả' },
-  { id: 'upcoming', label: 'Sắp đi' },
-  { id: 'ongoing', label: 'Đang đi' },
-  { id: 'done', label: 'Đã kết thúc' },
-];
+const FILTERS = [
+  { key: 'all', label: 'Tất cả' },
+  { key: 'planned', label: 'Sắp đi' },
+  { key: 'active', label: 'Đang đi' },
+  { key: 'completed', label: 'Đã kết thúc' },
+] as const;
 
 export const TripsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
-  const { plan, wizardData, setWizardData } = useTravel();
-  const [statusFilter, setStatusFilter] = useState<TripFilter>('all');
+  const { trips, setPlan, tripStatuses, setTripStatuses, wizardData, setWizardData } = useTravel();
+  const [filter, setFilter] = useState<'all' | 'planned' | 'active' | 'completed'>('all');
+  const [expandedManage, setExpandedManage] = useState<Record<string, boolean>>({});
   const [inviteModalVisible, setInviteModalVisible] = useState(false);
   const [inviteInput, setInviteInput] = useState('');
+
+  const shown = trips.filter((t) => filter === 'all' || (tripStatuses[t.id] || 'planned') === filter);
+
+  const coverFor = (trip: ActivePlan) =>
+    (
+      {
+        'TP. Hồ Chí Minh': images.town,
+        'Vũng Tàu': images.beach,
+        'Đà Nẵng': images.bridge,
+        'Đà Lạt': images.dalatCabin,
+        'Phú Quốc': images.resort,
+        'Hội An': images.town,
+        'Nha Trang': images.beach,
+        'Ninh Bình': images.bay,
+      } as Record<string, string>
+    )[trip.destination] ||
+    trip.coverImage ||
+    images.hero;
 
   const handleJoinGroup = () => {
     const code = inviteInput.trim().toUpperCase();
     if (!code) {
-      Alert.alert('Chưa nhập mã', 'Vui lòng nhập mã mời nhóm (ví dụ: TRAV123).');
+      Alert.alert('Chưa nhập mã', 'Nhập mã mời nhóm (mẫu: TRAV123).');
       return;
     }
     setWizardData((prev) => ({ ...prev, inviteCode: code }));
@@ -57,23 +77,16 @@ export const TripsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     navigation.navigate('GroupSpace');
   };
 
-  const handleStartManual = () => {
-    setWizardData((prev) => ({ ...prev, planningMode: 'manual' }));
-    navigation.navigate('WizardDestination');
-  };
-
   return (
     <AppBackground>
       <StatusBar barStyle="dark-content" />
 
-      {/* Header */}
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 10) + 6 }]}>
         <TouchableOpacity
           style={styles.backBtn}
           onPress={() => navigation.navigate('HomeTab')}
-          activeOpacity={0.8}
         >
-          <ArrowLeft size={20} color={Colors.primary} />
+          <ArrowLeft size={20} color="#FFA62B" />
         </TouchableOpacity>
         <Text style={styles.title}>Chuyến đi của tôi</Text>
         <View style={styles.headerSpacer} />
@@ -83,14 +96,14 @@ export const TripsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        {/* Dual CTAs */}
+        {/* Dual Quick Actions */}
         <View style={styles.ctaRow}>
           <TouchableOpacity
             style={styles.primaryCta}
             onPress={() => navigation.navigate('WizardDestination')}
             activeOpacity={0.88}
           >
-            <Plus size={17} color={Colors.white} />
+            <Plus size={16} color={Colors.white} />
             <Text style={styles.primaryCtaText}>Tạo chuyến mới</Text>
           </TouchableOpacity>
 
@@ -99,56 +112,56 @@ export const TripsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             onPress={() => setInviteModalVisible(true)}
             activeOpacity={0.85}
           >
-            <Users size={16} color={Colors.primary} />
+            <Users size={16} color="#0F2C59" />
             <Text style={styles.secondaryCtaText}>Nhập mã nhóm</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Draft & Manual Banners */}
-        {wizardData.destination ? (
+        {/* Draft Card */}
+        {wizardData && (
           <TouchableOpacity
-            style={styles.draftBanner}
-            onPress={() => navigation.navigate('WizardSummary')}
+            style={styles.draftCard}
+            onPress={() => navigation.navigate('WizardDestination')}
             activeOpacity={0.85}
           >
-            <View style={styles.draftInfo}>
-              <Text style={styles.draftEyebrow}>BẢN NHÁP</Text>
-              <Text style={styles.draftTitle} numberOfLines={1}>
-                {wizardData.destination} · {wizardData.durationText || '3 ngày 2 đêm'}
+            <View>
+              <Text style={styles.draftEyebrow}>Bản nháp</Text>
+              <Text style={styles.draftTitle}>
+                {wizardData.destination} · {wizardData.durationText}
               </Text>
             </View>
-            <ArrowUpRight size={18} color={Colors.secondary} />
+            <ArrowUpRight size={18} color="#0F2C59" />
           </TouchableOpacity>
-        ) : null}
+        )}
 
+        {/* Manual Empty-Canvas Bar */}
         <TouchableOpacity
-          style={styles.manualBanner}
-          onPress={handleStartManual}
+          style={styles.manualEntry}
+          onPress={() => {
+            setWizardData((prev) => ({ ...prev, planningMode: 'manual' }));
+            navigation.navigate('WizardDestination');
+          }}
           activeOpacity={0.85}
         >
-          <Pencil size={15} color={Colors.warning} />
-          <Text style={styles.manualText}>Tự lên lịch từ trang trống</Text>
-          <ArrowUpRight size={17} color={Colors.warning} />
+          <Text style={styles.manualEntryText}>✎ Tự lên lịch từ trang trống</Text>
+          <Text style={styles.manualEntryArrow}>↗</Text>
         </TouchableOpacity>
 
-        {/* Status Filter Pills */}
+        {/* Filter Chips */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.filterRow}
         >
-          {STATUS_FILTERS.map((f) => {
-            const isActive = statusFilter === f.id;
+          {FILTERS.map((f) => {
+            const active = filter === f.key;
             return (
               <TouchableOpacity
-                key={f.id}
-                style={[styles.filterPill, isActive && styles.filterPillActive]}
-                onPress={() => setStatusFilter(f.id)}
-                activeOpacity={0.85}
+                key={f.key}
+                style={[styles.filterPill, active && styles.filterPillActive]}
+                onPress={() => setFilter(f.key)}
               >
-                <Text
-                  style={[styles.filterPillText, isActive && styles.filterPillTextActive]}
-                >
+                <Text style={[styles.filterText, active && styles.filterTextActive]}>
                   {f.label}
                 </Text>
               </TouchableOpacity>
@@ -156,95 +169,171 @@ export const TripsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
           })}
         </ScrollView>
 
-        {/* Active Trip Hero Card */}
-        {plan && (statusFilter === 'all' || statusFilter === 'upcoming') ? (
-          <TouchableOpacity
-            style={styles.tripCard}
-            onPress={() => navigation.navigate('TripOverview')}
-            activeOpacity={0.9}
-          >
-            <View style={styles.tripCoverWrap}>
-              <Image
-                source={resolveImageSource(plan.coverImage)}
-                style={styles.tripCoverImg}
-                resizeMode="cover"
-              />
-              <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
-                <Defs>
-                  <SvgLinearGradient id="tripCardGrad" x1="0" y1="0" x2="0" y2="1">
-                    <Stop offset="0" stopColor={Colors.primaryDark} stopOpacity="0.1" />
-                    <Stop offset="1" stopColor={Colors.primaryDark} stopOpacity="0.82" />
-                  </SvgLinearGradient>
-                </Defs>
-                <Rect width="100%" height="100%" fill="url(#tripCardGrad)" />
-              </Svg>
-
-              <View style={styles.coverTopRow}>
-                <View style={styles.statusBadge}>
-                  <Text style={styles.statusBadgeText}>Sắp đi</Text>
-                </View>
-                <View style={styles.daysBadge}>
-                  <Text style={styles.daysBadgeText}>{plan.days} ngày</Text>
-                </View>
-              </View>
-
-              <Text style={styles.coverDestTitle}>{plan.destination}</Text>
-            </View>
-
-            <View style={styles.tripFooter}>
-              <View style={styles.metaRow}>
-                <Calendar size={14} color={Colors.secondary} />
-                <Text style={styles.metaText}>{plan.dates}</Text>
-                <Text style={styles.metaDot}>·</Text>
-                <Text style={styles.metaCost}>{plan.estimatedCostPerPerson}</Text>
-              </View>
-              <ArrowUpRight size={18} color={Colors.primary} />
-            </View>
-          </TouchableOpacity>
+        {shown.length === 0 ? (
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyTitle}>Chưa có chuyến đi</Text>
+            <Text style={styles.emptySub}>Chọn mục khác hoặc tạo một chuyến mới.</Text>
+          </View>
         ) : (
-          <View style={styles.emptyBox}>
-            <Image
-              source={LocalImages.mascotSuitcase}
-              style={styles.emptyMascot}
-              resizeMode="contain"
-            />
-            <Text style={styles.emptyTitle}>Chưa có chuyến đi ở mục này</Text>
-            <Text style={styles.emptySub}>
-              Tạo chuyến đi mới cùng Bé Sao Lumi để bắt đầu lên lịch trình nhé!
-            </Text>
+          <View style={styles.cardsList}>
+            {shown.map((trip) => {
+              const status = tripStatuses[trip.id] || 'planned';
+              const statusLabel =
+                status === 'active'
+                  ? 'Đang đi'
+                  : status === 'completed'
+                  ? 'Đã kết thúc'
+                  : 'Sắp đi';
+              const manageOpen = !!expandedManage[trip.id];
+
+              return (
+                <View key={trip.id} style={styles.tripCard}>
+                  <TouchableOpacity
+                    activeOpacity={0.9}
+                    onPress={() => {
+                      setPlan(trip);
+                      navigation.navigate(
+                        currentTripDay(trip) !== null ? 'TodaySchedule' : 'TripOverview'
+                      );
+                    }}
+                  >
+                    <View style={styles.coverBox}>
+                      <Image
+                        source={resolveImageSource(coverFor(trip))}
+                        style={styles.coverImage}
+                        resizeMode="cover"
+                      />
+                      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+                        <Defs>
+                          <SvgLinearGradient id={`trip-${trip.id}`} x1="0" y1="0" x2="0" y2="1">
+                            <Stop offset="0.3" stopColor="#0b1827" stopOpacity="0" />
+                            <Stop offset="1" stopColor="#0b1827" stopOpacity="0.78" />
+                          </SvgLinearGradient>
+                        </Defs>
+                        <Rect width="100%" height="100%" fill={`url(#trip-${trip.id})`} />
+                      </Svg>
+
+                      <View
+                        style={[
+                          styles.statusBadge,
+                          status === 'active' && styles.statusActive,
+                          status === 'completed' && styles.statusCompleted,
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.statusText,
+                            status === 'active' && { color: '#15624B' },
+                            status === 'completed' && { color: '#0F2C59' },
+                          ]}
+                        >
+                          {statusLabel}
+                        </Text>
+                      </View>
+
+                      <View style={styles.durationBadge}>
+                        <Text style={styles.durationText}>{trip.days} ngày</Text>
+                      </View>
+
+                      <Text style={styles.coverTitle}>{trip.destination}</Text>
+                    </View>
+
+                    <View style={styles.cardCaption}>
+                      <View style={styles.captionDateRow}>
+                        <CalendarDays size={14} color="#4A5F7A" />
+                        <Text style={styles.captionDateText}>{trip.dates}</Text>
+                      </View>
+                      <View style={styles.openArrow}>
+                        <ArrowUpRight size={17} color="#0F2C59" />
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+
+                  <View style={styles.manageSection}>
+                    <TouchableOpacity
+                      style={styles.manageToggle}
+                      onPress={() =>
+                        setExpandedManage((p) => ({ ...p, [trip.id]: !p[trip.id] }))
+                      }
+                    >
+                      <Text style={styles.manageSummary}>Quản lý chuyến đi</Text>
+                      {manageOpen ? (
+                        <ChevronUp size={15} color="#4A5F7A" />
+                      ) : (
+                        <ChevronDown size={15} color="#4A5F7A" />
+                      )}
+                    </TouchableOpacity>
+
+                    {manageOpen && (
+                      <View style={styles.manageActions}>
+                        {status !== 'active' && (
+                          <TouchableOpacity
+                            style={styles.manageBtn}
+                            onPress={() => {
+                              setTripStatuses((p) => ({ ...p, [trip.id]: 'active' }));
+                              setPlan(trip);
+                              navigation.navigate('DayItinerary', { dayNumber: 1 });
+                            }}
+                          >
+                            <Text style={styles.manageBtnText}>Bắt đầu chuyến đi</Text>
+                          </TouchableOpacity>
+                        )}
+                        {status !== 'completed' && (
+                          <TouchableOpacity
+                            style={styles.manageBtn}
+                            onPress={() =>
+                              setTripStatuses((p) => ({ ...p, [trip.id]: 'completed' }))
+                            }
+                          >
+                            <Text style={styles.manageBtnText}>Đánh dấu đã kết thúc</Text>
+                          </TouchableOpacity>
+                        )}
+                        {status === 'completed' && (
+                          <Text style={styles.manageDoneNote}>
+                            Chuyến đi đã được lưu trong hồ sơ.
+                          </Text>
+                        )}
+                      </View>
+                    )}
+                  </View>
+                </View>
+              );
+            })}
           </View>
         )}
       </ScrollView>
 
-      {/* Group Invite Code Modal */}
+      {/* Invite Modal */}
       <Modal
         visible={inviteModalVisible}
         transparent
         animationType="fade"
-        statusBarTranslucent
         onRequestClose={() => setInviteModalVisible(false)}
       >
-        <Pressable style={styles.modalBackdrop} onPress={() => setInviteModalVisible(false)}>
+        <Pressable
+          style={styles.modalBackdrop}
+          onPress={() => setInviteModalVisible(false)}
+        >
           <Pressable style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Tham gia chuyến đi nhóm</Text>
               <TouchableOpacity onPress={() => setInviteModalVisible(false)}>
-                <X size={18} color={Colors.textSecondary} />
+                <X size={18} color="#64748B" />
               </TouchableOpacity>
             </View>
             <Text style={styles.modalSub}>
-              Nhập mã mời từ bạn bè để xem chung lịch trình và chia chi phí.
+              Nhập mã mời do trưởng nhóm chia sẻ (ví dụ: TRAV123).
             </Text>
             <TextInput
               style={styles.modalInput}
-              placeholder="Ví dụ: TRAV123"
-              placeholderTextColor={Colors.textSecondary}
               value={inviteInput}
               onChangeText={setInviteInput}
+              placeholder="TRAV123"
+              placeholderTextColor="#94A3B8"
               autoCapitalize="characters"
             />
-            <TouchableOpacity style={styles.modalSubmitBtn} onPress={handleJoinGroup}>
-              <Text style={styles.modalSubmitText}>Vào không gian nhóm</Text>
+            <TouchableOpacity style={styles.modalConfirmBtn} onPress={handleJoinGroup}>
+              <Text style={styles.modalConfirmText}>Tham gia ngay</Text>
             </TouchableOpacity>
           </Pressable>
         </Pressable>
@@ -254,266 +343,291 @@ export const TripsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: '#F4F8FD',
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 18,
-    paddingBottom: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.94)',
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.borderSoft,
+    paddingHorizontal: 16,
+    paddingBottom: 14,
+    backgroundColor: 'transparent',
   },
   backBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: Colors.surfaceMuted,
-    borderWidth: 1,
-    borderColor: Colors.borderSoft,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },
   title: {
-    fontSize: 19,
+    fontSize: 18,
     fontWeight: '800',
-    color: Colors.primary,
-    letterSpacing: -0.4,
+    color: '#0F2C59',
   },
   headerSpacer: {
-    width: 38,
+    width: 36,
   },
   content: {
-    padding: 18,
-    gap: 12,
-    paddingBottom: 120,
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 118,
   },
   ctaRow: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 8,
+    marginBottom: 16,
   },
   primaryCta: {
     flex: 1,
+    minHeight: 42,
+    borderRadius: 14,
+    backgroundColor: '#0F2C59',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: Colors.primary,
-    paddingVertical: 13,
-    borderRadius: 999,
   },
   primaryCtaText: {
     color: Colors.white,
-    fontSize: 13.5,
-    fontWeight: '800',
+    fontSize: 12,
+    fontWeight: '700',
   },
   secondaryCta: {
     flex: 1,
+    minHeight: 42,
+    borderRadius: 14,
+    backgroundColor: '#EFF3FF',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: Colors.card,
-    paddingVertical: 13,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
   secondaryCtaText: {
-    color: Colors.primary,
-    fontSize: 13.5,
+    color: '#0F2C59',
+    fontSize: 12,
     fontWeight: '700',
   },
-  draftBanner: {
+  draftCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Colors.card,
-    borderRadius: 18,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: Colors.border,
-  },
-  draftInfo: {
-    flex: 1,
-    gap: 2,
+    borderColor: '#CBD5E1',
+    borderRadius: 14,
+    padding: 13,
+    marginBottom: 14,
+    backgroundColor: Colors.white,
   },
   draftEyebrow: {
-    fontSize: 9.5,
-    fontWeight: '800',
-    color: Colors.textSecondary,
-    letterSpacing: 0.8,
+    fontSize: 10.5,
+    color: '#4A5F7A',
+    marginBottom: 2,
   },
   draftTitle: {
-    fontSize: 13.5,
-    fontWeight: '800',
-    color: Colors.primary,
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#0F2C59',
   },
-  manualBanner: {
+  manualEntry: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    backgroundColor: Colors.creamBg,
-    borderRadius: 16,
+    justifyContent: 'space-between',
     paddingHorizontal: 14,
     paddingVertical: 12,
+    marginBottom: 16,
+    backgroundColor: '#FFF9EB',
     borderWidth: 1,
-    borderColor: Colors.creamBorder,
+    borderColor: '#EDD6A4',
+    borderRadius: 12,
   },
-  manualText: {
-    flex: 1,
+  manualEntryText: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: '#8B6B2D',
+  },
+  manualEntryArrow: {
     fontSize: 13,
-    fontWeight: '700',
-    color: Colors.warning,
+    color: '#8B6B2D',
   },
   filterRow: {
     gap: 8,
-    paddingVertical: 2,
+    marginBottom: 16,
   },
   filterPill: {
-    backgroundColor: Colors.card,
-    borderRadius: 999,
     paddingHorizontal: 14,
     paddingVertical: 8,
+    borderRadius: 999,
+    backgroundColor: Colors.white,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: '#E2E8F0',
   },
   filterPillActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: '#0F2C59',
+    borderColor: '#0F2C59',
   },
-  filterPillText: {
-    fontSize: 12.5,
-    fontWeight: '700',
-    color: Colors.textSecondary,
+  filterText: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: '#4A5F7A',
   },
-  filterPillTextActive: {
+  filterTextActive: {
     color: Colors.white,
   },
+  emptyCard: {
+    backgroundColor: Colors.white,
+    borderRadius: 18,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    alignItems: 'center',
+  },
+  emptyTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#0F2C59',
+  },
+  emptySub: {
+    fontSize: 12,
+    color: '#64748B',
+    marginTop: 4,
+  },
+  cardsList: {
+    gap: 16,
+  },
   tripCard: {
-    backgroundColor: Colors.card,
     borderRadius: 22,
     overflow: 'hidden',
+    backgroundColor: Colors.white,
     borderWidth: 1,
-    borderColor: Colors.border,
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    elevation: 3,
+    borderColor: '#C0D1F2',
   },
-  tripCoverWrap: {
-    height: 174,
+  coverBox: {
+    height: 156,
     position: 'relative',
-    justifyContent: 'space-between',
-    padding: 14,
-    backgroundColor: Colors.primaryDark,
+    backgroundColor: '#DBE4F0',
   },
-  tripCoverImg: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
+  coverImage: {
     width: '100%',
     height: '100%',
   },
-  coverTopRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
   statusBadge: {
-    backgroundColor: Colors.mintSoft,
-    borderWidth: 1,
-    borderColor: Colors.successBorder,
+    position: 'absolute',
+    top: 12,
+    left: 12,
+    backgroundColor: Colors.white,
     paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingVertical: 5,
     borderRadius: 999,
   },
-  statusBadgeText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: Colors.success,
+  statusActive: {
+    backgroundColor: '#D8F8E9',
   },
-  daysBadge: {
-    backgroundColor: 'rgba(15, 44, 89, 0.72)',
+  statusCompleted: {
+    backgroundColor: '#E9EDFF',
+  },
+  statusText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#374151',
+  },
+  durationBadge: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    backgroundColor: 'rgba(16,32,55,0.72)',
     paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingVertical: 5,
     borderRadius: 999,
   },
-  daysBadgeText: {
-    fontSize: 11,
+  durationText: {
+    fontSize: 10,
     fontWeight: '700',
     color: Colors.white,
   },
-  coverDestTitle: {
-    fontSize: 24,
-    fontWeight: '900',
+  coverTitle: {
+    position: 'absolute',
+    left: 16,
+    bottom: 14,
     color: Colors.white,
-    letterSpacing: -0.5,
+    fontSize: 22,
+    fontWeight: '800',
   },
-  tripFooter: {
+  cardCaption: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
   },
-  metaRow: {
+  captionDateRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  metaText: {
-    fontSize: 12.5,
-    fontWeight: '700',
-    color: Colors.primary,
-  },
-  metaDot: {
-    color: Colors.textSecondary,
-  },
-  metaCost: {
-    fontSize: 12,
+  captionDateText: {
+    fontSize: 11.5,
+    color: '#4A5F7A',
     fontWeight: '600',
-    color: Colors.textSecondary,
   },
-  emptyBox: {
-    backgroundColor: Colors.card,
-    borderRadius: 22,
-    padding: 28,
+  openArrow: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: '#EFF3FF',
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Colors.border,
+    justifyContent: 'center',
   },
-  emptyMascot: {
-    width: 78,
-    height: 78,
-    marginBottom: 10,
+  manageSection: {
+    borderTopWidth: 1,
+    borderTopColor: '#F1F4F8',
   },
-  emptyTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: Colors.primary,
-    marginBottom: 4,
+  manageToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
   },
-  emptySub: {
-    fontSize: 12.5,
-    color: Colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: 18,
+  manageSummary: {
+    fontSize: 11,
+    color: '#4A5F7A',
+    fontWeight: '600',
+  },
+  manageActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingBottom: 12,
+  },
+  manageBtn: {
+    backgroundColor: '#EFF3FF',
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 9,
+  },
+  manageBtnText: {
+    fontSize: 11,
+    color: '#0F2C59',
+    fontWeight: '600',
+  },
+  manageDoneNote: {
+    fontSize: 11,
+    color: '#4A5F7A',
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(8, 27, 56, 0.5)',
+    backgroundColor: 'rgba(10,22,128,0.28)',
     justifyContent: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: 22,
   },
   modalCard: {
-    backgroundColor: Colors.card,
-    borderRadius: 24,
+    backgroundColor: Colors.white,
+    borderRadius: 20,
     padding: 20,
     gap: 12,
   },
@@ -523,35 +637,34 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalTitle: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: '800',
-    color: Colors.primary,
+    color: '#0F2C59',
   },
   modalSub: {
     fontSize: 12.5,
-    color: Colors.textSecondary,
-    lineHeight: 18,
+    color: '#64748B',
   },
   modalInput: {
-    backgroundColor: Colors.surfaceMuted,
     borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 14,
+    borderColor: '#CBD8F6',
+    borderRadius: 12,
     paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingVertical: 11,
     fontSize: 15,
     fontWeight: '700',
-    color: Colors.primary,
+    color: '#0F2C59',
   },
-  modalSubmitBtn: {
-    backgroundColor: Colors.primary,
+  modalConfirmBtn: {
+    height: 46,
     borderRadius: 999,
-    paddingVertical: 13,
+    backgroundColor: '#0F2C59',
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  modalSubmitText: {
+  modalConfirmText: {
     color: Colors.white,
-    fontSize: 13.5,
-    fontWeight: '800',
+    fontSize: 14,
+    fontWeight: '700',
   },
 });

@@ -125,7 +125,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
               </Text>
             </View>
             <Image
-              source={LocalImages.mascotCool}
+              source={LocalImages.mascotWaving}
               style={styles.mascotImg}
               resizeMode="contain"
             />

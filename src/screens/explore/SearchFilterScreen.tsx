@@ -23,62 +23,62 @@ interface Props {
 
 export const SearchFilterScreen: React.FC<Props> = ({ navigation }) => {
   const [query, setQuery] = useState('');
-  const [selectedCity, setSelectedCity] = useState('Đà Nẵng');
+  const [selectedCity, setSelectedCity] = useState('TP. Hồ Chí Minh');
   const [selectedCat, setSelectedCat] = useState('Tất cả');
 
-  const cities = ['Đà Nẵng', 'Đà Lạt', 'Phú Quốc', 'Hội An', 'Nha Trang'];
+  const cities = ['TP. Hồ Chí Minh', 'Vũng Tàu', 'Đà Lạt', 'Hội An', 'Đà Nẵng'];
   const categories = ['Tất cả', 'Ăn uống', 'Cà phê', 'Tham quan', 'Check-in'];
 
   const searchResults = [
     {
-      id: 'tiem-tu-lung',
-      name: 'Tiệm Cà Phê Tú Lưng',
-      category: 'Cà phê & Check-in',
-      city: 'Đà Lạt',
-      rating: 4.8,
-      reviews: 342,
-      price: '35k – 75k',
-      image: LocalImages.dalatCabin,
+      id: 'mock-dinh-doc-lap',
+      name: 'Dinh Độc Lập',
+      category: 'Tham quan & Check-in',
+      city: 'TP. Hồ Chí Minh',
+      rating: 4.9,
+      reviews: 3400,
+      price: '65.000đ',
+      image: LocalImages.town,
     },
     {
-      id: 'my-khe',
-      name: 'Bãi biển Mỹ Khê',
-      category: 'Tham quan & Nghỉ ngơi',
-      city: 'Đà Nẵng',
-      rating: 4.9,
-      reviews: 1250,
+      id: 'mock-pho-di-bo-nguyen-hue',
+      name: 'Phố đi bộ Nguyễn Huệ & Bến Bạch Đằng',
+      category: 'Tham quan & Check-in',
+      city: 'TP. Hồ Chí Minh',
+      rating: 4.8,
+      reviews: 4200,
+      price: 'Miễn phí',
+      image: LocalImages.bridge,
+    },
+    {
+      id: 'mock-cafe-may',
+      name: 'Cà phê Chung cư 42 Nguyễn Huệ',
+      category: 'Cà phê',
+      city: 'TP. Hồ Chí Minh',
+      rating: 4.8,
+      reviews: 1560,
+      price: '50k – 90k',
+      image: LocalImages.room2,
+    },
+    {
+      id: 'mock-bai-sau-vungtau',
+      name: 'Bãi Sau (Bãi Thùy Vân)',
+      category: 'Tham quan & Check-in',
+      city: 'Vũng Tàu',
+      rating: 4.8,
+      reviews: 680,
       price: 'Miễn phí',
       image: LocalImages.beach,
     },
     {
-      id: 'nam-danh',
-      name: 'Hải sản Năm Đảnh',
+      id: 'mock-banh-khot-vungtau',
+      name: 'Bánh khọt Vũng Tàu Gốc Vú Sữa',
       category: 'Ăn uống',
-      city: 'Đà Nẵng',
-      rating: 4.7,
-      reviews: 890,
-      price: '100k – 250k',
-      image: LocalImages.food,
-    },
-    {
-      id: 'faifo-coffee',
-      name: 'Faifo Coffee Hội An',
-      category: 'Cà phê & Check-in',
-      city: 'Hội An',
-      rating: 4.6,
-      reviews: 620,
-      price: '50k – 90k',
-      image: LocalImages.town,
-    },
-    {
-      id: 'ba-na-hills',
-      name: 'Bà Nà Hills & Cầu Vàng',
-      category: 'Tham quan',
-      city: 'Đà Nẵng',
+      city: 'Vũng Tàu',
       rating: 4.9,
-      reviews: 4500,
-      price: '850k',
-      image: LocalImages.bridge,
+      reviews: 590,
+      price: '60k – 110k',
+      image: LocalImages.food,
     },
   ];
 

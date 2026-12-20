@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Image,
   ScrollView,
@@ -12,79 +12,69 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ArrowRight,
-  Calendar,
   Check,
-  Heart,
+  ChevronLeft,
+  ChevronRight,
+  MapPin,
   Search,
 } from 'lucide-react-native';
-import { LocalImages } from '../../assets/images';
 import { AppBackground } from '../../components/AppBackground';
 import { WizardHeader } from '../../components/WizardHeader';
+import { MOCK_DESTINATIONS } from '../../data/mockData';
+import { dayCount, isoDate } from '../../features/travel/model';
 import { useTravel } from '../../features/travel/TravelContext';
 import { Colors } from '../../theme/colors';
+import { resolveImageSource } from '../../theme/imageHelper';
 
-const POPULAR_DESTINATIONS = [
-  { name: 'Đà Nẵng', sub: 'Thành phố biển năng động', img: LocalImages.bridge },
-  { name: 'Đà Lạt', sub: 'Thành phố ngàn hoa mộng mơ', img: LocalImages.dalatCabin },
-  { name: 'Hội An', sub: 'Nét đẹp phố cổ đèn lồng', img: LocalImages.town },
-  { name: 'Phú Quốc', sub: 'Thiên đường biển đảo ngọc', img: LocalImages.beach },
-];
-
-const OTHER_DESTINATIONS = [
-  { name: 'Nha Trang', sub: 'Biển xanh, cát trắng nắng vàng', img: LocalImages.resort },
-  { name: 'Sapa', sub: 'Săn mây, khám phá núi rừng', img: LocalImages.room2 },
-  { name: 'Ninh Bình', sub: 'Non nước hữu tình Tràng An', img: LocalImages.bay },
-  { name: 'Huế', sub: 'Cố đô trầm mặc bên sông Hương', img: LocalImages.vietnamHero },
-];
-
-const DURATION_PRESETS = [
-  { label: '2N1Đ', start: '17/10/2026', end: '18/10/2026', text: '2 ngày 1 đêm' },
-  { label: '3N2Đ', start: '17/10/2026', end: '19/10/2026', text: '3 ngày 2 đêm' },
-  { label: '4N3Đ', start: '17/10/2026', end: '20/10/2026', text: '4 ngày 3 đêm' },
-  { label: '5N4Đ', start: '17/10/2026', end: '21/10/2026', text: '5 ngày 4 đêm' },
-];
-
-interface WizardDestinationScreenProps {
-  navigation: any;
-}
-
-export const WizardDestinationScreen: React.FC<WizardDestinationScreenProps> = ({
-  navigation,
-}) => {
+export const WizardDestinationScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const { wizardData, setWizardData } = useTravel();
-  const [search, setSearch] = useState('');
-  const [favorites, setFavorites] = useState<string[]>(['Đà Lạt', 'Đà Nẵng']);
+  const [query, setQuery] = useState('');
 
-  const filterItem = (item: (typeof POPULAR_DESTINATIONS)[0]) =>
-    item.name.toLowerCase().includes(search.toLowerCase()) ||
-    item.sub.toLowerCase().includes(search.toLowerCase());
+  const start = isoDate(wizardData.startDate) || '2026-10-17';
+  const end = isoDate(wizardData.endDate) || '2026-10-19';
+  const [month, setMonth] = useState(
+    () => new Date(`${start.slice(0, 7) || '2026-10'}-01T12:00:00Z`)
+  );
+  const [pickingEnd, setPickingEnd] = useState(false);
 
-  const filteredPopular = POPULAR_DESTINATIONS.filter(filterItem);
-  const filteredOthers = OTHER_DESTINATIONS.filter(filterItem);
+  const year = month.getUTCFullYear();
+  const m = month.getUTCMonth();
+  const monthLength = new Date(Date.UTC(year, m + 1, 0)).getUTCDate();
+  const offset = (month.getUTCDay() + 6) % 7;
 
-  const toggleFav = (name: string) => {
-    setFavorites((prev) =>
-      prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name]
+  const days = dayCount(start, end);
+  const datesValid =
+    Number.isFinite(Date.parse(start)) &&
+    Number.isFinite(Date.parse(end)) &&
+    days >= 1 &&
+    days <= 30;
+  const valid = !!wizardData.destination && datesValid;
+
+  const destinationCards = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return MOCK_DESTINATIONS.filter(
+      (d) =>
+        ['tphcm', 'vungtau'].includes(d.id) &&
+        (!q || d.title.toLowerCase().includes(q))
     );
-  };
+  }, [query]);
 
-  const handleSelect = (dest: (typeof POPULAR_DESTINATIONS)[0]) => {
+  const chooseDate = (key: string) => {
+    const a = !pickingEnd || key < start ? key : start;
+    const b = key < start || !pickingEnd ? key : key;
+    const count = dayCount(a, b);
     setWizardData((prev) => ({
       ...prev,
-      destination: dest.name,
-      destinationTagline: dest.sub,
-      destinationImage: dest.img as any,
+      startDate: a,
+      endDate: b,
+      durationText: `${count} ngày · ${Math.max(0, count - 1)} đêm`,
+      stayId: undefined,
+      checkIn: undefined,
+      checkOut: undefined,
+      stayDatesMode: 'trip',
     }));
-  };
-
-  const handleSelectDuration = (preset: (typeof DURATION_PRESETS)[0]) => {
-    setWizardData((prev) => ({
-      ...prev,
-      startDate: preset.start,
-      endDate: preset.end,
-      durationText: preset.text,
-    }));
+    setPickingEnd(!pickingEnd || key < start);
   };
 
   return (
@@ -93,184 +83,180 @@ export const WizardDestinationScreen: React.FC<WizardDestinationScreenProps> = (
       <WizardHeader
         navigation={navigation}
         step={1}
-        titleContext={wizardData.destination || 'Chọn điểm đến'}
+        totalSteps={6}
+        titleContext={wizardData.destination || 'Việt Nam'}
       />
 
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={styles.body}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.titleSection}>
-          <Text style={styles.eyebrow}>BẮT ĐẦU CHUYẾN ĐI</Text>
-          <Text style={styles.title}>Đi đâu, khi nào?</Text>
-          <Text style={styles.subtitle}>
-            Chọn điểm đến và ngày đi. Lumi sẽ lo phần lịch trình tối ưu.
+        {/* Intro */}
+        <View style={styles.intro}>
+          <Text style={styles.introEyebrow}>Bắt đầu chuyến đi</Text>
+          <Text style={styles.introTitle}>Đi đâu, khi nào?</Text>
+          <Text style={styles.introSub}>
+            Chọn điểm đến và ngày đi. Lumi sẽ lo phần lịch trình.
           </Text>
         </View>
 
-        {/* Search Input Pill */}
-        <View style={styles.searchBox}>
-          <Search size={18} color={Colors.secondary} />
-          <TextInput
-            placeholder="Bạn muốn đi đâu?"
-            placeholderTextColor={Colors.textSecondary}
-            value={search}
-            onChangeText={setSearch}
-            style={styles.searchInput}
-          />
-        </View>
+        {/* Destination Picker */}
+        <View style={styles.section}>
+          <View style={styles.sectionTitleRow}>
+            <MapPin size={17} color="#E59A28" />
+            <Text style={styles.sectionTitle}>Bạn muốn đến đâu?</Text>
+          </View>
 
-        {/* Popular Destinations Grid */}
-        <View style={styles.sectionWrap}>
-          <Text style={styles.sectionTitle}>Điểm đến nổi bật</Text>
-          <View style={styles.grid}>
-            {filteredPopular.map((item) => {
-              const isSelected = wizardData.destination === item.name;
-              const isFav = favorites.includes(item.name);
+          <View style={styles.searchPill}>
+            <Search size={18} color="#FFA62B" />
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Bạn muốn đi đâu?"
+              placeholderTextColor="#94A3B8"
+              value={query}
+              onChangeText={setQuery}
+            />
+            <ArrowRight size={17} color="#FFA62B" />
+          </View>
+
+          <View style={styles.destGrid}>
+            {destinationCards.map((d) => {
+              const selected = wizardData.destination === d.title;
               return (
                 <TouchableOpacity
-                  key={item.name}
-                  style={[styles.card, isSelected && styles.selectedCard]}
-                  onPress={() => handleSelect(item)}
-                  activeOpacity={0.88}
+                  key={d.id}
+                  style={[styles.destCard, selected && styles.destCardSelected]}
+                  onPress={() =>
+                    setWizardData((prev) => ({
+                      ...prev,
+                      destination: d.title,
+                      destinationImage: d.image,
+                      destinationTagline: d.tagline,
+                      stayId: undefined,
+                      checkIn: undefined,
+                      checkOut: undefined,
+                      mustVisitPlaces: [],
+                    }))
+                  }
+                  activeOpacity={0.86}
                 >
-                  <View style={styles.cardImageWrapper}>
-                    <Image source={item.img} style={styles.cardImage} />
-                    <TouchableOpacity
-                      style={styles.favButton}
-                      onPress={() => toggleFav(item.name)}
-                      activeOpacity={0.8}
-                    >
-                      <Heart
-                        size={14}
-                        color={isFav ? '#F43F5E' : '#94A3B8'}
-                        fill={isFav ? '#F43F5E' : 'transparent'}
-                      />
-                    </TouchableOpacity>
-                    {isSelected && (
-                      <View style={styles.checkBadge}>
-                        <Check size={12} color={Colors.white} strokeWidth={3} />
-                      </View>
-                    )}
-                  </View>
-                  <View style={styles.cardInfo}>
-                    <Text style={styles.cardName} numberOfLines={1}>
-                      {item.name}
-                    </Text>
-                    <Text style={styles.cardSub} numberOfLines={1}>
-                      {item.sub}
-                    </Text>
-                  </View>
+                  <Image
+                    source={resolveImageSource(d.image)}
+                    style={styles.destImg}
+                    resizeMode="cover"
+                  />
+                  <Text style={styles.destLabel}>{d.title}</Text>
+                  {selected && (
+                    <View style={styles.destCheck}>
+                      <Check size={13} color={Colors.white} strokeWidth={3} />
+                    </View>
+                  )}
                 </TouchableOpacity>
               );
             })}
           </View>
         </View>
 
-        {/* Other Destinations */}
-        {filteredOthers.length > 0 && (
-          <View style={styles.sectionWrap}>
-            <Text style={styles.sectionTitle}>Các điểm đến khác</Text>
-            <View style={styles.grid}>
-              {filteredOthers.map((item) => {
-                const isSelected = wizardData.destination === item.name;
-                const isFav = favorites.includes(item.name);
-                return (
-                  <TouchableOpacity
-                    key={item.name}
-                    style={[styles.card, isSelected && styles.selectedCard]}
-                    onPress={() => handleSelect(item)}
-                    activeOpacity={0.88}
-                  >
-                    <View style={styles.cardImageWrapper}>
-                      <Image source={item.img} style={styles.cardImage} />
-                      <TouchableOpacity
-                        style={styles.favButton}
-                        onPress={() => toggleFav(item.name)}
-                        activeOpacity={0.8}
-                      >
-                        <Heart
-                          size={14}
-                          color={isFav ? '#F43F5E' : '#94A3B8'}
-                          fill={isFav ? '#F43F5E' : 'transparent'}
-                        />
-                      </TouchableOpacity>
-                      {isSelected && (
-                        <View style={styles.checkBadge}>
-                          <Check size={12} color={Colors.white} strokeWidth={3} />
-                        </View>
-                      )}
-                    </View>
-                    <View style={styles.cardInfo}>
-                      <Text style={styles.cardName} numberOfLines={1}>
-                        {item.name}
-                      </Text>
-                      <Text style={styles.cardSub} numberOfLines={1}>
-                        {item.sub}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                );
-              })}
+        {/* Interactive Calendar */}
+        <View style={styles.calendarCard}>
+          <View style={styles.dateRangeBanner}>
+            <View style={styles.dateCol}>
+              <Text style={styles.dateLabel}>Ngày đi</Text>
+              <Text style={styles.dateValue}>{start.split('-').reverse().join('/')}</Text>
+            </View>
+            <ArrowRight size={16} color="#0F2C59" />
+            <View style={styles.dateCol}>
+              <Text style={styles.dateLabel}>Ngày về</Text>
+              <Text style={styles.dateValue}>{end.split('-').reverse().join('/')}</Text>
             </View>
           </View>
-        )}
 
-        {/* Inline Dates Card (matching web prototype Step 1/6) */}
-        <View style={styles.dateCard}>
-          <View style={styles.dateHeader}>
-            <Calendar size={16} color={Colors.secondary} />
-            <Text style={styles.dateHeading}>Thời gian chuyến đi</Text>
-            <Text style={styles.dateDurationPill}>
-              {wizardData.durationText || '3 ngày 2 đêm'}
+          <View style={styles.monthBar}>
+            <TouchableOpacity
+              style={styles.monthArrowBtn}
+              onPress={() => setMonth(new Date(Date.UTC(year, m - 1, 1, 12)))}
+              accessibilityLabel="Tháng trước"
+            >
+              <ChevronLeft size={18} color="#0F2C59" />
+            </TouchableOpacity>
+            <Text style={styles.monthTitle}>
+              Tháng {m + 1}, {year}
             </Text>
+            <TouchableOpacity
+              style={styles.monthArrowBtn}
+              onPress={() => setMonth(new Date(Date.UTC(year, m + 1, 1, 12)))}
+              accessibilityLabel="Tháng sau"
+            >
+              <ChevronRight size={18} color="#0F2C59" />
+            </TouchableOpacity>
           </View>
 
-          <View style={styles.dateDualRow}>
-            <View style={styles.dateBox}>
-              <Text style={styles.dateBoxLabel}>Ngày đi</Text>
-              <Text style={styles.dateBoxValue}>
-                {wizardData.startDate || '17/10/2026'}
-              </Text>
-            </View>
-            <ArrowRight size={16} color={Colors.secondary} />
-            <View style={styles.dateBox}>
-              <Text style={styles.dateBoxLabel}>Ngày về</Text>
-              <Text style={styles.dateBoxValue}>
-                {wizardData.endDate || '19/10/2026'}
-              </Text>
-            </View>
-          </View>
+          <View style={styles.calendarGrid}>
+            {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((dow) => (
+              <View key={dow} style={styles.calendarCell}>
+                <Text style={styles.calendarDow}>{dow}</Text>
+              </View>
+            ))}
 
-          <View style={styles.durationRow}>
-            {DURATION_PRESETS.map((p) => {
-              const active = wizardData.durationText === p.text;
+            {Array.from({ length: offset }, (_, idx) => (
+              <View key={`empty-${idx}`} style={styles.calendarCell} />
+            ))}
+
+            {Array.from({ length: monthLength }, (_, idx) => {
+              const dayNum = idx + 1;
+              const key = `${year}-${String(m + 1).padStart(2, '0')}-${String(dayNum).padStart(
+                2,
+                '0'
+              )}`;
+              const isEdge = key === start || key === end;
+              const inRange = key > start && key < end;
               return (
-                <TouchableOpacity
-                  key={p.label}
-                  style={[styles.durChip, active && styles.durChipActive]}
-                  onPress={() => handleSelectDuration(p)}
-                  activeOpacity={0.85}
-                >
-                  <Text style={[styles.durChipText, active && styles.durChipTextActive]}>
-                    {p.label}
-                  </Text>
-                </TouchableOpacity>
+                <View key={key} style={styles.calendarCell}>
+                  <TouchableOpacity
+                    style={[
+                      styles.dayBtn,
+                      inRange && styles.dayInRange,
+                      isEdge && styles.dayEdge,
+                    ]}
+                    onPress={() => chooseDate(key)}
+                    activeOpacity={0.75}
+                  >
+                    <Text
+                      style={[
+                        styles.dayText,
+                        inRange && styles.dayTextInRange,
+                        isEdge && styles.dayTextEdge,
+                      ]}
+                    >
+                      {dayNum}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               );
             })}
           </View>
+
+          <Text style={styles.calendarHint}>
+            {pickingEnd
+              ? 'Chọn ngày về để hoàn tất.'
+              : `${datesValid ? `${days} ngày · ` : ''}Chạm ngày đi, sau đó ngày về.`}
+          </Text>
+          {!datesValid && (
+            <Text style={styles.validationText}>
+              Chọn khoảng ngày hợp lệ, tối đa 30 ngày.
+            </Text>
+          )}
         </View>
       </ScrollView>
 
-      {/* Bottom CTA */}
-      <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 14) + 6 }]}>
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 14) + 6 }]}>
         <TouchableOpacity
-          style={[styles.nextButton, !wizardData.destination && styles.disabledButton]}
-          disabled={!wizardData.destination}
+          style={[styles.nextBtn, !valid && styles.nextBtnDisabled]}
+          disabled={!valid}
           onPress={() => navigation.navigate('WizardPlaces')}
           activeOpacity={0.88}
         >
-          <Text style={styles.nextButtonText}>Tiếp tục</Text>
+          <Text style={styles.nextBtnText}>Tiếp tục</Text>
           <ArrowRight size={18} color={Colors.white} />
         </TouchableOpacity>
       </View>
@@ -279,220 +265,227 @@ export const WizardDestinationScreen: React.FC<WizardDestinationScreenProps> = (
 };
 
 const styles = StyleSheet.create({
-  scrollContent: {
-    padding: 18,
-    gap: 16,
-    paddingBottom: 112,
+  screen: {
+    flex: 1,
+    backgroundColor: '#F4F8FD',
   },
-  titleSection: {
-    gap: 3,
+  body: {
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 28,
+    gap: 20,
   },
-  eyebrow: {
-    fontSize: 10.5,
+  intro: {},
+  introEyebrow: {
+    fontSize: 11,
+    color: '#677E9C',
+    fontWeight: '600',
+  },
+  introTitle: {
+    fontSize: 25,
     fontWeight: '800',
-    color: Colors.secondary,
-    letterSpacing: 0.9,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: Colors.primary,
+    color: '#0F2C59',
     letterSpacing: -0.6,
+    marginTop: 5,
+    marginBottom: 6,
   },
-  subtitle: {
-    fontSize: 13,
-    color: Colors.textSecondary,
+  introSub: {
+    fontSize: 12.5,
     lineHeight: 19,
+    color: '#607897',
   },
-  searchBox: {
+  section: {},
+  sectionTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.card,
-    borderRadius: 999,
-    paddingHorizontal: 16,
-    height: 48,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    gap: 7,
+    marginBottom: 12,
+  },
+  sectionTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#0F2C59',
+  },
+  searchPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 10,
+    paddingHorizontal: 16,
+    height: 46,
+    backgroundColor: Colors.white,
+    borderRadius: 999,
+    marginBottom: 14,
+    shadowColor: '#173b6c',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    elevation: 2,
   },
   searchInput: {
     flex: 1,
-    fontSize: 14,
-    color: Colors.text,
-    fontWeight: '500',
+    fontSize: 13,
+    color: '#41536D',
   },
-  sectionWrap: {
+  destGrid: {
+    flexDirection: 'row',
     gap: 10,
   },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: Colors.primary,
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-  },
-  card: {
-    width: '48%',
-    backgroundColor: Colors.card,
-    borderRadius: 18,
+  destCard: {
+    flex: 1,
+    borderRadius: 20,
     overflow: 'hidden',
-    borderWidth: 1.5,
-    borderColor: Colors.border,
-  },
-  selectedCard: {
-    borderColor: Colors.primary,
+    backgroundColor: Colors.white,
     borderWidth: 2,
-  },
-  cardImageWrapper: {
-    height: 112,
+    borderColor: 'transparent',
     position: 'relative',
   },
-  cardImage: {
+  destCardSelected: {
+    borderColor: '#163C70',
+  },
+  destImg: {
     width: '100%',
-    height: '100%',
+    height: 92,
   },
-  favButton: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.92)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkBadge: {
-    position: 'absolute',
-    top: 8,
-    left: 8,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: Colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cardInfo: {
+  destLabel: {
     padding: 10,
-  },
-  cardName: {
-    fontSize: 14.5,
-    fontWeight: '800',
-    color: Colors.primary,
-  },
-  cardSub: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    marginTop: 1,
-  },
-  dateCard: {
-    backgroundColor: Colors.card,
-    borderRadius: 20,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    gap: 12,
-  },
-  dateHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  dateHeading: {
-    flex: 1,
-    fontSize: 14.5,
-    fontWeight: '800',
-    color: Colors.primary,
-  },
-  dateDurationPill: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: Colors.primary,
-    backgroundColor: Colors.primaryLight,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 999,
-  },
-  dateDualRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  dateBox: {
-    flex: 1,
-    backgroundColor: Colors.surfaceMuted,
-    borderRadius: 14,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderWidth: 1,
-    borderColor: Colors.borderSoft,
-  },
-  dateBoxLabel: {
-    fontSize: 10.5,
+    fontSize: 12.5,
     fontWeight: '700',
-    color: Colors.textSecondary,
+    color: '#0F2C59',
   },
-  dateBoxValue: {
-    fontSize: 13.5,
-    fontWeight: '800',
-    color: Colors.primary,
-    marginTop: 2,
-  },
-  durationRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  durChip: {
-    flex: 1,
-    paddingVertical: 8,
-    borderRadius: 999,
-    alignItems: 'center',
-    backgroundColor: Colors.surfaceMuted,
-    borderWidth: 1,
-    borderColor: Colors.borderSoft,
-  },
-  durChipActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
-  },
-  durChipText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: Colors.textSecondary,
-  },
-  durChipTextActive: {
-    color: Colors.white,
-  },
-  bottomBar: {
+  destCheck: {
     position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: 'rgba(255, 255, 255, 0.96)',
-    paddingHorizontal: 18,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: Colors.borderSoft,
+    right: 8,
+    top: 8,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#173C70',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  nextButton: {
-    backgroundColor: Colors.primary,
+  calendarCard: {
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: '#DAE4F3',
+    borderRadius: 24,
+    padding: 14,
+  },
+  dateRangeBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    backgroundColor: '#EDF3FC',
+    borderRadius: 15,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+  },
+  dateCol: {
+    alignItems: 'center',
+  },
+  dateLabel: {
+    fontSize: 10.5,
+    color: '#6A7D98',
+  },
+  dateValue: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: '#1B3E6F',
+    marginTop: 3,
+  },
+  monthBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 18,
+    marginBottom: 10,
+  },
+  monthArrowBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#F6F8FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  monthTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#0F2C59',
+  },
+  calendarGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  calendarCell: {
+    width: '14.28%',
+    paddingVertical: 2,
+    alignItems: 'center',
+  },
+  calendarDow: {
+    fontSize: 10.5,
+    color: '#4A5F7A',
+    paddingVertical: 5,
+    fontWeight: '600',
+  },
+  dayBtn: {
+    width: '88%',
+    height: 36,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dayInRange: {
+    backgroundColor: '#E8EEFB',
+  },
+  dayEdge: {
+    backgroundColor: '#0F2C59',
+  },
+  dayText: {
+    fontSize: 12.5,
+    color: '#0F2C59',
+  },
+  dayTextInRange: {
+    color: '#0F2C59',
+    fontWeight: '600',
+  },
+  dayTextEdge: {
+    color: Colors.white,
+    fontWeight: '800',
+  },
+  calendarHint: {
+    fontSize: 11,
+    color: '#677E9D',
+    textAlign: 'center',
+    marginTop: 12,
+  },
+  validationText: {
+    fontSize: 12,
+    color: '#BA1A1A',
+    textAlign: 'center',
+    marginTop: 6,
+  },
+  footer: {
+    backgroundColor: '#FCFDFF',
+    borderTopWidth: 1,
+    borderTopColor: '#E8EEFB',
+    paddingHorizontal: 20,
+    paddingTop: 12,
+  },
+  nextBtn: {
+    height: 48,
     borderRadius: 999,
-    paddingVertical: 15,
+    backgroundColor: '#0F2C59',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
-  disabledButton: {
-    opacity: 0.5,
+  nextBtnDisabled: {
+    opacity: 0.45,
   },
-  nextButtonText: {
+  nextBtnText: {
     color: Colors.white,
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: 14.5,
+    fontWeight: '700',
   },
 });
