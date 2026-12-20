@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowLeft, X } from 'lucide-react-native';
+import { ArrowLeft, HelpCircle, X } from 'lucide-react-native';
 import { Colors } from '../theme/colors';
 
 interface WizardHeaderProps {
@@ -9,6 +9,7 @@ interface WizardHeaderProps {
   step: number;
   totalSteps?: number;
   titleContext?: string;
+  onHelpPress?: () => void;
 }
 
 /**
@@ -19,6 +20,7 @@ export const WizardHeader: React.FC<WizardHeaderProps> = ({
   step,
   totalSteps = 6,
   titleContext,
+  onHelpPress,
 }) => {
   const insets = useSafeAreaInsets();
 
@@ -39,14 +41,26 @@ export const WizardHeader: React.FC<WizardHeaderProps> = ({
           {titleContext ? ` · ${titleContext}` : ''}
         </Text>
 
-        <TouchableOpacity
-          style={styles.circleBtn}
-          onPress={() => navigation.navigate('MainTabs')}
-          activeOpacity={0.8}
-          accessibilityLabel="Đóng"
-        >
-          <X size={19} color={Colors.textSecondary} />
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          {onHelpPress && (
+            <TouchableOpacity
+              style={styles.circleBtn}
+              onPress={onHelpPress}
+              activeOpacity={0.8}
+              accessibilityLabel="Hướng dẫn Lumi"
+            >
+              <HelpCircle size={18} color="#FFA62B" />
+            </TouchableOpacity>
+          )}
+          <TouchableOpacity
+            style={styles.circleBtn}
+            onPress={() => navigation.navigate('MainTabs')}
+            activeOpacity={0.8}
+            accessibilityLabel="Đóng"
+          >
+            <X size={19} color={Colors.textSecondary} />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <View style={styles.segmentsRow}>

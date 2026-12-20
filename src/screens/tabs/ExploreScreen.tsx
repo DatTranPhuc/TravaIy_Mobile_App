@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Alert,
   Image,
@@ -19,6 +19,7 @@ import {
   ArrowUpRight,
   Bookmark,
   Heart,
+  HelpCircle,
   Map,
   MapPin,
   Mic,
@@ -29,8 +30,10 @@ import {
 } from 'lucide-react-native';
 import { LocalImages } from '../../assets/images';
 import { AppBackground } from '../../components/AppBackground';
+import { LumiGuideModal } from '../../components/LumiGuideModal';
 import { MOCK_DESTINATIONS, MOCK_PLACES } from '../../data/mockData';
 import { images, STAYS } from '../../features/travel/fixtures';
+import { EXPLORE_GUIDE } from '../../features/travel/lumiGuides';
 import { useTravel } from '../../features/travel/TravelContext';
 import { Colors } from '../../theme/colors';
 import { resolveImageSource } from '../../theme/imageHelper';
@@ -54,6 +57,11 @@ export const ExploreScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
   const [showVoiceModal, setShowVoiceModal] = useState(false);
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [selectedCollection, setSelectedCollection] = useState('Muốn đi Vũng Tàu');
+  const [guideVisible, setGuideVisible] = useState(false);
+
+  const headerActionsRef = useRef<React.ComponentRef<typeof View> | null>(null);
+  const searchBarRef = useRef<React.ComponentRef<typeof View> | null>(null);
+  const categoryRowRef = useRef<React.ComponentRef<typeof View> | null>(null);
 
   const handleSelectDest = (dest: (typeof MOCK_DESTINATIONS)[0]) => {
     setWizardData((prev) => ({
@@ -92,7 +100,7 @@ export const ExploreScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
         <View style={styles.headerTopRow}>
           <Text style={styles.headerTitle}>Khám phá</Text>
 
-          <View style={styles.headerActions}>
+          <View ref={headerActionsRef} collapsable={false} style={styles.headerActions}>
             <TouchableOpacity
               style={styles.mapPill}
               onPress={() => navigation.navigate('MapView')}
@@ -109,11 +117,19 @@ export const ExploreScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
             >
               <Bookmark size={17} color="#FFA62B" />
             </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.bookmarkBtn}
+              onPress={() => setGuideVisible(true)}
+              activeOpacity={0.85}
+              accessibilityLabel="Hướng dẫn Lumi"
+            >
+              <HelpCircle size={17} color="#FFA62B" />
+            </TouchableOpacity>
           </View>
         </View>
 
         {/* Search Input */}
-        <View style={styles.searchBar}>
+        <View ref={searchBarRef} collapsable={false} style={styles.searchBar}>
           <Search size={17} color="#FFA62B" />
           <TextInput
             style={styles.searchInput}
@@ -134,6 +150,7 @@ export const ExploreScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
         </View>
 
         {/* Category Chips */}
+        <View ref={categoryRowRef} collapsable={false}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -162,6 +179,7 @@ export const ExploreScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
             );
           })}
         </ScrollView>
+        </View>
       </View>
 
       <ScrollView
@@ -483,6 +501,14 @@ export const ExploreScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
           </Pressable>
         </Pressable>
       </Modal>
+
+      <LumiGuideModal
+        visible={guideVisible}
+        onClose={() => setGuideVisible(false)}
+        guideTitle={EXPLORE_GUIDE.title}
+        steps={EXPLORE_GUIDE.steps}
+        targetRefs={[headerActionsRef, searchBarRef, categoryRowRef]}
+      />
     </AppBackground>
   );
 };

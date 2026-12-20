@@ -11,39 +11,10 @@ import {
 } from 'react-native';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react-native';
 import { LocalImages } from '../assets/images';
+import { GuideStep, HOME_GUIDE } from '../features/travel/lumiGuides';
 import { Colors } from '../theme/colors';
 
-export interface GuideStep {
-  title: string;
-  text: string;
-  mascot: keyof typeof LocalImages;
-  isPill?: boolean;
-}
-
-const HOME_GUIDE_STEPS: GuideStep[] = [
-  {
-    title: 'Bắt đầu chuyến đi mới',
-    text: 'Chạm Chọn điểm đến để chọn thành phố, ngày đi và để Lumi lên lịch trình cho bạn.',
-    mascot: 'mascotNonla',
-    isPill: true,
-  },
-  {
-    title: 'Tìm chỗ ở & Bản đồ ảnh',
-    text: 'Mở nhanh bộ sưu tập khách sạn theo ngân sách hoặc xem lại ảnh kỷ niệm trên bản đồ.',
-    mascot: 'mascotMap',
-  },
-  {
-    title: 'Tiếp tục kế hoạch đang có',
-    text: 'Chạm vào thẻ chuyến đi để vào thẳng lịch hôm nay, lịch từng ngày và công cụ nhóm.',
-    mascot: 'mascotTour',
-  },
-  {
-    title: 'Trợ lý & Hướng dẫn Lumi',
-    text: 'Mở Hỏi Lumi để hỏi lịch, chi tiêu, đường đi; hoặc bấm nút ? trên đầu trang để xem lại hướng dẫn.',
-    mascot: 'mascotAnnounce',
-    isPill: true,
-  },
-];
+export type { GuideStep };
 
 interface SpotRect {
   x: number;
@@ -55,6 +26,8 @@ interface SpotRect {
 interface LumiGuideModalProps {
   visible: boolean;
   onClose: () => void;
+  guideTitle?: string;
+  steps?: GuideStep[];
   targetRefs?: React.RefObject<React.ComponentRef<typeof View> | null>[];
   onStepChange?: (stepIndex: number) => void;
 }
@@ -62,6 +35,8 @@ interface LumiGuideModalProps {
 export const LumiGuideModal: React.FC<LumiGuideModalProps> = ({
   visible,
   onClose,
+  guideTitle = HOME_GUIDE.title,
+  steps = HOME_GUIDE.steps,
   targetRefs = [],
   onStepChange,
 }) => {
@@ -106,9 +81,10 @@ export const LumiGuideModal: React.FC<LumiGuideModalProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, step]);
 
-  const current = HOME_GUIDE_STEPS[step] || HOME_GUIDE_STEPS[0];
+  const activeSteps = steps.length > 0 ? steps : HOME_GUIDE.steps;
+  const current = activeSteps[step] || activeSteps[0];
   const isFirst = step === 0;
-  const isLast = step === HOME_GUIDE_STEPS.length - 1;
+  const isLast = step === activeSteps.length - 1;
 
   const cardWidth = Math.min(340, screenW - 28);
   const cardLeft = (screenW - cardWidth) / 2;
@@ -220,7 +196,7 @@ export const LumiGuideModal: React.FC<LumiGuideModalProps> = ({
             />
             <View style={styles.headerCopy}>
               <Text style={styles.category}>
-                Trang chủ · {step + 1}/{HOME_GUIDE_STEPS.length}
+                {guideTitle} · {step + 1}/{activeSteps.length}
               </Text>
               <Text style={styles.title}>{current.title}</Text>
             </View>
@@ -229,7 +205,7 @@ export const LumiGuideModal: React.FC<LumiGuideModalProps> = ({
           <Text style={styles.bodyText}>{current.text}</Text>
 
           <View style={styles.progressRow}>
-            {HOME_GUIDE_STEPS.map((_, idx) => (
+            {activeSteps.map((_, idx) => (
               <View
                 key={idx}
                 style={[

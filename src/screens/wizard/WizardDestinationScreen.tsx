@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   Image,
   ScrollView,
@@ -19,8 +19,10 @@ import {
   Search,
 } from 'lucide-react-native';
 import { AppBackground } from '../../components/AppBackground';
+import { LumiGuideModal } from '../../components/LumiGuideModal';
 import { WizardHeader } from '../../components/WizardHeader';
 import { MOCK_DESTINATIONS } from '../../data/mockData';
+import { WIZARD_DESTINATION_GUIDE } from '../../features/travel/lumiGuides';
 import { dayCount, isoDate } from '../../features/travel/model';
 import { useTravel } from '../../features/travel/TravelContext';
 import { Colors } from '../../theme/colors';
@@ -30,6 +32,15 @@ export const WizardDestinationScreen: React.FC<{ navigation: any }> = ({ navigat
   const insets = useSafeAreaInsets();
   const { wizardData, setWizardData } = useTravel();
   const [query, setQuery] = useState('');
+  const [guideVisible, setGuideVisible] = useState(false);
+
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
+  const destListRef = useRef<React.ComponentRef<typeof View> | null>(null);
+  const calendarRef = useRef<React.ComponentRef<typeof View> | null>(null);
+
+  const handleGuideStepChange = (stepIndex: number) => {
+    scrollRef.current?.scrollTo({ y: stepIndex === 1 ? 220 : 0, animated: false });
+  };
 
   const start = isoDate(wizardData.startDate) || '2026-10-17';
   const end = isoDate(wizardData.endDate) || '2026-10-19';
@@ -85,9 +96,11 @@ export const WizardDestinationScreen: React.FC<{ navigation: any }> = ({ navigat
         step={1}
         totalSteps={6}
         titleContext={wizardData.destination || 'Việt Nam'}
+        onHelpPress={() => setGuideVisible(true)}
       />
 
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={styles.body}
         showsVerticalScrollIndicator={false}
       >
@@ -119,7 +132,7 @@ export const WizardDestinationScreen: React.FC<{ navigation: any }> = ({ navigat
             <ArrowRight size={17} color="#FFA62B" />
           </View>
 
-          <View style={styles.destGrid}>
+          <View ref={destListRef} collapsable={false} style={styles.destGrid}>
             {destinationCards.map((d) => {
               const selected = wizardData.destination === d.title;
               return (
@@ -158,7 +171,7 @@ export const WizardDestinationScreen: React.FC<{ navigation: any }> = ({ navigat
         </View>
 
         {/* Interactive Calendar */}
-        <View style={styles.calendarCard}>
+        <View ref={calendarRef} collapsable={false} style={styles.calendarCard}>
           <View style={styles.dateRangeBanner}>
             <View style={styles.dateCol}>
               <Text style={styles.dateLabel}>Ngày đi</Text>
@@ -260,6 +273,15 @@ export const WizardDestinationScreen: React.FC<{ navigation: any }> = ({ navigat
           <ArrowRight size={18} color={Colors.white} />
         </TouchableOpacity>
       </View>
+
+      <LumiGuideModal
+        visible={guideVisible}
+        onClose={() => setGuideVisible(false)}
+        guideTitle={WIZARD_DESTINATION_GUIDE.title}
+        steps={WIZARD_DESTINATION_GUIDE.steps}
+        targetRefs={[destListRef, calendarRef]}
+        onStepChange={handleGuideStepChange}
+      />
     </AppBackground>
   );
 };

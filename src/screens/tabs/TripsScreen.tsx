@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Alert,
   Image,
@@ -20,13 +20,16 @@ import {
   CalendarDays,
   ChevronDown,
   ChevronUp,
+  HelpCircle,
   Plus,
   Users,
   X,
 } from 'lucide-react-native';
 import { currentTripDay } from '../../features/travel/coreLoop';
 import { AppBackground } from '../../components/AppBackground';
+import { LumiGuideModal } from '../../components/LumiGuideModal';
 import { images } from '../../features/travel/fixtures';
+import { TRIPS_GUIDE } from '../../features/travel/lumiGuides';
 import type { ActivePlan } from '../../features/travel/model';
 import { useTravel } from '../../features/travel/TravelContext';
 import { Colors } from '../../theme/colors';
@@ -46,6 +49,11 @@ export const TripsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const [expandedManage, setExpandedManage] = useState<Record<string, boolean>>({});
   const [inviteModalVisible, setInviteModalVisible] = useState(false);
   const [inviteInput, setInviteInput] = useState('');
+  const [guideVisible, setGuideVisible] = useState(false);
+
+  const ctaRowRef = useRef<React.ComponentRef<typeof View> | null>(null);
+  const filterRowRef = useRef<React.ComponentRef<typeof View> | null>(null);
+  const tripsListRef = useRef<React.ComponentRef<typeof View> | null>(null);
 
   const shown = trips.filter((t) => filter === 'all' || (tripStatuses[t.id] || 'planned') === filter);
 
@@ -89,7 +97,13 @@ export const TripsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
           <ArrowLeft size={20} color="#FFA62B" />
         </TouchableOpacity>
         <Text style={styles.title}>Chuyến đi của tôi</Text>
-        <View style={styles.headerSpacer} />
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={() => setGuideVisible(true)}
+          accessibilityLabel="Hướng dẫn Lumi"
+        >
+          <HelpCircle size={20} color="#FFA62B" />
+        </TouchableOpacity>
       </View>
 
       <ScrollView
@@ -97,7 +111,7 @@ export const TripsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
         showsVerticalScrollIndicator={false}
       >
         {/* Dual Quick Actions */}
-        <View style={styles.ctaRow}>
+        <View ref={ctaRowRef} collapsable={false} style={styles.ctaRow}>
           <TouchableOpacity
             style={styles.primaryCta}
             onPress={() => navigation.navigate('WizardDestination')}
@@ -148,6 +162,7 @@ export const TripsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
         </TouchableOpacity>
 
         {/* Filter Chips */}
+        <View ref={filterRowRef} collapsable={false}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -168,7 +183,9 @@ export const TripsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             );
           })}
         </ScrollView>
+        </View>
 
+        <View ref={tripsListRef} collapsable={false}>
         {shown.length === 0 ? (
           <View style={styles.emptyCard}>
             <Text style={styles.emptyTitle}>Chưa có chuyến đi</Text>
@@ -301,6 +318,7 @@ export const TripsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             })}
           </View>
         )}
+        </View>
       </ScrollView>
 
       {/* Invite Modal */}
@@ -338,6 +356,14 @@ export const TripsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
           </Pressable>
         </Pressable>
       </Modal>
+
+      <LumiGuideModal
+        visible={guideVisible}
+        onClose={() => setGuideVisible(false)}
+        guideTitle={TRIPS_GUIDE.title}
+        steps={TRIPS_GUIDE.steps}
+        targetRefs={[ctaRowRef, filterRowRef, tripsListRef]}
+      />
     </AppBackground>
   );
 };

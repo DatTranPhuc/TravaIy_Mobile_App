@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Image,
   ScrollView,
@@ -15,13 +15,16 @@ import {
   ChevronRight,
   Clock,
   CreditCard,
+  HelpCircle,
   Sparkles,
   Wallet,
 } from 'lucide-react-native';
 import { LocalImages } from '../../assets/images';
 import { AppBackground } from '../../components/AppBackground';
+import { LumiGuideModal } from '../../components/LumiGuideModal';
 import { TripWorkspaceHeader } from '../../components/TripWorkspaceHeader';
 import { STAYS } from '../../features/travel/fixtures';
+import { TRIP_OVERVIEW_GUIDE } from '../../features/travel/lumiGuides';
 import { useTravel } from '../../features/travel/TravelContext';
 import { Colors } from '../../theme/colors';
 import { resolveImageSource } from '../../theme/imageHelper';
@@ -33,6 +36,15 @@ interface TripOverviewScreenProps {
 export const TripOverviewScreen: React.FC<TripOverviewScreenProps> = ({ navigation }) => {
   const { plan } = useTravel();
   const [selectedDay, setSelectedDay] = useState(1);
+  const [guideVisible, setGuideVisible] = useState(false);
+
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
+  const quickTilesRef = useRef<React.ComponentRef<typeof View> | null>(null);
+  const dayTabsRef = useRef<React.ComponentRef<typeof View> | null>(null);
+
+  const handleGuideStepChange = (stepIndex: number) => {
+    scrollRef.current?.scrollTo({ y: stepIndex === 1 ? 300 : 0, animated: false });
+  };
 
   const currentDayData =
     plan.daysSchedule.find((d) => d.dayNumber === selectedDay) || plan.daysSchedule[0];
@@ -45,9 +57,30 @@ export const TripOverviewScreen: React.FC<TripOverviewScreenProps> = ({ navigati
     <AppBackground>
       <StatusBar barStyle="dark-content" />
 
-      <TripWorkspaceHeader navigation={navigation} activeTab="overview" />
+      <TripWorkspaceHeader
+        navigation={navigation}
+        activeTab="overview"
+        rightAction={
+          <TouchableOpacity
+            onPress={() => setGuideVisible(true)}
+            activeOpacity={0.8}
+            accessibilityLabel="Hướng dẫn Lumi"
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: 17,
+              backgroundColor: '#F8FAFC',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <HelpCircle size={18} color="#FFA62B" />
+          </TouchableOpacity>
+        }
+      />
 
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
@@ -80,7 +113,7 @@ export const TripOverviewScreen: React.FC<TripOverviewScreenProps> = ({ navigati
         </View>
 
         {/* 3 Pastel Quick Tiles (matching web prototype: Hôm nay | Chi tiêu | Camera) */}
-        <View style={styles.pastelGrid}>
+        <View ref={quickTilesRef} collapsable={false} style={styles.pastelGrid}>
           <TouchableOpacity
             style={[styles.pastelTile, { backgroundColor: Colors.mintSoft, borderColor: '#A7F3D0' }]}
             onPress={() => navigation.navigate('TodaySchedule')}
@@ -181,7 +214,7 @@ export const TripOverviewScreen: React.FC<TripOverviewScreenProps> = ({ navigati
         </View>
 
         {/* Day Selector Tabs */}
-        <View style={styles.dayTabsWrapper}>
+        <View ref={dayTabsRef} collapsable={false} style={styles.dayTabsWrapper}>
           <View style={styles.sectionHeaderRow}>
             <Text style={styles.sectionTitle}>Lịch trình từng ngày</Text>
             <TouchableOpacity onPress={() => navigation.replace('DayItinerary')}>
@@ -317,6 +350,15 @@ export const TripOverviewScreen: React.FC<TripOverviewScreenProps> = ({ navigati
           </TouchableOpacity>
         </View>
       </ScrollView>
+
+      <LumiGuideModal
+        visible={guideVisible}
+        onClose={() => setGuideVisible(false)}
+        guideTitle={TRIP_OVERVIEW_GUIDE.title}
+        steps={TRIP_OVERVIEW_GUIDE.steps}
+        targetRefs={[quickTilesRef, dayTabsRef]}
+        onStepChange={handleGuideStepChange}
+      />
     </AppBackground>
   );
 };

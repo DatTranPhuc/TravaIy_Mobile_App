@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Image,
   Modal,
@@ -14,13 +14,25 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
+  Bell,
+  Bookmark,
   Check,
   ChevronRight,
+  Compass,
+  Crown,
+  Globe,
+  HelpCircle,
+  LogOut,
   MapPin,
+  Pencil,
+  Star,
+  Users,
   X,
 } from 'lucide-react-native';
 import { images } from '../../features/travel/fixtures';
+import { PROFILE_GUIDE } from '../../features/travel/lumiGuides';
 import { AppBackground } from '../../components/AppBackground';
+import { LumiGuideModal } from '../../components/LumiGuideModal';
 import { useTravel } from '../../features/travel/TravelContext';
 import { authService } from '../../services';
 import { Colors } from '../../theme/colors';
@@ -42,6 +54,20 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
   const [dnaExpanded, setDnaExpanded] = useState(false);
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [nameDraft, setNameDraft] = useState(userName);
+  const [guideVisible, setGuideVisible] = useState(false);
+
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
+  const heroProfileRef = useRef<React.ComponentRef<typeof View> | null>(null);
+  const dnaCardRef = useRef<React.ComponentRef<typeof View> | null>(null);
+  const planCardRef = useRef<React.ComponentRef<typeof View> | null>(null);
+
+  const handleGuideStepChange = (stepIndex: number) => {
+    if (stepIndex === 0 || stepIndex === 1) {
+      scrollRef.current?.scrollTo({ y: 0, animated: false });
+    } else if (stepIndex === 2) {
+      scrollRef.current?.scrollTo({ y: 340, animated: false });
+    }
+  };
 
   const access = accessFor(plan.id);
   const completedTrips = trips.filter((trip) => tripStatuses[trip.id] === 'completed');
@@ -64,6 +90,7 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
       <StatusBar barStyle="dark-content" />
 
       <ScrollView
+        ref={scrollRef}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
@@ -71,7 +98,15 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
         ]}
       >
         {/* Profile Hero Card matching prototype ProfileScreen */}
-        <View style={styles.profileHeaderCard}>
+        <View ref={heroProfileRef} collapsable={false} style={styles.profileHeaderCard}>
+          <TouchableOpacity
+            style={styles.helpBtn}
+            onPress={() => setGuideVisible(true)}
+            activeOpacity={0.85}
+            accessibilityLabel="Hướng dẫn Lumi"
+          >
+            <HelpCircle size={18} color="#FFA62B" />
+          </TouchableOpacity>
           <View style={styles.avatarWrap}>
             <View style={styles.avatarCircle}>
               <Text style={styles.avatarLetter}>
@@ -79,7 +114,7 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
               </Text>
             </View>
             <View style={styles.starBadge}>
-              <Text style={styles.starText}>★</Text>
+              <Star size={11} color="#FFFFFF" fill="#FFFFFF" />
             </View>
           </View>
 
@@ -90,10 +125,10 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
             }}
             activeOpacity={0.75}
             accessibilityLabel="Đổi tên hồ sơ"
+            style={styles.userNameRow}
           >
-            <Text style={styles.userName}>
-              {userName || 'Hoàng Nam'} <Text style={styles.editMark}>✎</Text>
-            </Text>
+            <Text style={styles.userName}>{userName || 'Hoàng Nam'}</Text>
+            <Pencil size={14} color="#64748B" />
           </TouchableOpacity>
 
           <Text style={styles.userSub}>Thành viên khám phá cao cấp • Gen Z Explorer</Text>
@@ -129,10 +164,12 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
 
         <View style={styles.body}>
           {/* Travel DNA Summary */}
-          <View style={styles.dnaCard}>
+          <View ref={dnaCardRef} collapsable={false} style={styles.dnaCard}>
             <View style={styles.dnaHeader}>
               <View style={styles.dnaTitleRow}>
-                <Text style={styles.dnaEmoji}>🧭</Text>
+                <View style={styles.dnaIconWrap}>
+                  <Compass size={16} color="#FFA62B" strokeWidth={2.2} />
+                </View>
                 <Text style={styles.dnaTitle}>DNA Du lịch cá nhân</Text>
               </View>
               <TouchableOpacity onPress={() => navigation.navigate('Onboarding')}>
@@ -272,12 +309,15 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
           </View>
 
           {/* Subscription Plan Card */}
+          <View ref={planCardRef} collapsable={false}>
           <TouchableOpacity
             style={styles.planCard}
             onPress={() => navigation.navigate('TripSubscription')}
             activeOpacity={0.88}
           >
-            <Text style={styles.planSparkle}>✦</Text>
+            <View style={styles.planIconWrap}>
+              <Crown size={19} color="#FFA62B" strokeWidth={2.1} />
+            </View>
             <View style={styles.planCopy}>
               <Text style={styles.planTitle}>Gói chuyến đi</Text>
               <Text style={styles.planSub}>
@@ -290,6 +330,7 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
             </View>
             <ChevronRight size={17} color="#0F2C59" />
           </TouchableOpacity>
+          </View>
 
           {/* Settings Menu */}
           <View style={styles.settingsCard}>
@@ -297,12 +338,14 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
               style={styles.settingsRow}
               onPress={() => navigation.navigate('CommunityFeed')}
             >
-              <Text style={styles.settingsEmoji}>🌐</Text>
+              <View style={styles.settingsIconBox}>
+                <Users size={17} color="#FFA62B" strokeWidth={2.1} />
+              </View>
               <View style={styles.settingsCopy}>
                 <Text style={styles.settingsTitle}>Cộng đồng TravAIy</Text>
                 <Text style={styles.settingsSub}>Bảng tin chia sẻ lịch trình & kinh nghiệm</Text>
               </View>
-              <Text style={styles.settingsChevron}>›</Text>
+              <ChevronRight size={17} color="#94A3B8" />
             </TouchableOpacity>
 
             <View style={styles.divider} />
@@ -311,18 +354,22 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
               style={styles.settingsRow}
               onPress={() => navigation.navigate('Wishlist')}
             >
-              <Text style={styles.settingsEmoji}>🔖</Text>
+              <View style={styles.settingsIconBox}>
+                <Bookmark size={17} color="#FFA62B" strokeWidth={2.1} />
+              </View>
               <View style={styles.settingsCopy}>
                 <Text style={styles.settingsTitle}>Mục đã lưu & Bộ sưu tập</Text>
                 <Text style={styles.settingsSub}>Bài viết, quán ăn và địa điểm check-in</Text>
               </View>
-              <Text style={styles.settingsChevron}>›</Text>
+              <ChevronRight size={17} color="#94A3B8" />
             </TouchableOpacity>
 
             <View style={styles.divider} />
 
             <View style={styles.settingsRow}>
-              <Text style={styles.settingsEmoji}>🔔</Text>
+              <View style={styles.settingsIconBox}>
+                <Bell size={17} color="#FFA62B" strokeWidth={2.1} />
+              </View>
               <Text style={[styles.settingsTitle, { flex: 1 }]}>Thông báo chuyến đi</Text>
               <Switch
                 value={pushEnabled}
@@ -335,7 +382,9 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
             <View style={styles.divider} />
 
             <View style={styles.settingsRow}>
-              <Text style={styles.settingsEmoji}>🌐</Text>
+              <View style={styles.settingsIconBox}>
+                <Globe size={17} color="#FFA62B" strokeWidth={2.1} />
+              </View>
               <Text style={[styles.settingsTitle, { flex: 1 }]}>Ngôn ngữ</Text>
               <Text style={styles.langValue}>Tiếng Việt</Text>
             </View>
@@ -343,9 +392,11 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
             <View style={styles.divider} />
 
             <TouchableOpacity style={styles.settingsRow} onPress={handleLogout}>
-              <Text style={styles.settingsEmoji}>🚪</Text>
+              <View style={styles.settingsIconBoxDanger}>
+                <LogOut size={17} color="#DC2626" strokeWidth={2.1} />
+              </View>
               <Text style={styles.logoutText}>Đăng xuất</Text>
-              <Text style={styles.logoutChevron}>›</Text>
+              <ChevronRight size={17} color="#FCA5A5" />
             </TouchableOpacity>
           </View>
         </View>
@@ -379,6 +430,15 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
           </Pressable>
         </Pressable>
       </Modal>
+
+      <LumiGuideModal
+        visible={guideVisible}
+        onClose={() => setGuideVisible(false)}
+        guideTitle={PROFILE_GUIDE.title}
+        steps={PROFILE_GUIDE.steps}
+        targetRefs={[heroProfileRef, dnaCardRef, planCardRef]}
+        onStepChange={handleGuideStepChange}
+      />
     </AppBackground>
   );
 };
@@ -393,11 +453,24 @@ const styles = StyleSheet.create({
   },
   profileHeaderCard: {
     backgroundColor: Colors.white,
+    position: 'relative',
     paddingHorizontal: 20,
     paddingBottom: 22,
     borderBottomWidth: 1,
     borderBottomColor: '#F1F5F9',
     alignItems: 'center',
+  },
+  helpBtn: {
+    position: 'absolute',
+    top: 14,
+    right: 16,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#F8FAFC',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 5,
   },
   avatarWrap: {
     position: 'relative',
@@ -431,19 +504,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  starText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: '#0F2C59',
+  userNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   userName: {
     fontSize: 20,
     fontWeight: '800',
     color: '#0F172A',
-  },
-  editMark: {
-    fontSize: 13,
-    color: '#94A3B8',
   },
   userSub: {
     fontSize: 12,
@@ -498,8 +567,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  dnaEmoji: {
-    fontSize: 16,
+  dnaIconWrap: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: '#FFF7E6',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   dnaTitle: {
     fontSize: 14.5,
@@ -708,9 +782,13 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     padding: 16,
   },
-  planSparkle: {
-    fontSize: 24,
-    color: '#D4A444',
+  planIconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: '#0F2C59',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   planCopy: {
     flex: 1,
@@ -738,8 +816,21 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 14,
   },
-  settingsEmoji: {
-    fontSize: 16,
+  settingsIconBox: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: '#FFF7E6',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  settingsIconBoxDanger: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: '#FEF2F2',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   settingsCopy: {
     flex: 1,

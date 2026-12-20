@@ -61,13 +61,16 @@ export const HomeScreen: React.FC<MainTabScreenProps<'HomeTab'>> = ({ navigation
   const heroBtnRef = useRef<React.ComponentRef<typeof View> | null>(null);
   const quickRowRef = useRef<React.ComponentRef<typeof View> | null>(null);
   const activeTripRef = useRef<React.ComponentRef<typeof View> | null>(null);
+  const communityRef = useRef<React.ComponentRef<typeof View> | null>(null);
   const helpBtnRef = useRef<React.ComponentRef<typeof View> | null>(null);
 
   const handleGuideStepChange = (stepIndex: number) => {
-    if (stepIndex === 0 || stepIndex === 1 || stepIndex === 3) {
+    if (stepIndex === 0 || stepIndex === 1 || stepIndex === 4) {
       scrollRef.current?.scrollTo({ y: 0, animated: false });
     } else if (stepIndex === 2) {
       scrollRef.current?.scrollTo({ y: 120, animated: false });
+    } else if (stepIndex === 3) {
+      scrollRef.current?.scrollTo({ y: 340, animated: false });
     }
   };
 
@@ -278,7 +281,7 @@ export const HomeScreen: React.FC<MainTabScreenProps<'HomeTab'>> = ({ navigation
           </TouchableOpacity>
         </View>
 
-        <View style={styles.communityCard}>
+        <View ref={communityRef} collapsable={false} style={styles.communityCard}>
           <View style={styles.communityAuthorRow}>
             <View style={styles.communityAvatar}>
               <Text style={styles.communityAvatarText}>LC</Text>
@@ -412,7 +415,7 @@ export const HomeScreen: React.FC<MainTabScreenProps<'HomeTab'>> = ({ navigation
       <LumiGuideModal
         visible={guideVisible}
         onClose={() => setGuideVisible(false)}
-        targetRefs={[heroBtnRef, quickRowRef, activeTripRef, helpBtnRef]}
+        targetRefs={[heroBtnRef, quickRowRef, activeTripRef, communityRef, helpBtnRef]}
         onStepChange={handleGuideStepChange}
       />
     </AppBackground>
