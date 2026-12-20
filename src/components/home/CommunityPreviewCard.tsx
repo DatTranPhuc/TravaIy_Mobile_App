@@ -75,7 +75,7 @@ export const CommunityPreviewCard: React.FC<CommunityPreviewCardProps> = ({
             <Text style={styles.commActionText}>32</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.commActionBtn}>
+          <TouchableOpacity style={styles.commActionBtn} onPress={onOpenFeed}>
             <Share2 size={18} color={Colors.textSecondary} />
           </TouchableOpacity>
 

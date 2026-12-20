@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Image,
   SafeAreaView,
+  Share,
   StatusBar,
   Alert,
 } from 'react-native';
@@ -86,7 +87,14 @@ export const StayDetailScreen: React.FC<StayDetailScreenProps> = ({ route, navig
                   fill={isSaved ? Colors.danger : 'transparent'}
                 />
               </TouchableOpacity>
-              <TouchableOpacity style={styles.navBtn}>
+              <TouchableOpacity
+                style={styles.navBtn}
+                onPress={() =>
+                  Share.share({
+                    message: `${stay.name} (${stay.area}) — ${stay.price.toLocaleString('vi-VN')}đ/đêm trên TravAIy`,
+                  })
+                }
+              >
                 <Share2 size={20} color={Colors.white} />
               </TouchableOpacity>
             </View>

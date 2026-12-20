@@ -61,7 +61,11 @@ export const StaysScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
           <Text style={styles.headerTitle}>Tìm chỗ ở</Text>
           <Text style={styles.headerSub}>Điểm nghỉ ngơi lý tưởng cho chuyến đi</Text>
         </View>
-        <TouchableOpacity style={styles.filterBtn} activeOpacity={0.8}>
+        <TouchableOpacity
+          style={styles.filterBtn}
+          onPress={() => navigation.navigate('SearchFilter')}
+          activeOpacity={0.8}
+        >
           <SlidersHorizontal size={18} color="#0F2C59" />
         </TouchableOpacity>
       </View>

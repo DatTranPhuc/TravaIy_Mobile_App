@@ -199,7 +199,7 @@ export const HomeScreen: React.FC<MainTabScreenProps<'HomeTab'>> = ({ navigation
               {'Chọn nơi muốn đến.\nLên lịch theo cách của bạn.'}
             </Text>
 
-            <View ref={heroBtnRef} collapsable={false} style={{ alignSelf: 'flex-start' }}>
+            <View ref={heroBtnRef} collapsable={false} style={{ alignSelf: 'flex-start', marginTop: 16 }}>
               <TouchableOpacity
                 style={styles.heroBtn}
                 onPress={() => navigation.navigate('WizardDestination')}
@@ -552,7 +552,6 @@ const styles = StyleSheet.create({
     color: '#EFF3FF',
   },
   heroBtn: {
-    marginTop: 16,
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
